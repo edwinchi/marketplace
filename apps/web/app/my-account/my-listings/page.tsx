@@ -48,7 +48,7 @@ export default async function MyListingsPage() {
             Sell things you no longer use and make someone else&apos;s day — every listing helps.
           </p>
           <Link href="/listings/new">
-            <Button className="mt-2">Post an ad</Button>
+            <Button className="mt-2">Sell now</Button>
           </Link>
         </div>
       )}
