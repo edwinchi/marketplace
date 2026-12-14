@@ -116,7 +116,8 @@
     "metaTitle": "出售 {name}",
     "metaDescription": "在 MarketitNow 上购买、出售、发布 {name} 信息——{breadcrumb} 下来自世界各地卖家的真实商品。",
     "breadcrumb": "面包屑导航",
-    "rankingNote": "按最新发布排序。推广商品（卖家的付费选项）优先显示。"
+    "rankingNote": "按最新发布排序。推广商品（卖家的付费选项）优先显示。",
+    "verifiedSellersOnly": "仅看已验证卖家"
   },
   "Listing": {
     "characteristics": "商品特性",
@@ -193,7 +194,17 @@
     "photoMoveLater": "照片后移",
     "promoted": "推广",
     "today": "今天",
-    "yesterday": "昨天"
+    "yesterday": "昨天",
+    "verifiedSeller": "已验证",
+    "verifiedEmail": "电子邮箱已验证",
+    "verifiedPhone": "手机号码已验证",
+    "verifiedEmailPhone": "电子邮箱和手机号码已验证",
+    "lastSeenToday": "今天活跃",
+    "lastSeenWeek": "本周活跃",
+    "lastSeenMonth": "本月活跃",
+    "whatsapp": "通过 WhatsApp 聊天",
+    "signInForWhatsapp": "登录后通过 WhatsApp 聊天",
+    "whatsappMessage": "您好，这个还在吗？{title} {url}"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",

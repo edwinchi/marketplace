@@ -41,7 +41,9 @@ import { getSiteOrigin } from "@/lib/site-url";
 import { getStripe } from "@/lib/stripe";
 import { calculateBuyerFeeMinor, isDirectBuyEligible } from "@/lib/payments";
 import { startOrderPayment } from "@/app/listings/payment-actions";
-import { ShieldCheck, Building2 } from "lucide-react";
+import { ShieldCheck, Building2, BadgeCheck } from "lucide-react";
+import { getSellerTrust, isVerifiedSeller } from "@/lib/seller-trust";
+import { WhatsAppButton } from "@/components/listings/whatsapp-button";
 import { LISTING_TRANSLATION_TARGETS, type ListingTranslationTarget } from "@/lib/listing-translations";
 
 // Drives the rich preview card WhatsApp/Facebook/X/iMessage/Slack generate when someone shares a
@@ -286,7 +288,16 @@ export default async function ListingPage({
   // eslint-disable-next-line react-hooks/purity
   const yearsOnPlatform = Math.max(0, Math.floor((Date.now() - memberSince.getTime()) / (365.25 * 24 * 60 * 60 * 1000)));
   const tenureLabel = yearsOnPlatform > 0 ? t("yearsOnPlatform", { count: yearsOnPlatform }) : t("newOnPlatform");
-  const responseBucket = await getSellerResponseBucket(listing.seller_id);
+  const [responseBucket, trust] = await Promise.all([getSellerResponseBucket(listing.seller_id), getSellerTrust(listing.seller_id)]);
+  const lastSeenLabel = trust?.lastSeen ? t({ today: "lastSeenToday", week: "lastSeenWeek", month: "lastSeenMonth" }[trust.lastSeen]) : null;
+  const verifiedBadge = isVerifiedSeller(trust) ? (
+    <span
+      title={trust?.emailVerified && trust.phoneVerified ? t("verifiedEmailPhone") : trust?.phoneVerified ? t("verifiedPhone") : t("verifiedEmail")}
+      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1a7f45]/10 px-2 py-0.5 text-[10px] font-semibold text-[#166b3a]"
+    >
+      <BadgeCheck className="size-3" /> {t("verifiedSeller")}
+    </span>
+  ) : null;
   const responseLabel = responseBucket
     ? t({ hour: "respondsWithinHour", hours: "respondsWithinHours", day: "respondsWithinDay", days: "respondsWithinDays" }[responseBucket])
     : null;
@@ -578,9 +589,13 @@ export default async function ListingPage({
                     {sellerInitial}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{sellerName}</p>
+                    <p className="flex min-w-0 items-center gap-1.5 font-medium">
+                      <span className="truncate">{sellerName}</span>
+                      {verifiedBadge}
+                    </p>
                     <p className="text-xs text-muted-foreground">{tenureLabel}</p>
                     {responseLabel && <p className="text-xs text-muted-foreground">{responseLabel}</p>}
+                    {lastSeenLabel && <p className="text-xs text-muted-foreground">{lastSeenLabel}</p>}
                     {reviewCount > 0 && (
                       <p className="text-xs text-muted-foreground">{t("reviewSummary", { rating: reviewAverage ?? "0.0", count: reviewCount })}</p>
                     )}
@@ -619,6 +634,14 @@ export default async function ListingPage({
                   <a href="/login" className={buttonVariants({ variant: "outline", className: "w-full gap-1.5 transition-transform duration-150 hover:-translate-y-0.5" })}>
                     <Phone className="size-4" />
                     {t("signInToViewNumber")}
+                  </a>
+                ))}
+                {trust?.whatsapp && (profile ? (
+                  <WhatsAppButton listingId={listing.id} title={displayTitle} />
+                ) : (
+                  <a href="/login" className={buttonVariants({ variant: "outline", className: "w-full gap-1.5 transition-transform duration-150 hover:-translate-y-0.5" })}>
+                    <MessageCircle className="size-4" />
+                    {t("signInForWhatsapp")}
                   </a>
                 ))}
                 {profile ? (
@@ -718,9 +741,11 @@ export default async function ListingPage({
                           <Building2 className="size-3" /> Business
                         </span>
                       )}
+                      {verifiedBadge}
                     </p>
                     <p className="text-xs text-muted-foreground">{tenureLabel}</p>
                     {responseLabel && <p className="text-xs text-muted-foreground">{responseLabel}</p>}
+                    {lastSeenLabel && <p className="text-xs text-muted-foreground">{lastSeenLabel}</p>}
                   </div>
                 </div>
                 {profile && (

@@ -21,6 +21,8 @@ export default async function EditProfilePage() {
     .select("phone_number, postal_code")
     .eq("id", profile.id)
     .single();
+  // Separate so the page still loads if the column isn't deployed yet (20260101010000).
+  const { data: whatsappRow } = await supabase.from("profiles").select("whatsapp_enabled").eq("id", profile.id).maybeSingle();
 
   const isBusiness = profile.account_type === "business";
 
@@ -62,6 +64,17 @@ export default async function EditProfilePage() {
               <Label htmlFor="phone_number">Phone number (optional)</Label>
               <Input id="phone_number" name="phone_number" type="tel" defaultValue={identityFields?.phone_number ?? ""} placeholder="+234 800 000 0000" />
             </div>
+
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" name="whatsapp_enabled" defaultChecked={!!whatsappRow?.whatsapp_enabled} className="mt-1" />
+              <span>
+                Show a WhatsApp button on my ads
+                <span className="block text-xs text-muted-foreground">
+                  Buyers who are signed in can open a WhatsApp chat with you about the ad. Your number is
+                  never shown on the page. Enter it with your country code, for example +237 or +31.
+                </span>
+              </span>
+            </label>
           </CardContent>
         </Card>
 

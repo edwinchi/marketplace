@@ -116,7 +116,8 @@
     "metaTitle": "{name} for sale",
     "metaDescription": "Buy, sell, advertise {name} on MarketitNow — real listings under {breadcrumb}, from sellers around the world.",
     "breadcrumb": "Breadcrumb",
-    "rankingNote": "Sorted by newest first. Promoted listings, a paid option for sellers, are shown first."
+    "rankingNote": "Sorted by newest first. Promoted listings, a paid option for sellers, are shown first.",
+    "verifiedSellersOnly": "Verified sellers only"
   },
   "Listing": {
     "characteristics": "Characteristics",
@@ -193,7 +194,17 @@
     "photoMoveLater": "Move photo later",
     "promoted": "Promoted",
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "verifiedSeller": "Verified",
+    "verifiedEmail": "Email address verified",
+    "verifiedPhone": "Phone number verified",
+    "verifiedEmailPhone": "Email address and phone number verified",
+    "lastSeenToday": "Active today",
+    "lastSeenWeek": "Active this week",
+    "lastSeenMonth": "Active this month",
+    "whatsapp": "Chat on WhatsApp",
+    "signInForWhatsapp": "Sign in to chat on WhatsApp",
+    "whatsappMessage": "Hello, is this still available? {title} {url}"
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",

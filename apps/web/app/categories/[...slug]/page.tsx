@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { BadgeCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getCategoryPath, getCategoryDirectory, getCategoryDescendantIds, getCategoriesAndAttributes } from "@/lib/categories";
 import { getNumericSetting } from "@/lib/numeric-settings";
@@ -38,6 +39,13 @@ const LISTING_SELECT =
 // Filtering by an embedded resource's column (locations.city) requires an inner join in
 // PostgREST's embed syntax — a plain left-embed silently ignores that filter (same gotcha
 // app/page.tsx's own city filter already works around).
+// "Verified sellers only" (?verified=1): the same columns, with the seller join made inner so the
+// email_verified filter drops ads from unverified sellers (supabase/migrations/20260101010000).
+const LISTING_SELECT_VERIFIED =
+  "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, boost_rank, locations(city), profiles_public!listings_seller_id_fkey!inner(display_name, username, email_verified), listing_media(storage_key, sort_order)";
+const LISTING_SELECT_NEAR_YOU_VERIFIED =
+  "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, boost_rank, locations!inner(city), profiles_public!listings_seller_id_fkey!inner(display_name, username, email_verified), listing_media(storage_key, sort_order)";
+
 const LISTING_SELECT_NEAR_YOU =
   "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, boost_rank, locations!inner(city), profiles_public!listings_seller_id_fkey(display_name, username), listing_media(storage_key, sort_order)";
 
@@ -100,7 +108,7 @@ export default async function CategoryPage({
     priceMin?: string; priceMax?: string; yearMin?: string; yearMax?: string;
     mileageMin?: string; mileageMax?: string;
     fuelType?: string | string[]; transmission?: string | string[]; condition?: string | string[];
-    sellerType?: string; priceType?: string; page?: string;
+    sellerType?: string; priceType?: string; page?: string; verified?: string;
   }>;
 }) {
   const { slug } = await params;
@@ -234,6 +242,7 @@ export default async function CategoryPage({
   const supabase = await createClient();
   const { profile } = await getCurrentUserAndProfileForRender();
   const descendantIds = await getCategoryDescendantIds(id);
+  const verifiedOnly = (await searchParams).verified === "1";
 
   // "Near You" has no real geodistance search behind it (nothing in this codebase computes
   // lat/lng distance for general listings) -- it's a real but coarser proxy: same-city match
@@ -241,7 +250,9 @@ export default async function CategoryPage({
   // shows the same feed as "For You" plus an honest hint, rather than a fake "near you" result.
   const [{ data: myCityRow }, { data: forYouListings, error: forYouError }, { data: favorites }] = await Promise.all([
     profile ? supabase.from("profiles").select("preferred_city").eq("id", profile.id).single() : Promise.resolve({ data: null }),
-    supabase.from("listings").select(LISTING_SELECT).eq("status", "active").in("category_id", descendantIds).order("boost_rank", { ascending: false }).order("published_at", { ascending: false }).limit(24),
+    verifiedOnly
+      ? supabase.from("listings").select(LISTING_SELECT_VERIFIED).eq("status", "active").in("category_id", descendantIds).eq("profiles_public.email_verified", true).order("boost_rank", { ascending: false }).order("published_at", { ascending: false }).limit(24)
+      : supabase.from("listings").select(LISTING_SELECT).eq("status", "active").in("category_id", descendantIds).order("boost_rank", { ascending: false }).order("published_at", { ascending: false }).limit(24),
     profile
       ? supabase.from("favorites").select("listing_id").eq("profile_id", profile.id)
       : Promise.resolve({ data: [] as { listing_id: string }[] | null }),
@@ -275,7 +286,18 @@ export default async function CategoryPage({
 
   const myCity = myCityRow?.preferred_city ?? null;
   const { data: nearYouListings } = myCity
-    ? await supabase
+    ? verifiedOnly
+      ? await supabase
+          .from("listings")
+          .select(LISTING_SELECT_NEAR_YOU_VERIFIED)
+          .eq("status", "active")
+          .in("category_id", descendantIds)
+          .ilike("locations.city", myCity)
+          .eq("profiles_public.email_verified", true)
+          .order("boost_rank", { ascending: false })
+          .order("published_at", { ascending: false })
+          .limit(24)
+      : await supabase
         .from("listings")
         .select(LISTING_SELECT_NEAR_YOU)
         .eq("status", "active")
@@ -291,10 +313,25 @@ export default async function CategoryPage({
   // Marktplaats shows the same kind of note under every result list.
   const rankingNote = <p className="mt-4 text-xs text-muted-foreground">{t("rankingNote")}</p>;
 
+  const verifiedToggle = (
+    <Link
+      href={verifiedOnly ? { query: {} } : { query: { verified: "1" } }}
+      scroll={false}
+      aria-pressed={verifiedOnly}
+      className={`mb-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+        verifiedOnly ? "border-[#1a7f45] bg-[#1a7f45]/10 text-[#166b3a]" : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      <BadgeCheck className="size-4" />
+      {t("verifiedSellersOnly")}
+    </Link>
+  );
+
   const feedTabs = (
     <CategoryFeedTabs
       forYouContent={
         <>
+          {verifiedToggle}
           <ListingGrid listings={forYouListings ?? []} favoritedIds={favoritedIds} signedIn={!!profile} />
           {!forYouListings?.length && <p className="py-8 text-center text-muted-foreground">{t("noListingsInCategory")}</p>}
           {rankingNote}
@@ -302,6 +339,7 @@ export default async function CategoryPage({
       }
       nearYouContent={
         <>
+          {verifiedToggle}
           {!myCity && (
             <p className="mb-4 rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
               {t.rich("setCityHint", {

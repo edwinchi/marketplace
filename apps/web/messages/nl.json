@@ -116,7 +116,8 @@
     "metaTitle": "{name} te koop",
     "metaDescription": "Koop, verkoop, adverteer {name} op MarketitNow — echte advertenties onder {breadcrumb}, van verkopers van over de hele wereld.",
     "breadcrumb": "Kruimelpad",
-    "rankingNote": "Gesorteerd op nieuwste eerst. Uitgelichte advertenties, een betaalde optie voor verkopers, staan bovenaan."
+    "rankingNote": "Gesorteerd op nieuwste eerst. Uitgelichte advertenties, een betaalde optie voor verkopers, staan bovenaan.",
+    "verifiedSellersOnly": "Alleen geverifieerde verkopers"
   },
   "Listing": {
     "characteristics": "Kenmerken",
@@ -193,7 +194,17 @@
     "photoMoveLater": "Foto naar achteren",
     "promoted": "Uitgelicht",
     "today": "Vandaag",
-    "yesterday": "Gisteren"
+    "yesterday": "Gisteren",
+    "verifiedSeller": "Geverifieerd",
+    "verifiedEmail": "E-mailadres geverifieerd",
+    "verifiedPhone": "Telefoonnummer geverifieerd",
+    "verifiedEmailPhone": "E-mailadres en telefoonnummer geverifieerd",
+    "lastSeenToday": "Vandaag actief",
+    "lastSeenWeek": "Deze week actief",
+    "lastSeenMonth": "Deze maand actief",
+    "whatsapp": "Chat via WhatsApp",
+    "signInForWhatsapp": "Log in om via WhatsApp te chatten",
+    "whatsappMessage": "Goedendag, is dit nog beschikbaar? {title} {url}"
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",

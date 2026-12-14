@@ -26,6 +26,9 @@ export async function updateProfile(formData: FormData) {
   // exist yet on this database (still pending on production), it fails without rolling back the
   // display_name/website_url update above. See the matching comment in profile/page.tsx.
   await supabase.from("profiles").update({ phone_number: phoneNumber, postal_code: postalCode }).eq("id", profile.id);
+  // Best-effort like the above (column from 20260101010000). The ad only shows the button when the
+  // number is international too (profiles_public.whatsapp_enabled).
+  await supabase.from("profiles").update({ whatsapp_enabled: formData.get("whatsapp_enabled") === "on" && !!phoneNumber }).eq("id", profile.id);
 
   // One-way: private -> business is allowed (matches the reference's transparency-law note that
   // you can't switch back from business to private once declared), business -> private is not.

@@ -1836,6 +1836,8 @@ export type Database = {
           notify_price_drops: boolean
           phone_number: string | null
           phone_verified: boolean
+          last_seen_at: string | null
+          whatsapp_enabled: boolean
           postal_code: string | null
           preferred_city: string | null
           preferred_language: string | null
@@ -1880,6 +1882,8 @@ export type Database = {
           notify_price_drops?: boolean
           phone_number?: string | null
           phone_verified?: boolean
+          last_seen_at?: string | null
+          whatsapp_enabled?: boolean
           postal_code?: string | null
           preferred_city?: string | null
           preferred_language?: string | null
@@ -1924,6 +1928,8 @@ export type Database = {
           notify_price_drops?: boolean
           phone_number?: string | null
           phone_verified?: boolean
+          last_seen_at?: string | null
+          whatsapp_enabled?: boolean
           postal_code?: string | null
           preferred_city?: string | null
           preferred_language?: string | null
@@ -2337,6 +2343,10 @@ export type Database = {
           stripe_connect_charges_enabled: boolean
           business_subscription_status: string
           phone_number: string | null
+          email_verified: boolean
+          phone_verified: boolean
+          last_seen: string | null
+          whatsapp_enabled: boolean
         }
         Relationships: []
       }
