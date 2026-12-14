@@ -208,7 +208,8 @@
     "priceBelowMarket": "Below market price",
     "priceFair": "Fair price",
     "priceAboveMarket": "Above market price",
-    "priceComparedWith": "compared with {count} similar ads"
+    "priceComparedWith": "compared with {count} similar ads",
+    "businessSeller": "Business"
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",
@@ -390,7 +391,7 @@
     "valueProp3Title": "Good for the planet",
     "valueProp3Body": "Give things a second, third, or fourth life, and help cut down on waste.",
     "aiTitle": "Powered by AI, reviewed by you",
-    "aiBody": "Upload a single photo when you post an ad, and MarketitNow' AI suggests a title, a rich structured description, and the right category for you — automatically. You review and edit everything before anything goes live.",
+    "aiBody": "Upload a single photo when you post an ad, and MarketitNow's AI suggests a title, a rich structured description, and the right category for you, written in the language you use the site in: English, Dutch, French, Arabic or Chinese. You review and edit everything before anything goes live.",
     "aiBullet1": "One photo does the work of three fields: title, description, and category",
     "aiBullet2": "Every account gets 5 free AI uses to try it, no card required",
     "aiBullet3": "You're always in control — nothing publishes without your review",
@@ -417,7 +418,7 @@
     "sellTip1Title": "Take clear, well-lit photos",
     "sellTip1Body": "Bright, sharp photos from a few angles get more views — and more serious offers.",
     "sellTip2Title": "Let AI suggest your category",
-    "sellTip2Body": "Upload a photo when you post an ad and MarketitNow can suggest the right category and a title to start from.",
+    "sellTip2Body": "Upload a photo when you post an ad and MarketitNow suggests the category, a title and a description, written in your own language. You check everything before it goes live.",
     "sellTip3Title": "Write a clear title",
     "sellTip3Body": "Include other common names for the item so more searches actually find your listing.",
     "sellTip4Title": "Choose how you sell",
@@ -441,7 +442,7 @@
     "pay1Title": "Direct Buy, or agree it together",
     "pay1Body": "When a seller offers Direct Buy, pay securely in-app via Stripe — the seller is notified and has 5 days to ship. Otherwise, agree on a payment method that works for you both, and keep the conversation on-platform until you do.",
     "pay2Title": "Pickup or delivery, seller's choice",
-    "pay2Body": "Every listing shows whether the seller offers pickup, delivery, or both, so you know how a trade could work before you reach out.",
+    "pay2Body": "Every listing shows whether the seller offers pickup, delivery, or both, so you know how a trade could work before you reach out. Tickets are used at the venue or sent digitally, so ticket ads skip this.",
     "pay3Title": "Meet safely",
     "pay3Body": "For local pickups, choose a public, well-lit spot — our Safety Center has more tips for trading with confidence.",
     "safetyHeading1": "Trade with confidence —",
@@ -457,7 +458,19 @@
     "closingTitle": "Ready to find your next great deal?",
     "closingBody": "Search thousands of listings, or post your own in a couple of minutes.",
     "startSearching": "Start searching",
-    "postAd": "Post an ad"
+    "postAd": "Post an ad",
+    "searchTip7Title": "Browse by department",
+    "searchTip7Body": "Start from 16 clear departments, like Vehicles, Phones & Tablets or Property, then narrow down to the exact category in one or two taps.",
+    "searchTip8Title": "Check the price",
+    "searchTip8Body": "Fixed-price ads show whether the price is below, around or above what similar ads ask, once there are enough of them to compare.",
+    "searchTip9Title": "Choose verified sellers",
+    "searchTip9Body": "A Verified badge means the seller confirmed their contact details. Ads also show how fast a seller usually replies and when they were last active. Use \"Verified sellers only\" on category pages.",
+    "sellTip7Title": "Turn on WhatsApp",
+    "sellTip7Body": "Add your number with its country code under My account > Profile and switch on the WhatsApp button. Signed-in buyers can then chat with you straight from your ad, without your number ever showing on the page.",
+    "sellTip8Title": "Selling tickets or running an event?",
+    "sellTip8Body": "Add your poster first, then the programme pages in order. Your ad plays them as a slideshow, each page shown whole. Ticket ads don't ask for pickup or shipping.",
+    "sellTip9Title": "Stay on top with Seller Pro",
+    "sellTip9Body": "With Seller Pro and 5 or more active ads, one of your ads goes back to the top every day, taking turns, so all of them get seen."
   },
   "GetApp": {
     "metaTitle": "Get the app",
@@ -604,5 +617,34 @@
       "unclear": "Couldn't make sense of that photo — try a clearer, closer shot of the item.",
       "noItem": "Couldn't identify a sellable item in that photo — try a different photo."
     }
+  },
+  "Departments": {
+    "vehicles": "Vehicles",
+    "property": "Property",
+    "phones": "Phones & Tablets",
+    "electronics": "Electronics",
+    "home": "Home, Furniture & Appliances",
+    "fashion": "Fashion & Beauty",
+    "kids": "Babies & Kids",
+    "services": "Services",
+    "repair": "Repair & Construction",
+    "business": "Business & Industry",
+    "leisure": "Leisure, Sports & Hobbies",
+    "tickets": "Tickets & Events",
+    "animals": "Animals & Pets",
+    "jobs": "Jobs",
+    "collectibles": "Art & Collectibles",
+    "other": "Other",
+    "adsCount": "{count, plural, one {# ad} other {# ads}}",
+    "seeAll": "See all of {name}",
+    "moreCount": "+{count} more",
+    "newestIn": "Newest in {name}",
+    "noAdsYet": "No ads here yet. Be the first to post one.",
+    "tilePost": "Post an ad free",
+    "tileHowToSell": "How to sell",
+    "tileHowToBuy": "How to buy",
+    "tileSafety": "Safety tips",
+    "metaTitle": "{name} for sale | MarketitNow",
+    "metaDescription": "Buy and sell {name} on MarketitNow: free ads from private sellers and businesses across Africa and Europe."
   }
 }

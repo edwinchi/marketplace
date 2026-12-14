@@ -12,7 +12,12 @@ import { getTextEmbedding } from "@/lib/embeddings";
 import { HERO_BANNER } from "@/lib/hero-banner";
 import { slugPath } from "@/lib/slug";
 import { ListingGrid } from "@/components/listing-grid";
-import { CategoryQuickNav } from "@/components/category-quicknav";
+import { headers } from "next/headers";
+import { DepartmentQuickNav } from "@/components/departments/department-quicknav";
+import { DepartmentSidebar } from "@/components/departments/department-sidebar";
+import { DepartmentIcon } from "@/components/departments/department-icon";
+import { QuickTiles } from "@/components/departments/quick-tiles";
+import { getDepartments, sortDepartments, departmentCountLabel } from "@/lib/departments";
 import { BuyerSellerLinks } from "@/components/buyer-seller-links";
 import { SearchQueryInput } from "@/components/search-query-input";
 import { SortSelect } from "@/components/sort-select";
@@ -43,7 +48,7 @@ const CONDITIONS = [
 ];
 
 const DEFAULT_VIEW_LISTING_SELECT =
-  "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, locations(city), listing_media(storage_key, sort_order)";
+  "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, locations(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)";
 
 // The exact, most-hit query on the site -- a fresh/logged-out visitor and every crawler land on
 // this precise no-filter, page-1, newest-sort view. Caching it here is a real, live fix for the
@@ -80,7 +85,7 @@ const getDefaultHomeViewListings = unstable_cache(
     ]);
     return { listings: listings ?? [], totalCount: totalCount ?? 0, featuredListings: featuredListings ?? [] };
   },
-  ["home-default-view"],
+  ["home-default-view-v2"],
   { revalidate: 60 },
 );
 
@@ -158,8 +163,8 @@ export default async function HomePage({
   // Filtering by an embedded resource's column (locations.city) requires an inner join in
   // PostgREST's embed syntax — a plain left-embed silently ignores that filter.
   const listingSelect = city
-    ? "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, locations!inner(city), listing_media(storage_key, sort_order)"
-    : "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, locations(city), listing_media(storage_key, sort_order)";
+    ? "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, locations!inner(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)"
+    : "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, locations(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)";
 
   // Needed by the non-default query branch below AND the semantic-search block further down --
   // hoisted above both so it's computed exactly once regardless of which path runs. A no-op
@@ -225,7 +230,25 @@ export default async function HomePage({
     featuredListings = [];
   }
 
-  const [{ categoryOptions, topLevelCategories }, { profile }] = await Promise.all([categoriesPromise, profilePromise]);
+  const [{ categoryOptions, topLevelCategories }, { profile }, departmentList, tDept, requestHeaders] = await Promise.all([
+    categoriesPromise,
+    profilePromise,
+    getDepartments(),
+    getTranslations("Departments"),
+    headers(),
+  ]);
+  const departments = sortDepartments(departmentList, requestHeaders.get("x-vercel-ip-country"));
+  const countLabel = (count: number) => departmentCountLabel(count, (n) => tDept("adsCount", { count: n }));
+  const sidebarDepartments = departments.map((d) => ({
+    key: d.key,
+    name: tDept(d.key),
+    href: d.href,
+    countLabel: countLabel(d.count),
+    icon: <DepartmentIcon department={d.key} className="size-5" />,
+    // One category: show its groups. Several: show the categories themselves.
+    links: (d.roots.length === 1 ? d.roots[0].groups : d.roots).slice(0, 16).map((l) => ({ name: l.name, href: l.href, countLabel: countLabel(l.count) })),
+    seeAllLabel: tDept("seeAll", { name: tDept(d.key) }),
+  }));
   const { data: favorites } = profile
     ? await supabase.from("favorites").select("listing_id").eq("profile_id", profile.id)
     : { data: [] as { listing_id: string }[] | null };
@@ -333,7 +356,7 @@ export default async function HomePage({
             <Button type="submit" className="sm:px-6 transition-transform duration-150 hover:-translate-y-0.5">{t("search")}</Button>
           </form>
 
-          <CategoryQuickNav categories={topLevelCategories} />
+          <DepartmentQuickNav departments={departments.map((d) => ({ key: d.key, name: tDept(d.key), href: d.href }))} />
         </div>
       </div>
 
@@ -349,28 +372,13 @@ export default async function HomePage({
 
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
         {/* Sidebar */}
-        <aside className="hidden w-56 shrink-0 md:block">
-          <h2 className="mb-2 px-2 text-sm font-semibold">{t("categories")}</h2>
-          <ul className="flex flex-col gap-0.5 text-sm">
-            <li>
-              <Link
-                href="/"
-                className={`block rounded-md px-2 py-1.5 transition-all duration-150 ${!category ? "bg-primary/10 font-medium text-primary-ink" : "text-muted-foreground hover:translate-x-0.5 hover:bg-brand-green/10 hover:text-foreground"}`}
-              >
-                {t("allCategories")}
-              </Link>
-            </li>
-            {topLevelCategories.map((c) => (
-              <li key={c.id}>
-                <Link
-                  href={`/categories/${slugPath(c.label, c.id)}`}
-                  className={`block rounded-md px-2 py-1.5 transition-all duration-150 ${category === c.id ? "bg-primary/10 font-medium text-primary-ink" : "text-muted-foreground hover:translate-x-0.5 hover:bg-brand-green/10 hover:text-foreground"}`}
-                >
-                  {c.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <aside className="hidden w-64 shrink-0 md:block">
+          {category && category !== "all" && (
+            <Link href="/" className="mb-2 block rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-brand-green/10 hover:text-foreground">
+              ← {t("allCategories")}
+            </Link>
+          )}
+          <DepartmentSidebar departments={sidebarDepartments} heading={t("categories")} />
 
           {/* Previously the only filters on this page were category (in the hero form above) and a
               free-text city -- no price range or condition, despite condition_code already being
@@ -430,7 +438,8 @@ export default async function HomePage({
         </aside>
 
         {/* Results */}
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
+          {!q && !selectedCategory && <QuickTiles />}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
             <div>
               {/* h2, not h1 -- the hero above already carries the page's one h1 (t("heroHeadline")). */}

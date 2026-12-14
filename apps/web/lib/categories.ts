@@ -272,7 +272,12 @@ const loadCategoryNodesCached = unstable_cache(
   { tags: ["categories"], revalidate: CATEGORY_CACHE_REVALIDATE_SECONDS },
 );
 
-// Home > ... > this category, for breadcrumbs. Empty array if the id doesn't exist.
+// Every active category (id, parent, stable key, localized name) from the same cached load, for
+// helpers that need the whole tree at once (lib/departments.ts).
+export async function getAllCategoryNodes(language?: string) {
+  return loadCategoryNodes(language);
+}
+
 // Tickets are handed over at the venue or sent digitally, so pickup and shipping don't apply:
 // ticket ads never offer or show them (listing page, post form, createListing).
 const NO_DELIVERY_ROOT_KEYS = new Set(["tickets"]);
@@ -292,6 +297,7 @@ export function slideshowApplies(path: { stableKey: string }[]): boolean {
   return path.some((n) => SLIDESHOW_KEYS.has(n.stableKey));
 }
 
+// Home > ... > this category, for breadcrumbs. Empty array if the id doesn't exist.
 export async function getCategoryPath(categoryId: string, language?: string) {
   const nodes = await loadCategoryNodes(language);
   const byId = new Map(nodes.map((n) => [n.id, n]));

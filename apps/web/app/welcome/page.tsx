@@ -24,8 +24,7 @@ import {
   Leaf,
   ThumbsUp,
   CheckCircle2,
-  ArrowRight,
-} from "lucide-react";
+  ArrowRight, LayoutGrid, Scale, BadgeCheck, MessageSquareText, GalleryHorizontal, TrendingUp } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { StickyAnchorNav } from "@/components/welcome/sticky-anchor-nav";
 import { FloatingCtaBar } from "@/components/welcome/floating-cta-bar";
@@ -89,6 +88,9 @@ export default async function WelcomePage() {
     { icon: ThumbsUp, title: t("searchTip4Title"), body: t("searchTip4Body") },
     { icon: Shuffle, title: t("searchTip5Title"), body: t("searchTip5Body") },
     { icon: Handshake, title: t("searchTip6Title"), body: t("searchTip6Body") },
+    { icon: LayoutGrid, title: t("searchTip7Title"), body: t("searchTip7Body") },
+    { icon: Scale, title: t("searchTip8Title"), body: t("searchTip8Body") },
+    { icon: BadgeCheck, title: t("searchTip9Title"), body: t("searchTip9Body") },
   ];
   const sellTips = [
     { icon: Camera, title: t("sellTip1Title"), body: t("sellTip1Body") },
@@ -97,6 +99,9 @@ export default async function WelcomePage() {
     { icon: Tag, title: t("sellTip4Title"), body: t("sellTip4Body") },
     { icon: Truck, title: t("sellTip5Title"), body: t("sellTip5Body") },
     { icon: MessageCircle, title: t("sellTip6Title"), body: t("sellTip6Body") },
+    { icon: MessageSquareText, title: t("sellTip7Title"), body: t("sellTip7Body") },
+    { icon: GalleryHorizontal, title: t("sellTip8Title"), body: t("sellTip8Body") },
+    { icon: TrendingUp, title: t("sellTip9Title"), body: t("sellTip9Body") },
   ];
   const tradeWays = [
     { icon: Handshake, title: t("trade1Title"), body: t("trade1Body") },

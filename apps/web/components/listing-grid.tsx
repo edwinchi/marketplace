@@ -17,7 +17,12 @@ type Listing = {
   delivery_available?: boolean | null;
   published_at?: string | null;
   boost_rank?: number | null;
+  // Optional: a 2-line snippet and seller tags (Verified, Business) when the query selects them.
+  description?: string | null;
+  profiles_public?: SellerTags | SellerTags[] | null;
 };
+
+type SellerTags = { account_type?: string | null; email_verified?: boolean | null };
 
 // Sellers type their city in any case ("ZWOLLE", "zwolle"): show all-caps or all-lowercase names
 // as "Zwolle", "Den Haag", "'s-Hertogenbosch"; mixed-case names are left as typed.
@@ -35,6 +40,7 @@ export function ListingGrid({ listings, favoritedIds, signedIn }: { listings: Li
         const sortedMedia = [...(l.listing_media ?? [])].sort((a, b) => a.sort_order - b.sort_order);
         const media = sortedMedia[0];
         const location = Array.isArray(l.locations) ? l.locations[0] : l.locations;
+        const seller = Array.isArray(l.profiles_public) ? l.profiles_public[0] : l.profiles_public;
         return (
           <ListingCard
             key={l.id}
@@ -51,6 +57,9 @@ export function ListingGrid({ listings, favoritedIds, signedIn }: { listings: Li
             city={displayCity(location?.city)}
             publishedAt={l.published_at ?? null}
             promoted={(l.boost_rank ?? 0) > 0}
+            description={l.description ?? null}
+            verified={!!seller?.email_verified}
+            business={seller?.account_type === "business"}
           />
         );
       })}

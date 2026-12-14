@@ -208,7 +208,8 @@
     "priceBelowMarket": "低于市场价",
     "priceFair": "价格合理",
     "priceAboveMarket": "高于市场价",
-    "priceComparedWith": "对比 {count} 条相似广告"
+    "priceComparedWith": "对比 {count} 条相似广告",
+    "businessSeller": "商家"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",
@@ -390,7 +391,7 @@
     "valueProp3Title": "对地球有益",
     "valueProp3Body": "让物品拥有第二次、第三次乃至第四次生命，帮助减少浪费。",
     "aiTitle": "AI 驱动，由您把关",
-    "aiBody": "发布广告时只需上传一张照片，MarketitNow 的 AI 就会自动为您生成标题、内容丰富且结构清晰的描述，以及合适的分类。发布前，您可以自由查看和修改所有内容。",
+    "aiBody": "发布广告时上传一张照片，MarketitNow 的 AI 就会为您推荐标题、详细描述和合适的分类，并使用您浏览本站的语言撰写：英语、荷兰语、法语、阿拉伯语或中文。上线前您可以检查并修改所有内容。",
     "aiBullet1": "一张照片即可完成三项工作：标题、描述和分类",
     "aiBullet2": "每个账户可免费体验 5 次 AI 功能，无需绑定信用卡",
     "aiBullet3": "您始终掌握主动权 — 未经您确认，任何内容都不会发布",
@@ -417,7 +418,7 @@
     "sellTip1Title": "拍摄清晰、光线充足的照片",
     "sellTip1Body": "从多个角度拍摄清晰明亮的照片，能吸引更多浏览量 — 以及更认真的出价。",
     "sellTip2Title": "让 AI 帮您推荐分类",
-    "sellTip2Body": "发布广告时上传一张照片，MarketitNow 可以为您推荐合适的分类，并生成一个可供参考的标题。",
+    "sellTip2Body": "发布广告时上传一张照片，MarketitNow 会用您的语言推荐分类、标题和描述。上线前您可检查所有内容。",
     "sellTip3Title": "撰写清晰的标题",
     "sellTip3Body": "加入该商品的其他常见名称，让更多搜索能够找到您的广告。",
     "sellTip4Title": "选择您的销售方式",
@@ -441,7 +442,7 @@
     "pay1Title": "Direct Buy，或共同商定",
     "pay1Body": "当卖家提供 Direct Buy 时，可通过 Stripe 在应用内安全付款 — 卖家会收到通知，并有 5 天时间发货。否则，请共同商定一种双方都认可的付款方式，并在达成一致前保持在平台内沟通。",
     "pay2Title": "自提或配送，由卖家决定",
-    "pay2Body": "每条广告都会标明卖家提供自提、配送，还是两者兼有，让您在联系之前就了解交易方式。",
+    "pay2Body": "每条广告都会显示卖家提供自提、邮寄还是两者皆可，让您在联系前就了解交易方式。门票在现场使用或以电子方式发送，因此门票广告不适用。",
     "pay3Title": "安全见面",
     "pay3Body": "本地自提时，请选择灯光充足的公共场所 — 我们的安全中心提供了更多放心交易的建议。",
     "safetyHeading1": "放心交易 —",
@@ -457,7 +458,19 @@
     "closingTitle": "准备好寻找下一笔好交易了吗？",
     "closingBody": "搜索数千条广告，或在几分钟内发布您自己的广告。",
     "startSearching": "开始搜索",
-    "postAd": "发布广告"
+    "postAd": "发布广告",
+    "searchTip7Title": "按频道浏览",
+    "searchTip7Body": "从车辆、手机与平板、房产等 16 个清晰的频道开始，一两下就能找到准确的分类。",
+    "searchTip8Title": "查看价格参考",
+    "searchTip8Body": "当相似广告足够多时，一口价广告会显示价格低于、接近还是高于相似广告。",
+    "searchTip9Title": "选择已验证卖家",
+    "searchTip9Body": "“已验证”标识表示卖家已确认联系方式。广告还会显示卖家通常的回复速度和最近活跃时间。在分类页使用“仅看已验证卖家”。",
+    "sellTip7Title": "开启 WhatsApp",
+    "sellTip7Body": "在“我的账户 > 个人资料”中填写带国家区号的号码并开启 WhatsApp 按钮。已登录的买家即可直接从您的广告与您聊天，页面上不会显示您的号码。",
+    "sellTip8Title": "出售门票或举办活动？",
+    "sellTip8Body": "先添加海报，再按顺序添加节目单页面。您的广告会以幻灯片形式完整展示每一页。门票广告无需填写自提或邮寄。",
+    "sellTip9Title": "用 Seller Pro 保持置顶",
+    "sellTip9Body": "开通 Seller Pro 且有 5 条或以上在售广告时，每天会轮流将其中一条广告重新置顶，让每条广告都被看到。"
   },
   "GetApp": {
     "metaTitle": "下载应用",
@@ -604,5 +617,34 @@
       "unclear": "无法识别这张照片，请换一张更清晰、更近的照片。",
       "noItem": "无法在这张照片中识别出可出售的物品，请换一张照片。"
     }
+  },
+  "Departments": {
+    "vehicles": "车辆",
+    "property": "房产",
+    "phones": "手机与平板",
+    "electronics": "电子产品",
+    "home": "家居、家具与家电",
+    "fashion": "时尚与美妆",
+    "kids": "母婴与儿童",
+    "services": "服务",
+    "repair": "维修与建筑",
+    "business": "商业与工业",
+    "leisure": "休闲、运动与爱好",
+    "tickets": "门票与活动",
+    "animals": "宠物与动物",
+    "jobs": "招聘",
+    "collectibles": "艺术与收藏",
+    "other": "其他",
+    "adsCount": "{count, plural, other {# 条广告}}",
+    "seeAll": "查看{name}全部",
+    "moreCount": "还有 {count} 个",
+    "newestIn": "{name}最新广告",
+    "noAdsYet": "这里还没有广告。来发布第一条吧。",
+    "tilePost": "免费发布广告",
+    "tileHowToSell": "如何出售",
+    "tileHowToBuy": "如何购买",
+    "tileSafety": "安全提示",
+    "metaTitle": "{name}出售 | MarketitNow",
+    "metaDescription": "在 MarketitNow 买卖{name}：来自非洲和欧洲个人与商家的免费广告。"
   }
 }

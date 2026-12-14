@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ImageOff, Camera } from "lucide-react";
+import { ImageOff, Camera, BadgeCheck } from "lucide-react";
 import { getDisplayCurrency } from "@/lib/display-currency";
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -26,6 +26,9 @@ type Props = {
   photoCount?: number;
   // A paid boost (boost_rank > 0): labelled so paid placement is recognisable (EU UCPD Annex I 11a).
   promoted?: boolean;
+  description?: string | null;
+  verified?: boolean;
+  business?: boolean;
 };
 
 // "Today" / "Yesterday" / "3 Nov" in the visitor's language and Amsterdam time, like Marktplaats'
@@ -53,6 +56,9 @@ export async function ListingCard({
   city,
   publishedAt,
   promoted,
+  description,
+  verified,
+  business,
 }: Props) {
   const displayCurrency = await getDisplayCurrency();
   const rates = displayCurrency ? await getExchangeRates() : null;
@@ -82,7 +88,7 @@ export async function ListingCard({
         ) : (
           <ImageOff className="size-7" />
         )}
-        {(isReserved || promoted) && (
+        {(isReserved || promoted || business) && (
           <span className="absolute top-1.5 left-1.5 flex flex-col items-start gap-1">
             {isReserved && (
               <span className="rounded-full bg-[#e89818] px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">{t("reserved")}</span>
@@ -90,6 +96,15 @@ export async function ListingCard({
             {promoted && (
               <span className="rounded-full bg-[#082040]/85 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm">{t("promoted")}</span>
             )}
+            {business && (
+              <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-[#046637] shadow-sm">{t("businessSeller")}</span>
+            )}
+          </span>
+        )}
+        {verified && (
+          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-[#166b3a] shadow-sm">
+            <BadgeCheck className="size-3" />
+            {t("verifiedSeller")}
           </span>
         )}
         {/* Multi-photo completeness is its own quiet trust signal on a classifieds card -- a
@@ -106,6 +121,7 @@ export async function ListingCard({
           <ListingPrice priceType={priceType} minorUnits={priceMinor} currency={currencyCode} displayCurrency={displayCurrency} rates={rates?.rates ?? null} />
         </p>
         <p className="line-clamp-2 text-xs leading-snug font-medium text-foreground/80 transition-colors group-hover:text-foreground">{title}</p>
+        {description && <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">{description.replace(/[#*_>`]/g, "").slice(0, 160)}</p>}
         {meta && <p className="truncate text-[11px] text-muted-foreground">{meta}</p>}
       </div>
     </Link>

@@ -208,7 +208,8 @@
     "priceBelowMarket": "Sous le prix du marché",
     "priceFair": "Prix correct",
     "priceAboveMarket": "Au-dessus du prix du marché",
-    "priceComparedWith": "comparé à {count} annonces similaires"
+    "priceComparedWith": "comparé à {count} annonces similaires",
+    "businessSeller": "Pro"
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",
@@ -390,7 +391,7 @@
     "valueProp3Title": "Bon pour la planète",
     "valueProp3Body": "Donnez une deuxième, troisième ou quatrième vie aux objets, et contribuez à réduire le gaspillage.",
     "aiTitle": "Propulsé par l'IA, validé par vous",
-    "aiBody": "Téléchargez une seule photo lors de la publication d'une annonce, et l'IA d'MarketitNow suggère automatiquement un titre, une description riche et structurée, et la bonne catégorie. Vous vérifiez et modifiez tout avant la mise en ligne.",
+    "aiBody": "Téléchargez une seule photo lors de la publication d'une annonce, et l'IA de MarketitNow suggère un titre, une description détaillée et la bonne catégorie, rédigés dans la langue dans laquelle vous utilisez le site : anglais, néerlandais, français, arabe ou chinois. Vous vérifiez et modifiez tout avant la mise en ligne.",
     "aiBullet1": "Une seule photo fait le travail de trois champs : titre, description et catégorie",
     "aiBullet2": "Chaque compte bénéficie de 5 utilisations gratuites de l'IA, sans carte requise",
     "aiBullet3": "Vous gardez toujours le contrôle — rien n'est publié sans votre validation",
@@ -417,7 +418,7 @@
     "sellTip1Title": "Prenez des photos claires et bien éclairées",
     "sellTip1Body": "Des photos nettes et lumineuses sous plusieurs angles génèrent plus de vues — et des offres plus sérieuses.",
     "sellTip2Title": "Laissez l'IA suggérer votre catégorie",
-    "sellTip2Body": "Téléchargez une photo en publiant votre annonce, et MarketitNow peut suggérer la bonne catégorie et un titre pour démarrer.",
+    "sellTip2Body": "Téléchargez une photo en publiant votre annonce et MarketitNow suggère la catégorie, un titre et une description, rédigés dans votre langue. Vous vérifiez tout avant la mise en ligne.",
     "sellTip3Title": "Rédigez un titre clair",
     "sellTip3Body": "Incluez d'autres noms courants de l'article pour que davantage de recherches trouvent votre annonce.",
     "sellTip4Title": "Choisissez comment vous vendez",
@@ -441,7 +442,7 @@
     "pay1Title": "Direct Buy, ou convenez-en ensemble",
     "pay1Body": "Lorsqu'un vendeur propose Direct Buy, payez en toute sécurité dans l'application via Stripe — le vendeur est averti et dispose de 5 jours pour expédier. Sinon, convenez d'un mode de paiement qui vous convient à tous les deux, et gardez la conversation sur la plateforme jusque-là.",
     "pay2Title": "Retrait ou livraison, au choix du vendeur",
-    "pay2Body": "Chaque annonce indique si le vendeur propose le retrait, la livraison, ou les deux, afin que vous sachiez comment l'échange peut se dérouler avant de le contacter.",
+    "pay2Body": "Chaque annonce indique si le vendeur propose le retrait, la livraison ou les deux, pour savoir comment l'échange peut se faire avant de le contacter. Les billets s'utilisent sur place ou s'envoient en numérique : les annonces de billets ne sont donc pas concernées.",
     "pay3Title": "Rencontrez-vous en toute sécurité",
     "pay3Body": "Pour les retraits en personne, choisissez un lieu public bien éclairé — notre Centre de sécurité propose d'autres conseils pour échanger en toute confiance.",
     "safetyHeading1": "Échangez en toute confiance —",
@@ -457,7 +458,19 @@
     "closingTitle": "Prêt à trouver votre prochaine bonne affaire ?",
     "closingBody": "Parcourez des milliers d'annonces, ou publiez la vôtre en quelques minutes.",
     "startSearching": "Commencer la recherche",
-    "postAd": "Publier une annonce"
+    "postAd": "Publier une annonce",
+    "searchTip7Title": "Parcourez par rayon",
+    "searchTip7Body": "Partez de 16 rayons clairs, comme Véhicules, Téléphones & tablettes ou Immobilier, puis trouvez la bonne catégorie en un ou deux clics.",
+    "searchTip8Title": "Vérifiez le prix",
+    "searchTip8Body": "Les annonces à prix fixe indiquent si le prix est inférieur, proche ou supérieur à celui d'annonces similaires, dès qu'il y en a assez pour comparer.",
+    "searchTip9Title": "Choisissez des vendeurs vérifiés",
+    "searchTip9Body": "Le badge Vérifié signifie que le vendeur a confirmé ses coordonnées. Les annonces indiquent aussi le délai de réponse habituel du vendeur et sa dernière activité. Utilisez « Vendeurs vérifiés uniquement » sur les pages de catégorie.",
+    "sellTip7Title": "Activez WhatsApp",
+    "sellTip7Body": "Indiquez votre numéro avec l'indicatif du pays dans Mon compte > Profil et activez le bouton WhatsApp. Les acheteurs connectés pourront alors discuter avec vous depuis votre annonce, sans que votre numéro apparaisse sur la page.",
+    "sellTip8Title": "Vous vendez des billets ou organisez un événement ?",
+    "sellTip8Body": "Ajoutez d'abord votre affiche, puis les pages du programme dans l'ordre. Votre annonce les affiche en diaporama, chaque page en entier. Les annonces de billets ne demandent ni retrait ni livraison.",
+    "sellTip9Title": "Restez en tête avec Seller Pro",
+    "sellTip9Body": "Avec Seller Pro et au moins 5 annonces actives, une de vos annonces remonte en tête chaque jour, à tour de rôle, pour qu'elles soient toutes vues."
   },
   "GetApp": {
     "metaTitle": "Télécharger l'app",
@@ -604,5 +617,34 @@
       "unclear": "Cette photo est difficile à lire. Essayez une photo plus nette, prise de plus près.",
       "noItem": "Aucun article à vendre n'a été trouvé sur cette photo. Essayez une autre photo."
     }
+  },
+  "Departments": {
+    "vehicles": "Véhicules",
+    "property": "Immobilier",
+    "phones": "Téléphones & tablettes",
+    "electronics": "Électronique",
+    "home": "Maison, meubles & électroménager",
+    "fashion": "Mode & beauté",
+    "kids": "Bébés & enfants",
+    "services": "Services",
+    "repair": "Réparation & construction",
+    "business": "Professionnel & industrie",
+    "leisure": "Loisirs, sports & hobbies",
+    "tickets": "Billets & événements",
+    "animals": "Animaux",
+    "jobs": "Emplois",
+    "collectibles": "Art & collections",
+    "other": "Autres",
+    "adsCount": "{count, plural, one {# annonce} other {# annonces}}",
+    "seeAll": "Voir tout dans {name}",
+    "moreCount": "+{count} de plus",
+    "newestIn": "Nouveautés dans {name}",
+    "noAdsYet": "Aucune annonce ici pour l'instant. Soyez le premier à publier.",
+    "tilePost": "Publier gratuitement",
+    "tileHowToSell": "Comment vendre",
+    "tileHowToBuy": "Comment acheter",
+    "tileSafety": "Conseils de sécurité",
+    "metaTitle": "{name} à vendre | MarketitNow",
+    "metaDescription": "Achetez et vendez {name} sur MarketitNow : annonces gratuites de particuliers et d'entreprises en Afrique et en Europe."
   }
 }

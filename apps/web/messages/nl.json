@@ -208,7 +208,8 @@
     "priceBelowMarket": "Onder de marktprijs",
     "priceFair": "Eerlijke prijs",
     "priceAboveMarket": "Boven de marktprijs",
-    "priceComparedWith": "vergeleken met {count} vergelijkbare advertenties"
+    "priceComparedWith": "vergeleken met {count} vergelijkbare advertenties",
+    "businessSeller": "Bedrijf"
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",
@@ -390,7 +391,7 @@
     "valueProp3Title": "Goed voor de planeet",
     "valueProp3Body": "Geef spullen een tweede, derde of vierde leven en help verspilling tegen te gaan.",
     "aiTitle": "Aangedreven door AI, gecontroleerd door jou",
-    "aiBody": "Upload één foto wanneer je een advertentie plaatst, en de AI van MarketitNow stelt automatisch een titel, een uitgebreide, gestructureerde beschrijving en de juiste categorie voor. Jij bekijkt en bewerkt alles voordat het live gaat.",
+    "aiBody": "Upload één foto wanneer je een advertentie plaatst, en de AI van MarketitNow stelt een titel, een uitgebreide beschrijving en de juiste categorie voor, geschreven in de taal waarin je de site gebruikt: Engels, Nederlands, Frans, Arabisch of Chinees. Je controleert en bewerkt alles voordat het online gaat.",
     "aiBullet1": "Eén foto doet het werk van drie velden: titel, beschrijving en categorie",
     "aiBullet2": "Elk account krijgt 5 gratis AI-gebruiken om het uit te proberen, geen creditcard nodig",
     "aiBullet3": "Jij hebt altijd de controle — niets wordt gepubliceerd zonder jouw goedkeuring",
@@ -417,7 +418,7 @@
     "sellTip1Title": "Maak duidelijke, goed belichte foto's",
     "sellTip1Body": "Heldere, scherpe foto's vanuit verschillende hoeken leveren meer bekijkingen op — en serieuzere biedingen.",
     "sellTip2Title": "Laat AI je categorie voorstellen",
-    "sellTip2Body": "Upload een foto wanneer je een advertentie plaatst, en MarketitNow kan de juiste categorie en een titel voorstellen om mee te beginnen.",
+    "sellTip2Body": "Upload een foto wanneer je een advertentie plaatst en MarketitNow stelt de categorie, een titel en een beschrijving voor, in je eigen taal. Je controleert alles voordat het online gaat.",
     "sellTip3Title": "Schrijf een duidelijke titel",
     "sellTip3Body": "Vermeld andere veelgebruikte namen voor het artikel, zodat meer zoekopdrachten je advertentie daadwerkelijk vinden.",
     "sellTip4Title": "Kies hoe je verkoopt",
@@ -441,7 +442,7 @@
     "pay1Title": "Direct Buy, of spreek het samen af",
     "pay1Body": "Als een verkoper Direct Buy aanbiedt, betaal je veilig in de app via Stripe — de verkoper krijgt een melding en heeft 5 dagen om te verzenden. Anders spreek je een betaalmethode af die voor jullie beiden werkt, en houd je het gesprek op het platform totdat je dat hebt gedaan.",
     "pay2Title": "Ophalen of bezorgen, de keuze van de verkoper",
-    "pay2Body": "Elke advertentie laat zien of de verkoper ophalen, bezorgen of beide aanbiedt, zodat je vooraf weet hoe een transactie eruit kan zien.",
+    "pay2Body": "Elke advertentie laat zien of de verkoper ophalen, verzenden of allebei aanbiedt, zodat je weet hoe een deal kan verlopen voordat je contact opneemt. Tickets gebruik je op de locatie of ontvang je digitaal, dus bij tickets geldt dit niet.",
     "pay3Title": "Spreek veilig af",
     "pay3Body": "Kies voor lokale afhaalmomenten een openbare, goed verlichte plek — ons Veiligheidscentrum heeft meer tips om met vertrouwen te handelen.",
     "safetyHeading1": "Handel met vertrouwen —",
@@ -457,7 +458,19 @@
     "closingTitle": "Klaar om je volgende topdeal te vinden?",
     "closingBody": "Doorzoek duizenden advertenties, of plaats binnen een paar minuten je eigen advertentie.",
     "startSearching": "Begin met zoeken",
-    "postAd": "Plaats een advertentie"
+    "postAd": "Plaats een advertentie",
+    "searchTip7Title": "Zoek per afdeling",
+    "searchTip7Body": "Begin bij 16 duidelijke afdelingen, zoals Voertuigen, Telefoons & tablets of Vastgoed, en kom in één of twee tikken bij de juiste categorie.",
+    "searchTip8Title": "Check de prijs",
+    "searchTip8Body": "Advertenties met een vaste prijs laten zien of de prijs onder, rond of boven die van vergelijkbare advertenties ligt, zodra er genoeg zijn om te vergelijken.",
+    "searchTip9Title": "Kies geverifieerde verkopers",
+    "searchTip9Body": "Een Geverifieerd-label betekent dat de verkoper zijn contactgegevens heeft bevestigd. Advertenties laten ook zien hoe snel een verkoper meestal reageert en wanneer die voor het laatst actief was. Gebruik \"Alleen geverifieerde verkopers\" op categoriepagina's.",
+    "sellTip7Title": "Zet WhatsApp aan",
+    "sellTip7Body": "Vul je nummer met landcode in onder Mijn account > Profiel en zet de WhatsApp-knop aan. Ingelogde kopers kunnen dan direct vanuit je advertentie met je chatten, zonder dat je nummer op de pagina staat.",
+    "sellTip8Title": "Verkoop je tickets of organiseer je een evenement?",
+    "sellTip8Body": "Voeg eerst je poster toe, daarna de programmapagina's op volgorde. Je advertentie toont ze als diavoorstelling, elke pagina in zijn geheel. Bij tickets vragen we niet naar ophalen of verzenden.",
+    "sellTip9Title": "Blijf bovenaan met Seller Pro",
+    "sellTip9Body": "Met Seller Pro en 5 of meer actieve advertenties komt elke dag één van je advertenties weer bovenaan, om de beurt, zodat ze allemaal gezien worden."
   },
   "GetApp": {
     "metaTitle": "Download de app",
@@ -604,5 +617,34 @@
       "unclear": "We konden die foto niet goed lezen. Probeer een duidelijkere foto van dichterbij.",
       "noItem": "We zien geen artikel om te verkopen op die foto. Probeer een andere foto."
     }
+  },
+  "Departments": {
+    "vehicles": "Voertuigen",
+    "property": "Vastgoed",
+    "phones": "Telefoons & tablets",
+    "electronics": "Elektronica",
+    "home": "Huis, meubels & apparaten",
+    "fashion": "Mode & beauty",
+    "kids": "Baby's & kinderen",
+    "services": "Diensten",
+    "repair": "Reparatie & bouw",
+    "business": "Zakelijk & industrie",
+    "leisure": "Vrije tijd, sport & hobby's",
+    "tickets": "Tickets & evenementen",
+    "animals": "Dieren",
+    "jobs": "Vacatures",
+    "collectibles": "Kunst & verzamelen",
+    "other": "Overig",
+    "adsCount": "{count, plural, one {# advertentie} other {# advertenties}}",
+    "seeAll": "Alles in {name} bekijken",
+    "moreCount": "+{count} meer",
+    "newestIn": "Nieuwste in {name}",
+    "noAdsYet": "Hier staan nog geen advertenties. Plaats als eerste een advertentie.",
+    "tilePost": "Gratis adverteren",
+    "tileHowToSell": "Zo verkoop je",
+    "tileHowToBuy": "Zo koop je",
+    "tileSafety": "Veiligheidstips",
+    "metaTitle": "{name} te koop | MarketitNow",
+    "metaDescription": "Koop en verkoop {name} op MarketitNow: gratis advertenties van particulieren en bedrijven in Afrika en Europa."
   }
 }
