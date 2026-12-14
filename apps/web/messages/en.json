@@ -204,7 +204,11 @@
     "lastSeenMonth": "Active this month",
     "whatsapp": "Chat on WhatsApp",
     "signInForWhatsapp": "Sign in to chat on WhatsApp",
-    "whatsappMessage": "Hello, is this still available? {title} {url}"
+    "whatsappMessage": "Hello, is this still available? {title} {url}",
+    "priceBelowMarket": "Below market price",
+    "priceFair": "Fair price",
+    "priceAboveMarket": "Above market price",
+    "priceComparedWith": "compared with {count} similar ads"
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",

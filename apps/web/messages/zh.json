@@ -204,7 +204,11 @@
     "lastSeenMonth": "本月活跃",
     "whatsapp": "通过 WhatsApp 聊天",
     "signInForWhatsapp": "登录后通过 WhatsApp 聊天",
-    "whatsappMessage": "您好，这个还在吗？{title} {url}"
+    "whatsappMessage": "您好，这个还在吗？{title} {url}",
+    "priceBelowMarket": "低于市场价",
+    "priceFair": "价格合理",
+    "priceAboveMarket": "高于市场价",
+    "priceComparedWith": "对比 {count} 条相似广告"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",

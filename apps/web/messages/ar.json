@@ -204,7 +204,11 @@
     "lastSeenMonth": "نشط هذا الشهر",
     "whatsapp": "الدردشة عبر واتساب",
     "signInForWhatsapp": "سجّل الدخول للدردشة عبر واتساب",
-    "whatsappMessage": "مرحبًا، هل ما زال هذا متاحًا؟ {title} {url}"
+    "whatsappMessage": "مرحبًا، هل ما زال هذا متاحًا؟ {title} {url}",
+    "priceBelowMarket": "أقل من سعر السوق",
+    "priceFair": "سعر مناسب",
+    "priceAboveMarket": "أعلى من سعر السوق",
+    "priceComparedWith": "مقارنةً بـ {count} إعلانات مشابهة"
   },
   "Home": {
     "metaTitle": "بيع وشراء السيارات والإلكترونيات والأثاث والمزيد",

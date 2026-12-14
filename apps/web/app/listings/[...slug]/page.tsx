@@ -43,6 +43,7 @@ import { calculateBuyerFeeMinor, isDirectBuyEligible } from "@/lib/payments";
 import { startOrderPayment } from "@/app/listings/payment-actions";
 import { ShieldCheck, Building2, BadgeCheck } from "lucide-react";
 import { getSellerTrust, isVerifiedSeller } from "@/lib/seller-trust";
+import { getPriceCheck } from "@/lib/price-check";
 import { WhatsAppButton } from "@/components/listings/whatsapp-button";
 import { LISTING_TRANSLATION_TARGETS, type ListingTranslationTarget } from "@/lib/listing-translations";
 
@@ -288,7 +289,7 @@ export default async function ListingPage({
   // eslint-disable-next-line react-hooks/purity
   const yearsOnPlatform = Math.max(0, Math.floor((Date.now() - memberSince.getTime()) / (365.25 * 24 * 60 * 60 * 1000)));
   const tenureLabel = yearsOnPlatform > 0 ? t("yearsOnPlatform", { count: yearsOnPlatform }) : t("newOnPlatform");
-  const [responseBucket, trust] = await Promise.all([getSellerResponseBucket(listing.seller_id), getSellerTrust(listing.seller_id)]);
+  const [responseBucket, trust, priceCheck] = await Promise.all([getSellerResponseBucket(listing.seller_id), getSellerTrust(listing.seller_id), getPriceCheck(listing)]);
   const lastSeenLabel = trust?.lastSeen ? t({ today: "lastSeenToday", week: "lastSeenWeek", month: "lastSeenMonth" }[trust.lastSeen]) : null;
   const verifiedBadge = isVerifiedSeller(trust) ? (
     <span
@@ -492,6 +493,16 @@ export default async function ListingPage({
             <p className="mt-1 text-3xl font-bold">
               <ListingPrice priceType={listing.price_type} minorUnits={listing.price_minor} currency={listing.currency_code} displayCurrency={displayCurrency} rates={rates?.rates ?? null} locale={locale} />
             </p>
+            {priceCheck && (
+              <p
+                className={`mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  { below: "bg-[#1a7f45]/10 text-[#166b3a]", fair: "bg-[#082040]/8 text-[#082040]", above: "bg-[#e89818]/15 text-[#8a5700]" }[priceCheck.verdict]
+                }`}
+              >
+                {t({ below: "priceBelowMarket", fair: "priceFair", above: "priceAboveMarket" }[priceCheck.verdict])}
+                <span className="font-normal opacity-80">· {t("priceComparedWith", { count: priceCheck.count })}</span>
+              </p>
+            )}
             {listing.price_type === "bidding" && <p className="text-sm text-muted-foreground">{t("openToOffers")}</p>}
             {listing.is_reserved && (
               <p className="mt-2 rounded-md border border-[#e89818]/40 bg-[#e89818]/10 px-3 py-2 text-sm font-medium text-[#8a5700]">

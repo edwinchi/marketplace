@@ -204,7 +204,11 @@
     "lastSeenMonth": "Deze maand actief",
     "whatsapp": "Chat via WhatsApp",
     "signInForWhatsapp": "Log in om via WhatsApp te chatten",
-    "whatsappMessage": "Goedendag, is dit nog beschikbaar? {title} {url}"
+    "whatsappMessage": "Goedendag, is dit nog beschikbaar? {title} {url}",
+    "priceBelowMarket": "Onder de marktprijs",
+    "priceFair": "Eerlijke prijs",
+    "priceAboveMarket": "Boven de marktprijs",
+    "priceComparedWith": "vergeleken met {count} vergelijkbare advertenties"
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",

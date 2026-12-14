@@ -204,7 +204,11 @@
     "lastSeenMonth": "Actif ce mois-ci",
     "whatsapp": "Discuter sur WhatsApp",
     "signInForWhatsapp": "Connectez-vous pour discuter sur WhatsApp",
-    "whatsappMessage": "Bonjour, est-ce toujours disponible ? {title} {url}"
+    "whatsappMessage": "Bonjour, est-ce toujours disponible ? {title} {url}",
+    "priceBelowMarket": "Sous le prix du marché",
+    "priceFair": "Prix correct",
+    "priceAboveMarket": "Au-dessus du prix du marché",
+    "priceComparedWith": "comparé à {count} annonces similaires"
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",
