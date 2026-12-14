@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import Link from "next/link";
 import { PackagePlus, Home } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getListingChips } from "@/lib/listing-chips";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -46,7 +47,7 @@ const CONDITIONS = [
 ];
 
 const DEFAULT_VIEW_LISTING_SELECT =
-  "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, locations(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)";
+  "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, condition_code, locations(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)";
 
 // The exact, most-hit query on the site -- a fresh/logged-out visitor and every crawler land on
 // this precise no-filter, page-1, newest-sort view. Caching it here is a real, live fix for the
@@ -83,7 +84,7 @@ const getDefaultHomeViewListings = unstable_cache(
     ]);
     return { listings: listings ?? [], totalCount: totalCount ?? 0, featuredListings: featuredListings ?? [] };
   },
-  ["home-default-view-v2"],
+  ["home-default-view-v3"],
   { revalidate: 60 },
 );
 
@@ -161,8 +162,8 @@ export default async function HomePage({
   // Filtering by an embedded resource's column (locations.city) requires an inner join in
   // PostgREST's embed syntax — a plain left-embed silently ignores that filter.
   const listingSelect = city
-    ? "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, locations!inner(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)"
-    : "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, locations(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)";
+    ? "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, condition_code, locations!inner(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)"
+    : "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, condition_code, locations(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)";
 
   // Needed by the non-default query branch below AND the semantic-search block further down --
   // hoisted above both so it's computed exactly once regardless of which path runs. A no-op
@@ -281,6 +282,11 @@ export default async function HomePage({
     }
   }
 
+  // Detail chips ("120 m²", brand, year...) on every card, fetched once for all three lists.
+  const chipIds = [...new Set([...featuredListings, ...(listings ?? []), ...relatedListings].map((l) => l.id))];
+  const chips = await getListingChips(supabase, chipIds, await getLocale(), (n) => tDept("chipBedrooms", { count: n }));
+  const withChips = <T extends { id: string }>(list: T[]) => list.map((l) => ({ ...l, chips: chips.get(l.id) ?? [] }));
+
   return (
     <div className="flex flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
@@ -362,7 +368,7 @@ export default async function HomePage({
             <Home className="size-4" />
             {t("featuredListings")}
           </h2>
-          <ListingGrid layout="roomy" listings={featuredListings} favoritedIds={favoritedIds} signedIn={!!profile} />
+          <ListingGrid layout="roomy" listings={withChips(featuredListings)} favoritedIds={favoritedIds} signedIn={!!profile} />
         </div>
       )}
 
@@ -476,12 +482,12 @@ export default async function HomePage({
             </div>
           </div>
 
-          <ListingGrid layout="roomy" listings={listings ?? []} favoritedIds={favoritedIds} signedIn={!!profile} />
+          <ListingGrid layout="roomy" listings={withChips(listings ?? [])} favoritedIds={favoritedIds} signedIn={!!profile} />
 
           {relatedListings.length > 0 && (
             <div className="mt-8">
               <h2 className="mb-4 border-b pb-4 text-sm font-semibold text-muted-foreground">{t("relatedToYourSearch")}</h2>
-              <ListingGrid layout="roomy" listings={relatedListings} favoritedIds={favoritedIds} signedIn={!!profile} />
+              <ListingGrid layout="roomy" listings={withChips(relatedListings)} favoritedIds={favoritedIds} signedIn={!!profile} />
             </div>
           )}
 
