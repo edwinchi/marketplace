@@ -52,9 +52,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const id = idFromSlugSegments(slug);
   const supabase = await createClient();
-  const [{ data: listing }, locale] = await Promise.all([
+  const [{ data: listing }, locale, { data: firstPhoto }] = await Promise.all([
     supabase.from("listings").select("title, description").eq("id", id).single(),
     getLocale(),
+    supabase.from("listing_media").select("storage_key").eq("listing_id", id).order("sort_order").limit(1).maybeSingle(),
   ]);
   if (!listing) return {};
 
@@ -85,13 +86,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // into "X | MarketitNow | MarketitNow" -- confirmed live on a real listing page.
   const title = displayTitle;
   const logo = { url: `${origin}/logo.png`, width: 1024, height: 438, alt: "MarketitNow" };
+  // Shared links (WhatsApp, Facebook, X) show the ad's own first photo; the logo only when it has
+  // none. Before 2026-12-14 every ad shared the logo, so a festival poster ad previewed as the logo.
+  const shareImage = firstPhoto?.storage_key
+    ? { url: resolveMediaUrl(firstPhoto.storage_key, process.env.NEXT_PUBLIC_SUPABASE_URL!), alt: title }
+    : logo;
 
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title: `${title} | MarketitNow`, description, url, siteName: "MarketitNow", images: [logo], type: "website" },
-    twitter: { card: "summary_large_image", title: `${title} | MarketitNow`, description, images: [logo.url] },
+    openGraph: { title: `${title} | MarketitNow`, description, url, siteName: "MarketitNow", images: [shareImage], type: "website" },
+    twitter: { card: "summary_large_image", title: `${title} | MarketitNow`, description, images: [shareImage.url] },
   };
 }
 
