@@ -97,16 +97,18 @@ export function DepartmentSidebar({ departments, heading }: { departments: Sideb
         </ul>
 
         {active && active.links.length > 0 && (
-          // Flush against the list (no gap to cross) and exactly as tall, so every row has a
-          // straight path sideways into it, like the reference layout.
+          // Flush against the list (no gap to cross) and as tall as it, so every row has a straight
+          // path sideways into it. The visible box inside is sticky: it starts at the list's top but
+          // stays on screen when the page is scrolled down to the last departments, instead of
+          // opening above the viewport where nobody sees it.
           <div className="absolute inset-y-0 left-full z-30 hidden w-72 lg:block" onMouseEnter={enterPanel}>
-            <div className="h-full overflow-y-auto rounded-xl border bg-card shadow-xl">
+            <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-xl border bg-card shadow-xl">
               <ul>
                 {active.links.map((l) => (
                   <li key={l.href} className="border-b last:border-b-0">
-                    <Link href={l.href} className="flex items-center gap-3 px-3 py-2 transition-colors hover:bg-brand-green/10">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#082040]/5">
-                        <Icon src={l.icon} size={30} />
+                    <Link href={l.href} className="flex items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-brand-green/10">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#082040]/5">
+                        <Icon src={l.icon} size={26} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm leading-tight font-medium">{l.name}</span>
@@ -117,7 +119,7 @@ export function DepartmentSidebar({ departments, heading }: { departments: Sideb
                   </li>
                 ))}
                 <li>
-                  <Link href={active.href} className="block px-3 py-2.5 text-sm font-medium text-primary-ink hover:underline">
+                  <Link href={active.href} className="block px-3 py-2 text-sm font-medium text-primary-ink hover:underline">
                     {active.seeAllLabel}
                   </Link>
                 </li>
