@@ -28,8 +28,8 @@ export async function findCategoryMatches(title: string): Promise<CategoryMatch[
   if (!profile) return [];
 
   const useModel = await checkRateLimit(`category-search:${profile.id}`, AI_SEARCHES_PER_HOUR, 3600);
-  const item = useModel ? await describeItem(trimmed) : null;
-  let ids = (await rankCategories({ title: trimmed, item }, { useModel })).slice(0, MAX_MATCHES);
+  const { item, country } = useModel ? await describeItem(trimmed) : { item: null, country: null };
+  let ids = (await rankCategories({ title: trimmed, item, country }, { useModel })).slice(0, MAX_MATCHES);
   if (!ids.length) ids = await keywordCategoryIds(trimmed);
   if (!ids.length) return [];
 

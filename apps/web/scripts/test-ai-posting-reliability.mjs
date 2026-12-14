@@ -38,7 +38,8 @@ const ALERT_TO = "eddyteddy78@gmail.com"; // same Resend sandbox constraint as o
 const COUNT = Number(process.argv[2]) || 5;
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const OPENROUTER_HEADERS = { "http-referer": "https://marketitnow.net", "x-title": "MarketitNow" };
-const OPENROUTER_FREE_MODELS = ["openrouter/free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nex-agi/nex-n2.5-pro:free"];
+// Mirrors app/listings/new/analyze-photo-action.ts (refreshed 2026-12-14).
+const OPENROUTER_FREE_MODELS = ["openrouter/free", "nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"];
 const OPENROUTER_PAID_MODEL = "anthropic/claude-sonnet-4.5";
 
 function buildAttempts() {

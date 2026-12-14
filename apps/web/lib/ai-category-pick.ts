@@ -17,10 +17,11 @@ import { createClient } from "@/lib/supabase/server";
 import { getTextEmbedding } from "@/lib/embeddings";
 import { callFreeTextModel } from "@/lib/ai-text";
 import { getCategoryPaths } from "@/lib/categories";
-import { buildCategoryPickPrompt, buildItemPrompt, mergeShortlists, parseCategoryChoice, parseItemReply } from "@/lib/category-choice";
+import { buildCategoryPickPrompt, buildItemPrompt, mergeShortlists, parseCategoryChoice, parseCountryReply, parseItemReply } from "@/lib/category-choice";
 
 const ITEM_MATCHES = 8;
 const TEXT_MATCHES = 6;
+const COUNTRY_MATCHES = 3;
 const MAX_CANDIDATES = 14;
 
 async function nearestCategoryIds(text: string, count: number): Promise<string[]> {
@@ -32,23 +33,27 @@ async function nearestCategoryIds(text: string, count: number): Promise<string[]
   return (data ?? []).map((row) => row.id);
 }
 
-// "Roman van Herman Koch" -> "novel". Null when the text model is unavailable.
-export async function describeItem(title: string): Promise<string | null> {
+// "Roman van Herman Koch" -> { item: "novel" }; "Appartement de vacances à Dakar" -> { item: "holiday
+// apartment", country: "Senegal" }. Nulls when the text model is unavailable.
+export async function describeItem(title: string): Promise<{ item: string | null; country: string | null }> {
   const { text } = await callFreeTextModel(buildItemPrompt(title), 300);
-  return parseItemReply(text);
+  return { item: parseItemReply(text), country: parseCountryReply(text) };
 }
 
 // Category ids, best first. useModel=false skips step 2 (used when a seller has hit the rate limit).
 export async function rankCategories(
-  listing: { title: string; description?: string; item?: string | null },
+  listing: { title: string; description?: string; item?: string | null; country?: string | null },
   { useModel = true }: { useModel?: boolean } = {},
 ): Promise<string[]> {
   const listingText = listing.description ? `${listing.title}\n${listing.description}` : listing.title;
-  const [byItem, byText] = await Promise.all([
+  // The country's own categories ("Senegal" -> Holidays › Africa › Senegal) join the shortlist, so
+  // a listing that only names a city can still land in its country's category.
+  const [byItem, byText, byCountry] = await Promise.all([
     listing.item ? nearestCategoryIds(listing.item, ITEM_MATCHES) : Promise.resolve([]),
     nearestCategoryIds(listingText, TEXT_MATCHES),
+    listing.country && listing.item ? nearestCategoryIds(`${listing.item} in ${listing.country}`, COUNTRY_MATCHES) : Promise.resolve([]),
   ]);
-  const shortlist = mergeShortlists([byItem, byText], MAX_CANDIDATES);
+  const shortlist = mergeShortlists([byItem, byCountry, byText], MAX_CANDIDATES);
   if (!useModel || shortlist.length < 2) return shortlist;
 
   const paths = await getCategoryPaths(shortlist, "en");

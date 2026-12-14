@@ -30,9 +30,20 @@ export function keywordMatchesName(keyword: string, categoryName: string): boole
 // Asks for the kind of item behind a typed title ("Roman van Herman Koch" -> "novel"). Category
 // search on that short English phrase finds the right branch far more often than on the title,
 // whose brand, place and film names pull it towards categories that share the name.
+//
+// "country" (2026-12-14): for place-bound listings (a holiday home in Dakar) the location IS the
+// category (Holidays › Africa › Senegal), and a city name alone doesn't bring the country's category
+// onto the shortlist. The model names the country so lib/ai-category-pick.ts can add it.
 export function buildItemPrompt(title: string): string {
   return `A seller on a classifieds site typed this listing title (any language): "${title.slice(0, 120)}"
-What kind of item is it? Respond with ONLY JSON: {"item": "1-4 word generic English name, e.g. \\"paperback novel\\", \\"smartphone\\", \\"winter tyres\\""}`;
+What kind of item is it, and does it name a place? Respond with ONLY JSON: {"item": "1-4 word generic English name, e.g. \\"paperback novel\\", \\"smartphone\\", \\"holiday home\\"", "country": "English name of the country the title places it in (a city or region counts, e.g. Dakar -> Senegal), or \\"\\" if it names no place"}`;
+}
+
+// The country named in an item reply ("Senegal"), or null.
+export function parseCountryReply(text: string | null): string | null {
+  if (!text) return null;
+  const country = /"country"\s*:\s*"([^"]{2,60})"/.exec(text)?.[1]?.trim();
+  return country ? country : null;
 }
 
 export function parseItemReply(text: string | null): string | null {
@@ -42,15 +53,15 @@ export function parseItemReply(text: string | null): string | null {
   return item ? item : null;
 }
 
-export function buildCategoryPickPrompt(listing: { title: string; description?: string; item?: string | null }, candidatePaths: string[]): string {
+export function buildCategoryPickPrompt(listing: { title: string; description?: string; item?: string | null; country?: string | null }, candidatePaths: string[]): string {
   const lines = candidatePaths.map((p, i) => `${i + 1}. ${p}`).join("\n");
   return `Pick the best category for this classifieds listing.
-${listing.item ? `Item: ${listing.item}\n` : ""}Title: ${listing.title.slice(0, 120)}
+${listing.item ? `Item: ${listing.item}\n` : ""}${listing.country ? `Location: ${listing.country}\n` : ""}Title: ${listing.title.slice(0, 120)}
 ${listing.description ? `Description: ${listing.description.slice(0, 400)}\n` : ""}
 Categories:
 ${lines}
 
-Choose the most specific category describing WHAT THE ITEM IS (a book goes under Books even if it mentions a place, film or brand). Respond with ONLY JSON: {"choice": <number>}`;
+Choose the most specific category describing WHAT THE ITEM IS (a book goes under Books even if it mentions a place, film or brand). Exception: for a holiday home, holiday rental or other place-bound stay, a category for its own country or region (e.g. Holidays › Africa › Kenya) is the most specific one -- choose it when it is in the list. Respond with ONLY JSON: {"choice": <number>}`;
 }
 
 // The model's pick as a 0-based index into the candidate list, or null when the reply has no valid

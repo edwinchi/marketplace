@@ -23,13 +23,19 @@
 // cost-minimizing choice for "first paid attempt" once every free option has failed.
 import { buildProviderAttempts } from "./ai-providers";
 
+// Free list refreshed 2026-12-14 against OpenRouter's live model list (api/v1/models) and a real
+// request each: nex-agi/nex-n2.5-pro, liquid/lfm-2.5-2.6b and nvidia/nemotron-3-super-120b-a12b no
+// longer exist (each one spent a request of the free daily quota for nothing). Answered correctly:
+// openrouter/free, nvidia/nemotron-3-ultra-550b-a55b and nvidia/nemotron-3.5-super-vl (text and
+// photos). gemma-4 and z-ai/glm-5.3 exist but were busy (429) at the time; kept as extra free tries.
+// Dropped after testing: answers came back empty (reasoning ate the budget): meta/muse-ember-1.1,
+// nvidia/nemotron-3.5-lightning, recursive/flint-v1.1, nemotron-3-nano-omni-reasoning.
 const OPENROUTER_FREE_MODELS = [
   "openrouter/free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3.5-super-vl:free",
   "google/gemma-4-31b-it:free",
-  "google/gemma-4-26b-a4b-it:free",
-  "liquid/lfm-2.5-2.6b:free",
-  "nex-agi/nex-n2.5-pro:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
+  "z-ai/glm-5.3:free",
 ];
 const OPENROUTER_PAID_MODEL = "anthropic/claude-sonnet-4.5";
 

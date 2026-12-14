@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildCategoryPickPrompt, keywordMatchesName, mergeShortlists, parseCategoryChoice, parseItemReply, titleKeywords } from "@/lib/category-choice";
+import { buildCategoryPickPrompt, buildItemPrompt, keywordMatchesName, mergeShortlists, parseCategoryChoice, parseCountryReply, parseItemReply, titleKeywords } from "@/lib/category-choice";
+import { aiWritingLanguage } from "@/lib/ai-photo-analysis";
 
 describe("parseCategoryChoice", () => {
   it("reads the 1-based choice as a 0-based index", () => {
@@ -46,5 +47,30 @@ describe("keyword fallback", () => {
   });
   it("splits titles on punctuation and keeps accented letters", () => {
     expect(titleKeywords("Livre de cuisine – édition 2020, très bon")).toEqual(["livre", "cuisine", "édition", "2020", "très", "bon"]);
+  });
+});
+
+describe("place-bound listings (holiday homes)", () => {
+  it("asks the model for the country and reads it back", () => {
+    expect(buildItemPrompt("Appartement de vacances à Dakar")).toContain('"country"');
+    expect(parseCountryReply('{"item": "holiday apartment", "country": "Senegal"}')).toBe("Senegal");
+    expect(parseCountryReply('{"item": "novel", "country": ""}')).toBeNull();
+    expect(parseCountryReply(null)).toBeNull();
+  });
+  it("tells the picker that a holiday home's own country category is the most specific", () => {
+    const prompt = buildCategoryPickPrompt({ title: "Vakantiehuis in Kenia", item: "holiday home", country: "Kenya" }, ["Houses & Rooms › Holiday property", "Holidays › Africa › Kenya"]);
+    expect(prompt).toContain("Location: Kenya");
+    expect(prompt).toMatch(/holiday home.*own country or region/);
+  });
+});
+
+describe("aiWritingLanguage", () => {
+  it("writes in the seller's site language, English for anything unknown", () => {
+    expect(aiWritingLanguage("nl")).toBe("Dutch");
+    expect(aiWritingLanguage("fr")).toBe("French");
+    expect(aiWritingLanguage("ar")).toBe("Arabic");
+    expect(aiWritingLanguage("zh")).toBe("Simplified Chinese");
+    expect(aiWritingLanguage("de")).toBe("English");
+    expect(aiWritingLanguage(undefined)).toBe("English");
   });
 });

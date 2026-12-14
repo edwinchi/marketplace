@@ -1,6 +1,6 @@
 "use server";
 
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -10,7 +10,7 @@ import { parseJsonResponse } from "@/lib/ai-text";
 import { buildProviderAttempts, type ProviderAttempt } from "@/lib/ai-providers";
 import { rankCategories } from "@/lib/ai-category-pick";
 import { buildAttributeGuessPrompt, resolveAttributeGuesses } from "@/lib/ai-attribute-guess";
-import { MAX_ANALYSIS_PHOTOS } from "@/lib/ai-photo-analysis";
+import { MAX_ANALYSIS_PHOTOS, aiWritingLanguage } from "@/lib/ai-photo-analysis";
 import { signAiAnalysis } from "@/lib/ai-analysis-token";
 import { isAiFreePeriodActive, AI_FREE_PERIOD_PHOTO_DAILY_LIMIT } from "@/lib/ai-free-period";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -109,7 +109,14 @@ export async function getAiUsageStatus(): Promise<{ usesLeft: number; freeLimit:
 // anthropic/claude-sonnet-4.5 fallback -- gpt-4o-mini is vision-capable and far cheaper per call.
 //
 // OPENROUTER_MODEL overrides the OpenRouter free-model portion with one forced model, e.g. for testing.
-const OPENROUTER_FREE_MODELS = ["openrouter/free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nex-agi/nex-n2.5-pro:free"];
+// Free list refreshed 2026-12-14 against OpenRouter's live model list (api/v1/models) and a real
+// request each: nex-agi/nex-n2.5-pro, liquid/lfm-2.5-2.6b and nvidia/nemotron-3-super-120b-a12b no
+// longer exist (each one spent a request of the free daily quota for nothing). Answered correctly:
+// openrouter/free, nvidia/nemotron-3-ultra-550b-a55b and nvidia/nemotron-3.5-super-vl (text and
+// photos). gemma-4 and z-ai/glm-5.3 exist but were busy (429) at the time; kept as extra free tries.
+// Dropped after testing: answers came back empty (reasoning ate the budget): meta/muse-ember-1.1,
+// nvidia/nemotron-3.5-lightning, recursive/flint-v1.1, nemotron-3-nano-omni-reasoning.
+const OPENROUTER_FREE_MODELS = ["openrouter/free", "nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"];
 const OPENROUTER_PAID_MODEL = "anthropic/claude-sonnet-4.5";
 
 // Shared retry loop, used for both the title/description call and the (optional) follow-up
@@ -228,6 +235,7 @@ export async function analyzeListingPhoto(images: { base64: string; mediaType: s
 
   const { categoryOptions, attributesByCategory } = await getCategoriesAndAttributes();
   const photos = images.slice(0, MAX_ANALYSIS_PHOTOS);
+  const writeIn = aiWritingLanguage(await getLocale());
 
   // Category is deliberately NOT asked for here anymore -- it used to be a third field the model
   // picked verbatim out of a ~210-item list, and a free-tier fallback model occasionally
@@ -242,15 +250,16 @@ export async function analyzeListingPhoto(images: { base64: string; mediaType: s
   // OpenRouter's free-tier per-request cap regardless of image size, agents.md §12).
   const prompt = `You are helping a seller on MarketitNow, a classifieds marketplace, list an item from ${photos.length > 1 ? "photos" : "a photo"}.
 Respond with ONLY a JSON object (no markdown fences, no commentary) with exactly these keys:
-{"item": "what the item is, in 1-4 plain English words, e.g. 'paperback novel', 'backpack', 'city bike'", "title": "short listing title, max 80 characters, no marketing fluff", "description": "a rich, structured draft description in simple markdown -- see format below"}
+{"item": "what the item is, in 1-4 plain English words, e.g. 'paperback novel', 'backpack', 'city bike'", "country": "English name of the country if the seller's extra details name a place (a city counts), otherwise empty", "title": "short listing title in ${writeIn}, max 80 characters, no marketing fluff", "description": "a rich, structured draft description in ${writeIn}, in simple markdown -- see format below"}
+Write the title and the whole description (section headers included) in ${writeIn}: that is the seller's language.
 
 Description format (this is a draft the seller reviews and edits before anything publishes, so favor real, visible detail over filler):
 - 2-3 short sections, each starting with its own "## " header naming one real, visible aspect of the item (what it's for, a standout feature, its finish/style, etc.) -- write real headers specific to this item, not generic labels like "Overview". A couple of engaging, honest sentences under each.
-- Then a "## Highlights" section with 4-6 short "- " bullet points of real, visible selling points.
+- Then a highlights section ("## Highlights", with the header written in ${writeIn}) with 4-6 short "- " bullet points of real, visible selling points.
 - Mention visible condition or wear honestly if there is any.
 - Never invent measurements, technical specs, power ratings, model numbers, or box contents you can't actually see in the photo${photos.length > 1 ? "s" : ""} -- a specific number that isn't genuinely visible (on a label, tag, or the item itself) does not belong in the description at all. It's fine, and expected, to leave precise specs for the seller to add themselves.
 ${extraText?.trim() ? `\nThe seller also typed these extra details (use them, but the photo${photos.length > 1 ? "s" : ""} still take priority for anything visible): ${extraText.trim().slice(0, 500)}\n` : ""}
-If the photo${photos.length > 1 ? "s don't" : " doesn't"} clearly show a sellable item, respond with {"item": "", "title": "", "description": ""} instead.`;
+If the photo${photos.length > 1 ? "s don't" : " doesn't"} clearly show a sellable item, respond with {"item": "", "country": "", "title": "", "description": ""} instead.`;
 
   // Try each model in order, moving on to the next on ANY failure (rate limit, no credit, model
   // deprecated/unavailable, anything) -- see the fallback list's own comment above for why this
@@ -282,7 +291,7 @@ If the photo${photos.length > 1 ? "s don't" : " doesn't"} clearly show a sellabl
     return { data: null, error: te("failed", { status: result.lastStatus }), usesLeft: usesLeftBefore, freeLimit: FREE_USE_LIMIT, unlimited };
   }
 
-  const parsed = parseJsonResponse<{ item?: string; title?: string; description?: string }>(result.text);
+  const parsed = parseJsonResponse<{ item?: string; country?: string; title?: string; description?: string }>(result.text);
   if (!parsed) {
     return { data: null, error: te("unclear"), usesLeft: usesLeftAfter, freeLimit: FREE_USE_LIMIT, unlimited };
   }
@@ -295,7 +304,8 @@ If the photo${photos.length > 1 ? "s don't" : " doesn't"} clearly show a sellabl
   // list (lib/ai-category-pick.ts). The "item" phrase keeps a place or brand named in the
   // description from winning over what the item actually is.
   const item = typeof parsed.item === "string" ? parsed.item.trim().slice(0, 60) : "";
-  const ranked = await rankCategories({ title: parsed.title, description: parsed.description ?? "", item: item || null });
+  const country = typeof parsed.country === "string" ? parsed.country.trim().slice(0, 60) : "";
+  const ranked = await rankCategories({ title: parsed.title, description: parsed.description ?? "", item: item || null, country: country || null });
   const matched = ranked.map((id) => categoryOptions.find((c) => c.id === id)).find((c) => c !== undefined);
 
   // Second pass, same photos: the category (and so its attribute list) is only known now, so this
