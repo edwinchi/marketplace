@@ -47,6 +47,7 @@ const SELLER_PRO_INCLUDES = [
   "Listing translation — auto-translate to French in one click",
   "Seller performance insights — real tips from your own listing data",
   "Every new listing you post notifies every registered user",
+  "Daily boost — with 5 or more active ads, one of them goes back to the top every day, taking turns",
   "Every new AI feature lands here automatically, at no extra cost",
 ];
 
