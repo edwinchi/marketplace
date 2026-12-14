@@ -1,72 +1,130 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-export type SidebarLink = { name: string; href: string; countLabel: string | null };
+export type SidebarLink = { name: string; href: string; countLabel: string | null; icon: string };
 export type SidebarDepartment = {
   key: string;
   name: string;
   href: string;
   countLabel: string | null;
-  icon: ReactNode;
+  icon: string;
   links: SidebarLink[];
   seeAllLabel: string;
 };
 
-// Homepage department list: icon, name, ad count, chevron. Hovering (or keyboard focus) opens a
-// panel beside the list with that department's categories and their counts; clicking a row opens
-// the department page, which is also what touch devices get.
+// While a panel is open, a newly hovered row only takes over after this pause, so moving the mouse
+// diagonally from a row into the panel (across other rows) doesn't switch department on the way.
+const SWITCH_DELAY_MS = 180;
+// Leaving the whole menu closes the panel after this grace period, so a slightly wobbly path back
+// in doesn't make it flicker shut.
+const CLOSE_DELAY_MS = 250;
+
+function Icon({ src, size }: { src: string; size: number }) {
+  // Plain <img>: tiny pre-sized PNGs (public/icons/cat), no optimisation round trip needed.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" className="shrink-0 object-contain" style={{ width: size, height: size }} />;
+}
+
+// Homepage department list: icon, name, ad count, chevron. Hovering (or keyboard focus) slides a
+// panel out right next to the list, from its top edge and as tall as the list, with that
+// department's subcategories one per row. Clicking a row opens the department page, which is also
+// what touch devices get.
 export function DepartmentSidebar({ departments, heading }: { departments: SidebarDepartment[]; heading: string }) {
   const [open, setOpen] = useState<string | null>(null);
+  const switchTimer = useRef<number | null>(null);
+  const closeTimer = useRef<number | null>(null);
   const active = departments.find((d) => d.key === open) ?? null;
 
-  return (
-    <nav aria-label={heading} className="relative" onMouseLeave={() => setOpen(null)}>
-      <h2 className="mb-2 px-2 text-sm font-semibold">{heading}</h2>
-      <ul className="overflow-hidden rounded-xl border bg-card shadow-sm">
-        {departments.map((d) => (
-          <li key={d.key} className="border-b last:border-b-0">
-            <Link
-              href={d.href}
-              onMouseEnter={() => setOpen(d.key)}
-              onFocus={() => setOpen(d.key)}
-              aria-expanded={open === d.key}
-              className={`flex items-center gap-3 px-3 py-2.5 transition-colors ${open === d.key ? "bg-brand-green/10" : "hover:bg-brand-green/10"}`}
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#082040]/6 text-[#082040]">{d.icon}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{d.name}</span>
-                {d.countLabel && <span className="block text-xs text-muted-foreground">{d.countLabel}</span>}
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+  const clear = (timer: React.RefObject<number | null>) => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+  };
+  useEffect(
+    () => () => {
+      clear(switchTimer);
+      clear(closeTimer);
+    },
+    [],
+  );
 
-      {active && active.links.length > 0 && (
-        <div className="absolute top-8 left-full z-30 ml-2 hidden max-h-[80vh] w-[min(36rem,60vw)] overflow-y-auto rounded-xl border bg-card p-4 shadow-xl lg:block">
-          <p className="mb-3 flex items-center gap-2 font-semibold">
-            {active.icon}
-            {active.name}
-          </p>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
-            {active.links.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="flex items-baseline justify-between gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-brand-green/10">
-                  <span className="truncate">{l.name}</span>
-                  {l.countLabel && <span className="shrink-0 text-xs text-muted-foreground">{l.countLabel}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link href={active.href} className="mt-3 inline-block text-sm font-medium text-primary-ink underline-offset-2 hover:underline">
-            {active.seeAllLabel}
-          </Link>
-        </div>
-      )}
+  const hoverRow = (key: string) => {
+    clear(closeTimer);
+    clear(switchTimer);
+    if (open === null) setOpen(key);
+    else if (open !== key) switchTimer.current = window.setTimeout(() => setOpen(key), SWITCH_DELAY_MS);
+  };
+  const enterPanel = () => {
+    clear(switchTimer);
+    clear(closeTimer);
+  };
+  const leaveMenu = () => {
+    clear(switchTimer);
+    clear(closeTimer);
+    closeTimer.current = window.setTimeout(() => setOpen(null), CLOSE_DELAY_MS);
+  };
+
+  return (
+    <nav aria-label={heading} onMouseLeave={leaveMenu} onMouseEnter={() => clear(closeTimer)}>
+      <h2 className="mb-2 px-2 text-sm font-semibold">{heading}</h2>
+      <div className="relative">
+        <ul className="overflow-hidden rounded-xl border bg-card shadow-sm">
+          {departments.map((d) => (
+            <li key={d.key} className="border-b last:border-b-0">
+              <Link
+                href={d.href}
+                onMouseEnter={() => hoverRow(d.key)}
+                onFocus={() => {
+                  clear(switchTimer);
+                  setOpen(d.key);
+                }}
+                aria-expanded={open === d.key}
+                className={`flex items-center gap-3 px-3 py-2 transition-colors ${open === d.key ? "bg-brand-green/10" : "hover:bg-brand-green/10"}`}
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#082040]/5">
+                  <Icon src={d.icon} size={30} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm leading-tight font-medium">{d.name}</span>
+                  {d.countLabel && <span className="block text-xs text-muted-foreground">{d.countLabel}</span>}
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        {active && active.links.length > 0 && (
+          // Flush against the list (no gap to cross) and exactly as tall, so every row has a
+          // straight path sideways into it, like the reference layout.
+          <div className="absolute inset-y-0 left-full z-30 hidden w-72 lg:block" onMouseEnter={enterPanel}>
+            <div className="h-full overflow-y-auto rounded-xl border bg-card shadow-xl">
+              <ul>
+                {active.links.map((l) => (
+                  <li key={l.href} className="border-b last:border-b-0">
+                    <Link href={l.href} className="flex items-center gap-3 px-3 py-2 transition-colors hover:bg-brand-green/10">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#082040]/5">
+                        <Icon src={l.icon} size={30} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm leading-tight font-medium">{l.name}</span>
+                        {l.countLabel && <span className="block text-xs text-muted-foreground">{l.countLabel}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href={active.href} className="block px-3 py-2.5 text-sm font-medium text-primary-ink hover:underline">
+                    {active.seeAllLabel}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
     </nav>
   );
 }

@@ -624,16 +624,15 @@
     "phones": "Telefoons & tablets",
     "electronics": "Elektronica",
     "home": "Huis, meubels & apparaten",
-    "fashion": "Mode & beauty",
+    "fashion": "Mode",
     "kids": "Baby's & kinderen",
     "services": "Diensten",
     "repair": "Reparatie & bouw",
     "business": "Zakelijk & industrie",
-    "leisure": "Vrije tijd, sport & hobby's",
+    "leisure": "Vrije tijd & activiteiten",
     "tickets": "Tickets & evenementen",
     "animals": "Dieren",
     "jobs": "Vacatures",
-    "collectibles": "Kunst & verzamelen",
     "other": "Overig",
     "adsCount": "{count, plural, one {# advertentie} other {# advertenties}}",
     "seeAll": "Alles in {name} bekijken",
@@ -645,6 +644,10 @@
     "tileHowToBuy": "Zo koop je",
     "tileSafety": "Veiligheidstips",
     "metaTitle": "{name} te koop | MarketitNow",
-    "metaDescription": "Koop en verkoop {name} op MarketitNow: gratis advertenties van particulieren en bedrijven in Afrika en Europa."
+    "metaDescription": "Koop en verkoop {name} op MarketitNow: gratis advertenties van particulieren en bedrijven in Afrika en Europa.",
+    "beauty": "Beauty & verzorging",
+    "commercial": "Bedrijfsapparatuur & gereedschap",
+    "food": "Voeding, landbouw & veeteelt",
+    "cvs": "Werk gezocht – cv's"
   }
 }

@@ -1,14 +1,21 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { DepartmentIcon } from "@/components/departments/department-icon";
-import type { DepartmentKey } from "@/lib/departments";
 
-// The hero's shortcut row: 16 departments instead of 36 categories, same look as CategoryQuickNav.
-export function DepartmentQuickNav({ departments, activeKey, className }: { departments: { key: DepartmentKey; name: string; href: string }[]; activeKey?: string; className?: string }) {
+// Swipeable row of departments. The homepage shows it on phones only (the sidebar does the job on
+// larger screens); department pages show it everywhere, as there is no sidebar there.
+export function DepartmentQuickNav({
+  departments,
+  activeKey,
+  className,
+}: {
+  departments: { key: string; name: string; href: string; icon: string }[];
+  activeKey?: string;
+  className?: string;
+}) {
   return (
     <div
       className={cn(
-        "relative -mx-4 flex gap-5 overflow-x-auto bg-background/75 px-4 py-3 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.18)] backdrop-blur-md sm:mx-0 sm:flex-wrap sm:rounded-xl sm:border sm:px-5 sm:py-4 sm:shadow-sm",
+        "relative -mx-4 flex gap-4 overflow-x-auto bg-background/75 px-4 py-3 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.18)] backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border sm:px-5 sm:shadow-sm",
         className,
       )}
     >
@@ -22,8 +29,9 @@ export function DepartmentQuickNav({ departments, activeKey, className }: { depa
             d.key === activeKey ? "text-[#046637]" : "text-foreground/80",
           )}
         >
-          <span className={cn("flex size-11 items-center justify-center rounded-full", d.key === activeKey ? "bg-brand-green/20" : "bg-[#082040]/6")}>
-            <DepartmentIcon department={d.key} className="size-5" />
+          <span className={cn("flex size-12 items-center justify-center rounded-2xl", d.key === activeKey ? "bg-brand-green/20" : "bg-[#082040]/5")}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={d.icon} alt="" width={34} height={34} loading="lazy" className="size-[34px] object-contain" />
           </span>
           <span className="line-clamp-2 leading-tight">{d.name}</span>
         </Link>

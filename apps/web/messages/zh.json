@@ -624,16 +624,15 @@
     "phones": "手机与平板",
     "electronics": "电子产品",
     "home": "家居、家具与家电",
-    "fashion": "时尚与美妆",
+    "fashion": "时尚",
     "kids": "母婴与儿童",
     "services": "服务",
     "repair": "维修与建筑",
     "business": "商业与工业",
-    "leisure": "休闲、运动与爱好",
+    "leisure": "休闲与活动",
     "tickets": "门票与活动",
     "animals": "宠物与动物",
     "jobs": "招聘",
-    "collectibles": "艺术与收藏",
     "other": "其他",
     "adsCount": "{count, plural, other {# 条广告}}",
     "seeAll": "查看{name}全部",
@@ -645,6 +644,10 @@
     "tileHowToBuy": "如何购买",
     "tileSafety": "安全提示",
     "metaTitle": "{name}出售 | MarketitNow",
-    "metaDescription": "在 MarketitNow 买卖{name}：来自非洲和欧洲个人与商家的免费广告。"
+    "metaDescription": "在 MarketitNow 买卖{name}：来自非洲和欧洲个人与商家的免费广告。",
+    "beauty": "美妆与个人护理",
+    "commercial": "商用设备与工具",
+    "food": "食品、农业与养殖",
+    "cvs": "求职 – 简历"
   }
 }

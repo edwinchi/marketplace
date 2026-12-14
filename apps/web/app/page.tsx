@@ -12,12 +12,10 @@ import { getTextEmbedding } from "@/lib/embeddings";
 import { HERO_BANNER } from "@/lib/hero-banner";
 import { slugPath } from "@/lib/slug";
 import { ListingGrid } from "@/components/listing-grid";
-import { headers } from "next/headers";
 import { DepartmentQuickNav } from "@/components/departments/department-quicknav";
 import { DepartmentSidebar } from "@/components/departments/department-sidebar";
-import { DepartmentIcon } from "@/components/departments/department-icon";
 import { QuickTiles } from "@/components/departments/quick-tiles";
-import { getDepartments, sortDepartments, departmentCountLabel } from "@/lib/departments";
+import { getDepartments, departmentCountLabel, iconSrc } from "@/lib/departments";
 import { BuyerSellerLinks } from "@/components/buyer-seller-links";
 import { SearchQueryInput } from "@/components/search-query-input";
 import { SortSelect } from "@/components/sort-select";
@@ -230,23 +228,20 @@ export default async function HomePage({
     featuredListings = [];
   }
 
-  const [{ categoryOptions, topLevelCategories }, { profile }, departmentList, tDept, requestHeaders] = await Promise.all([
+  const [{ categoryOptions, topLevelCategories }, { profile }, departmentList, tDept] = await Promise.all([
     categoriesPromise,
     profilePromise,
     getDepartments(),
     getTranslations("Departments"),
-    headers(),
   ]);
-  const departments = sortDepartments(departmentList, requestHeaders.get("x-vercel-ip-country"));
   const countLabel = (count: number) => departmentCountLabel(count, (n) => tDept("adsCount", { count: n }));
-  const sidebarDepartments = departments.map((d) => ({
+  const sidebarDepartments = departmentList.map((d) => ({
     key: d.key,
     name: tDept(d.key),
     href: d.href,
     countLabel: countLabel(d.count),
-    icon: <DepartmentIcon department={d.key} className="size-5" />,
-    // One category: show its groups. Several: show the categories themselves.
-    links: (d.roots.length === 1 ? d.roots[0].groups : d.roots).slice(0, 16).map((l) => ({ name: l.name, href: l.href, countLabel: countLabel(l.count) })),
+    icon: iconSrc(d.icon),
+    links: d.links.map((l) => ({ name: l.name, href: l.href, countLabel: countLabel(l.count), icon: iconSrc(l.icon) })),
     seeAllLabel: tDept("seeAll", { name: tDept(d.key) }),
   }));
   const { data: favorites } = profile
@@ -356,7 +351,7 @@ export default async function HomePage({
             <Button type="submit" className="sm:px-6 transition-transform duration-150 hover:-translate-y-0.5">{t("search")}</Button>
           </form>
 
-          <DepartmentQuickNav departments={departments.map((d) => ({ key: d.key, name: tDept(d.key), href: d.href }))} />
+          <DepartmentQuickNav className="md:hidden" departments={sidebarDepartments} />
         </div>
       </div>
 

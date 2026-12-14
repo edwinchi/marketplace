@@ -1,38 +1,30 @@
+import fs from "fs";
+import path from "path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/supabase/service", () => ({ createServiceClient: () => ({}) }));
 vi.mock("@/lib/categories", () => ({ getAllCategoryNodes: async () => [] }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
+vi.mock("next-intl/server", () => ({ getLocale: async () => "en" }));
 
-import { DEPARTMENTS, departmentCountLabel, sortDepartments, type DepartmentKey } from "@/lib/departments";
+import { DEPARTMENTS, departmentCountLabel, iconSrc } from "@/lib/departments";
 
-// The 36 top-level category stable keys in the database on 2026-12-14.
-const ROOTS = (
-  "antiques-art audio-tv-photo cars car-parts car-misc books caravans-camping cd-dvd computers-software contacts-messages " +
-  "services-trades animals-supplies diy-renovation bikes-mopeds hobbies-leisure home-interior houses-rooms children-babies " +
-  "womens-clothing mens-clothing motorcycles music-instruments stamps-coins jewelry-bags-beauty consoles-games sports-fitness " +
-  "telecom tickets garden-patio jobs holidays collectibles watersports-boats whitegoods-appliances business-goods miscellaneous"
-).split(" ");
+const messages = JSON.parse(fs.readFileSync(path.join(__dirname, "../messages/en.json"), "utf8")) as { Departments: Record<string, string> };
 
 describe("DEPARTMENTS", () => {
-  it("puts every top-level category in exactly one department", () => {
-    const used = DEPARTMENTS.flatMap((d) => [...d.roots]);
-    expect(new Set(used).size).toBe(used.length);
-    expect([...used].sort()).toEqual([...ROOTS].sort());
-    expect(DEPARTMENTS).toHaveLength(16);
+  it("has the 17 reference departments plus Tickets & Events and Other, each named", () => {
+    expect(DEPARTMENTS).toHaveLength(19);
+    for (const d of DEPARTMENTS) expect(messages.Departments[d.key], d.key).toBeTruthy();
   });
-});
-
-describe("sortDepartments", () => {
-  const list = DEPARTMENTS.map((d) => ({ key: d.key as DepartmentKey, count: 0 }));
-  it("moves phones and property up for visitors in Africa", () => {
-    expect(sortDepartments(list, "CM").slice(0, 3).map((d) => d.key)).toEqual(["vehicles", "phones", "property"]);
-    expect(sortDepartments(list, "NL").slice(0, 3).map((d) => d.key)).toEqual(["vehicles", "property", "phones"]);
-    expect(sortDepartments(list, null)[0].key).toBe("vehicles");
+  it("lists no subcategory twice within a department", () => {
+    for (const d of DEPARTMENTS) {
+      const keys = d.links.map((l) => l.key);
+      expect(new Set(keys).size, d.key).toBe(keys.length);
+    }
   });
-  it("lets real volume take over once departments are big", () => {
-    const withVolume = list.map((d) => (d.key === "jobs" ? { ...d, count: 500 } : d));
-    expect(sortDepartments(withVolume, "NL")[0].key).toBe("jobs");
+  it("has an icon file for every department and subcategory", () => {
+    const icons = new Set(DEPARTMENTS.flatMap((d) => [d.icon, ...d.links.map((l) => l.icon)]));
+    for (const icon of icons) expect(fs.existsSync(path.join(__dirname, "../public", iconSrc(icon))), icon).toBe(true);
   });
 });
 
@@ -40,5 +32,13 @@ describe("departmentCountLabel", () => {
   it("hides small counts so the site doesn't look empty", () => {
     expect(departmentCountLabel(3, (n) => `${n} ads`)).toBeNull();
     expect(departmentCountLabel(12, (n) => `${n} ads`)).toBe("12 ads");
+  });
+});
+
+describe("department labels", () => {
+  it("are translated into every language", async () => {
+    const { DEPARTMENT_LABELS } = await import("@/lib/department-labels");
+    const labels = new Set(DEPARTMENTS.flatMap((d) => d.links.map((l) => l.label)));
+    for (const label of labels) expect(DEPARTMENT_LABELS[label], label).toHaveLength(4);
   });
 });

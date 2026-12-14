@@ -624,16 +624,15 @@
     "phones": "Téléphones & tablettes",
     "electronics": "Électronique",
     "home": "Maison, meubles & électroménager",
-    "fashion": "Mode & beauté",
+    "fashion": "Mode",
     "kids": "Bébés & enfants",
     "services": "Services",
     "repair": "Réparation & construction",
-    "business": "Professionnel & industrie",
-    "leisure": "Loisirs, sports & hobbies",
+    "business": "Entreprises & industrie",
+    "leisure": "Loisirs & activités",
     "tickets": "Billets & événements",
     "animals": "Animaux",
     "jobs": "Emplois",
-    "collectibles": "Art & collections",
     "other": "Autres",
     "adsCount": "{count, plural, one {# annonce} other {# annonces}}",
     "seeAll": "Voir tout dans {name}",
@@ -645,6 +644,10 @@
     "tileHowToBuy": "Comment acheter",
     "tileSafety": "Conseils de sécurité",
     "metaTitle": "{name} à vendre | MarketitNow",
-    "metaDescription": "Achetez et vendez {name} sur MarketitNow : annonces gratuites de particuliers et d'entreprises en Afrique et en Europe."
+    "metaDescription": "Achetez et vendez {name} sur MarketitNow : annonces gratuites de particuliers et d'entreprises en Afrique et en Europe.",
+    "beauty": "Beauté & soins",
+    "commercial": "Équipement professionnel & outils",
+    "food": "Alimentation, agriculture & élevage",
+    "cvs": "Recherche d'emploi – CV"
   }
 }

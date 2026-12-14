@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { ChevronRight, Home } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
-import { getDepartments, isDepartmentKey, sortDepartments, departmentCountLabel } from "@/lib/departments";
+import { getDepartments, isDepartmentKey, departmentCountLabel, iconSrc } from "@/lib/departments";
 import { DepartmentQuickNav } from "@/components/departments/department-quicknav";
-import { DepartmentIcon } from "@/components/departments/department-icon";
 import { ListingGrid } from "@/components/listing-grid";
 
 const LISTING_SELECT =
@@ -34,14 +32,12 @@ export default async function DepartmentPage({ params }: { params: Promise<{ key
   const { key } = await params;
   if (!isDepartmentKey(key)) notFound();
 
-  const [all, t, tCat, requestHeaders, { profile }] = await Promise.all([
+  const [departments, t, tCat, { profile }] = await Promise.all([
     getDepartments(),
     getTranslations("Departments"),
     getTranslations("Categories"),
-    headers(),
     getCurrentUserAndProfileForRender(),
   ]);
-  const departments = sortDepartments(all, requestHeaders.get("x-vercel-ip-country"));
   const department = departments.find((d) => d.key === key)!;
   const name = t(key);
   const countLabel = (n: number) => departmentCountLabel(n, (c) => t("adsCount", { count: c }));
@@ -75,49 +71,42 @@ export default async function DepartmentPage({ params }: { params: Promise<{ key
 
       <h1 className="mb-4 flex items-center gap-3 text-2xl font-extrabold tracking-tight">
         <span className="flex size-11 items-center justify-center rounded-xl bg-[#082040]/6 text-[#082040]">
-          <DepartmentIcon department={key} className="size-6" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={iconSrc(department.icon)} alt="" width={34} height={34} className="size-[34px] object-contain" />
         </span>
         {name}
       </h1>
 
-      <DepartmentQuickNav departments={departments.map((d) => ({ key: d.key, name: t(d.key), href: d.href }))} activeKey={key} className="mb-8" />
+      <DepartmentQuickNav departments={departments.map((d) => ({ key: d.key, name: t(d.key), href: d.href, icon: iconSrc(d.icon) }))} activeKey={key} className="mb-8" />
 
-      <div className="flex flex-col gap-8">
-        {department.roots.map((root) => (
-          <section key={root.id}>
-            {department.roots.length > 1 && (
-              <h2 className="mb-3 flex items-baseline gap-2 text-lg font-bold">
-                <Link href={root.href} className="hover:underline">
-                  {root.name}
-                </Link>
-                {countLabel(root.count) && <span className="text-sm font-normal text-muted-foreground">{countLabel(root.count)}</span>}
-              </h2>
-            )}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {root.groups.map((group) => (
-                <div key={group.id} className="rounded-xl border bg-card p-3">
-                  <Link href={group.href} className="flex items-baseline justify-between gap-2 font-semibold hover:underline">
-                    <span>{group.name}</span>
-                    {countLabel(group.count) && <span className="shrink-0 text-xs font-normal text-muted-foreground">{countLabel(group.count)}</span>}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {department.links.map((link) => (
+          <div key={link.id} className="rounded-xl border bg-card p-3">
+            <Link href={link.href} className="flex items-center gap-3 font-semibold hover:underline">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#082040]/5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={iconSrc(link.icon)} alt="" width={32} height={32} loading="lazy" className="size-8 object-contain" />
+              </span>
+              <span className="min-w-0 flex-1 leading-tight">
+                {link.name}
+                {countLabel(link.count) && <span className="block text-xs font-normal text-muted-foreground">{countLabel(link.count)}</span>}
+              </span>
+            </Link>
+            {link.children.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {link.children.slice(0, LEAVES_SHOWN).map((child) => (
+                  <Link key={child.id} href={child.href} className="rounded-full bg-muted px-2.5 py-1 text-xs text-foreground/80 hover:bg-brand-green/15 hover:text-foreground">
+                    {child.name}
                   </Link>
-                  {group.leaves.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {group.leaves.slice(0, LEAVES_SHOWN).map((leaf) => (
-                        <Link key={leaf.id} href={leaf.href} className="rounded-full bg-muted px-2.5 py-1 text-xs text-foreground/80 hover:bg-brand-green/15 hover:text-foreground">
-                          {leaf.name}
-                        </Link>
-                      ))}
-                      {group.leaves.length > LEAVES_SHOWN && (
-                        <Link href={group.href} className="rounded-full px-2.5 py-1 text-xs font-medium text-primary-ink hover:underline">
-                          {t("moreCount", { count: group.leaves.length - LEAVES_SHOWN })}
-                        </Link>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
+                ))}
+                {link.children.length > LEAVES_SHOWN && (
+                  <Link href={link.href} className="rounded-full px-2.5 py-1 text-xs font-medium text-primary-ink hover:underline">
+                    {t("moreCount", { count: link.children.length - LEAVES_SHOWN })}
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
         ))}
       </div>
 

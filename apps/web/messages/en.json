@@ -624,16 +624,15 @@
     "phones": "Phones & Tablets",
     "electronics": "Electronics",
     "home": "Home, Furniture & Appliances",
-    "fashion": "Fashion & Beauty",
+    "fashion": "Fashion",
     "kids": "Babies & Kids",
     "services": "Services",
     "repair": "Repair & Construction",
     "business": "Business & Industry",
-    "leisure": "Leisure, Sports & Hobbies",
+    "leisure": "Leisure & Activities",
     "tickets": "Tickets & Events",
     "animals": "Animals & Pets",
     "jobs": "Jobs",
-    "collectibles": "Art & Collectibles",
     "other": "Other",
     "adsCount": "{count, plural, one {# ad} other {# ads}}",
     "seeAll": "See all of {name}",
@@ -645,6 +644,10 @@
     "tileHowToBuy": "How to buy",
     "tileSafety": "Safety tips",
     "metaTitle": "{name} for sale | MarketitNow",
-    "metaDescription": "Buy and sell {name} on MarketitNow: free ads from private sellers and businesses across Africa and Europe."
+    "metaDescription": "Buy and sell {name} on MarketitNow: free ads from private sellers and businesses across Africa and Europe.",
+    "beauty": "Beauty & Personal Care",
+    "commercial": "Commercial Equipment & Tools",
+    "food": "Food, Agriculture & Farming",
+    "cvs": "Seeking Work – CVs"
   }
 }
