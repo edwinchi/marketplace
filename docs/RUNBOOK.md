@@ -60,11 +60,11 @@ row. A 503 with `"error":"timeout"` means Supabase didn't answer within 4 s.
 - Check `audit_logs` partitions exist for next month (`20260101009700_audit_partition_schedule.sql`).
 - Confirm the old Plesk host still forwards to marketitnow.net.
 
-## Free AI period (2026-11-07 → 2027-05-07)
-Owner decision: every signed-in account gets every AI feature free and unlimited for six months
+## Free AI period (2026-11-07 → launch day, 31 May 2027)
+Owner decision: every signed-in account gets every AI feature free and unlimited until launch (31 May 2027, owner decision 2026-12-14; first set to six months)
 (`apps/web/lib/ai-free-period.ts`). Photo autofill, description polish, listing translation,
 seller insights and Listen are included. The new-listing broadcast to all users is not.
-- **It ends by itself** at 00:00 Amsterdam time on 7 May 2027. After that, the 5 free uses,
+- **It ends by itself** at 00:00 Amsterdam time on 1 June 2027, the night after launch day. After that, the 5 free uses,
   Seller Pro and top-ups apply again. The countdown, banners and the "nothing to buy" note
   disappear, and checkout works again. Uses made during the free period don't count against
   anyone's 5 free uses.

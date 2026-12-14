@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Sparkles } from "lucide-react";
-import { getAiFreePeriodEnd, isAiFreePeriodActive } from "@/lib/ai-free-period";
+import { getAiFreePeriodEnd, getAiFreePeriodLastDay, isAiFreePeriodActive } from "@/lib/ai-free-period";
 import { AiFreePeriodCountdown } from "@/components/ai-free-period-countdown";
 
 // Server component: renders nothing once the free AI period (lib/ai-free-period.ts) is over, so
@@ -12,7 +12,7 @@ export async function AiFreePeriodBanner({ variant = "full" }: { variant?: "full
   if (!isAiFreePeriodActive()) return null;
   const [t, locale] = await Promise.all([getTranslations("AiFreePeriod"), getLocale()]);
   const end = getAiFreePeriodEnd();
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Amsterdam" }).format(end);
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Amsterdam" }).format(getAiFreePeriodLastDay());
   // A server component rendered once per request (after connection() above), so reading the clock
   // here is the point, not an accident: it seeds the countdown's first frame.
   const serverNowMs = Date.now(); // eslint-disable-line react-hooks/purity

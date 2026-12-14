@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getAiFreePeriodEnd, isAiFreePeriodActive } from "@/lib/ai-free-period";
+import { getAiFreePeriodLastDay, isAiFreePeriodActive } from "@/lib/ai-free-period";
 import {
   Search,
   SlidersHorizontal,
@@ -116,7 +116,7 @@ export default async function WelcomePage() {
   // During the free AI period the "5 free uses" bullet would be wrong: say what's true instead.
   const tFree = await getTranslations("AiFreePeriod");
   const aiFreeBullet = isAiFreePeriodActive()
-    ? tFree("welcomeBullet", { date: new Intl.DateTimeFormat(await getLocale(), { dateStyle: "long", timeZone: "Europe/Amsterdam" }).format(getAiFreePeriodEnd()) })
+    ? tFree("welcomeBullet", { date: new Intl.DateTimeFormat(await getLocale(), { dateStyle: "long", timeZone: "Europe/Amsterdam" }).format(getAiFreePeriodLastDay()) })
     : t("aiBullet2");
   const aiBullets = [t("aiBullet1"), aiFreeBullet, t("aiBullet3")];
 
