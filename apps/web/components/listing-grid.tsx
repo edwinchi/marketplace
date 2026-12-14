@@ -33,9 +33,25 @@ export function displayCity(city: string | null | undefined): string | null {
   return c.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
 }
 
-export function ListingGrid({ listings, favoritedIds, signedIn }: { listings: Listing[]; favoritedIds: Set<string>; signedIn: boolean }) {
+// "wide" (default): up to 7 columns on large screens. "roomy": at most 5, bigger cards (homepage).
+const GRID_CLASSES = {
+  wide: "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7",
+  roomy: "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
+} as const;
+
+export function ListingGrid({
+  listings,
+  favoritedIds,
+  signedIn,
+  layout = "wide",
+}: {
+  listings: Listing[];
+  favoritedIds: Set<string>;
+  signedIn: boolean;
+  layout?: keyof typeof GRID_CLASSES;
+}) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+    <div className={GRID_CLASSES[layout]}>
       {listings.map((l) => {
         const sortedMedia = [...(l.listing_media ?? [])].sort((a, b) => a.sort_order - b.sort_order);
         const media = sortedMedia[0];

@@ -366,7 +366,7 @@ export default async function HomePage({
             <Home className="size-4" />
             {t("featuredListings")}
           </h2>
-          <ListingGrid listings={featuredListings} favoritedIds={favoritedIds} signedIn={!!profile} />
+          <ListingGrid layout="roomy" listings={featuredListings} favoritedIds={favoritedIds} signedIn={!!profile} />
         </div>
       )}
 
@@ -480,12 +480,12 @@ export default async function HomePage({
             </div>
           </div>
 
-          <ListingGrid listings={listings ?? []} favoritedIds={favoritedIds} signedIn={!!profile} />
+          <ListingGrid layout="roomy" listings={listings ?? []} favoritedIds={favoritedIds} signedIn={!!profile} />
 
           {relatedListings.length > 0 && (
             <div className="mt-8">
               <h2 className="mb-4 border-b pb-4 text-sm font-semibold text-muted-foreground">{t("relatedToYourSearch")}</h2>
-              <ListingGrid listings={relatedListings} favoritedIds={favoritedIds} signedIn={!!profile} />
+              <ListingGrid layout="roomy" listings={relatedListings} favoritedIds={favoritedIds} signedIn={!!profile} />
             </div>
           )}
 
