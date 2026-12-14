@@ -628,7 +628,18 @@
       "failed": "照片分析失败（{status}）。请稍后再试。",
       "unclear": "无法识别这张照片，请换一张更清晰、更近的照片。",
       "noItem": "无法在这张照片中识别出可出售的物品，请换一张照片。"
-    }
+    },
+    "quickTextbooks": "出售二手教材",
+    "quickPhone": "出售您的手机",
+    "quickLaptop": "出售笔记本电脑",
+    "quickFurniture": "出售家具",
+    "quickFashion": "出售服装鞋履",
+    "quickProperty": "出租或出售房产",
+    "quickService": "提供服务",
+    "quickFood": "出售食品与农产品",
+    "quickTickets": "出售门票或推广活动",
+    "quickJob": "发布招聘",
+    "quickCv": "发布简历"
   },
   "Departments": {
     "vehicles": "车辆",

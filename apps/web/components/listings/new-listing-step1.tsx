@@ -87,6 +87,22 @@ function ReportAiOutput({ result, extraText }: { result: PhotoAnalysis; extraTex
   );
 }
 
+
+// Shortcut tiles on step 1 (category stable key, icon in /icons/cat, PostAd.* label).
+const QUICK_SELL = [
+  { key: "books-grp-school-studie-en-wetenschap", icon: "books", label: "quickTextbooks" },
+  { key: "telecom-grp-mobiele-telefoons", icon: "mobile_phone", label: "quickPhone" },
+  { key: "computers-software-laptops", icon: "laptop", label: "quickLaptop" },
+  { key: "home-interior", icon: "couch_and_lamp", label: "quickFurniture" },
+  { key: "womens-clothing", icon: "dress", label: "quickFashion" },
+  { key: "houses-rooms", icon: "house_with_garden", label: "quickProperty" },
+  { key: "services-trades", icon: "hammer_and_wrench", label: "quickService" },
+  { key: "food-agriculture", icon: "sheaf_of_rice", label: "quickFood" },
+  { key: "tickets", icon: "admission_tickets", label: "quickTickets" },
+  { key: "jobs", icon: "briefcase", label: "quickJob" },
+  { key: "seeking-work", icon: "page_facing_up", label: "quickCv" },
+] as const;
+
 export function NewListingStep1({
   categoryOptions,
   initialUsesLeft,
@@ -117,6 +133,19 @@ export function NewListingStep1({
   const carsCategory = categoryOptions.find((c) => c.stableKey === "cars");
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [plateModalOpen, setPlateModalOpen] = useState(false);
+
+  // One-tap shortcuts beside "Sell your car" for what sells fastest: they pick the category and
+  // put the cursor in the title field, so the seller only types what they're selling.
+  const shortcuts = QUICK_SELL.flatMap((q) => {
+    const category = categoryOptions.find((c) => c.stableKey === q.key);
+    return category ? [{ ...q, id: category.id }] : [];
+  });
+  function handleShortcut(categoryId: string) {
+    setManualCategoryId(categoryId);
+    setSelected(categoryId);
+    setMatches(null);
+    titleInputRef.current?.focus();
+  }
 
   function handleSellCar() {
     if (!carsCategory) return;
@@ -390,11 +419,12 @@ export function NewListingStep1({
 
       <div>
         <h2 className="mb-3 text-lg font-semibold">{p("whatToSell")}</h2>
+        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {carsCategory && (
           <button
             type="button"
             onClick={handleSellCar}
-            className="mb-4 flex w-full items-center gap-3 rounded-lg border border-[#008200]/30 bg-[#008200]/5 p-3 text-left transition-colors hover:bg-[#008200]/10 sm:w-auto"
+            className="col-span-2 flex w-full items-center gap-3 rounded-lg border border-[#008200]/30 bg-[#008200]/5 p-3 text-left transition-colors hover:bg-[#008200]/10 sm:col-span-1"
           >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#008200] text-white">
               <Car className="size-5" />
@@ -405,6 +435,20 @@ export function NewListingStep1({
             </span>
           </button>
         )}
+        {shortcuts.map((q) => (
+          <button
+            key={q.key}
+            type="button"
+            onClick={() => handleShortcut(q.id)}
+            aria-pressed={chosenCategoryId === q.id}
+            className={`flex items-center gap-2.5 rounded-lg border p-2.5 text-left text-sm font-medium transition-colors ${chosenCategoryId === q.id ? "border-[#008200] bg-[#008200]/10 text-[#046637]" : "bg-card hover:bg-[#008200]/5"}`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/icons/cat/${q.icon}.png`} alt="" width={28} height={28} className="size-7 shrink-0 object-contain" />
+            <span className="leading-tight">{p(q.label)}</span>
+          </button>
+        ))}
+        </div>
         <SellCarPlateModal
           open={plateModalOpen}
           onOpenChange={setPlateModalOpen}

@@ -628,7 +628,18 @@
       "failed": "Foto-analyse is mislukt ({status}). Probeer het zo opnieuw.",
       "unclear": "We konden die foto niet goed lezen. Probeer een duidelijkere foto van dichterbij.",
       "noItem": "We zien geen artikel om te verkopen op die foto. Probeer een andere foto."
-    }
+    },
+    "quickTextbooks": "Verkoop studieboeken",
+    "quickPhone": "Verkoop je telefoon",
+    "quickLaptop": "Verkoop een laptop",
+    "quickFurniture": "Verkoop meubels",
+    "quickFashion": "Verkoop kleding & schoenen",
+    "quickProperty": "Verhuur of verkoop vastgoed",
+    "quickService": "Bied een dienst aan",
+    "quickFood": "Verkoop voeding & landbouwproducten",
+    "quickTickets": "Verkoop tickets of promoot een evenement",
+    "quickJob": "Plaats een vacature",
+    "quickCv": "Plaats je cv"
   },
   "Departments": {
     "vehicles": "Voertuigen",

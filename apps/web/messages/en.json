@@ -628,7 +628,18 @@
       "failed": "Photo analysis failed ({status}). Try again in a moment.",
       "unclear": "Couldn't make sense of that photo — try a clearer, closer shot of the item.",
       "noItem": "Couldn't identify a sellable item in that photo — try a different photo."
-    }
+    },
+    "quickTextbooks": "Sell used textbooks",
+    "quickPhone": "Sell your phone",
+    "quickLaptop": "Sell a laptop",
+    "quickFurniture": "Sell furniture",
+    "quickFashion": "Sell clothes & shoes",
+    "quickProperty": "Rent out or sell property",
+    "quickService": "Offer a service",
+    "quickFood": "Sell food & farm produce",
+    "quickTickets": "Sell tickets or promote an event",
+    "quickJob": "Post a job",
+    "quickCv": "Post your CV"
   },
   "Departments": {
     "vehicles": "Vehicles",

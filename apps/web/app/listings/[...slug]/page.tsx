@@ -44,6 +44,7 @@ import { startOrderPayment } from "@/app/listings/payment-actions";
 import { ShieldCheck, Building2, BadgeCheck } from "lucide-react";
 import { getSellerTrust, isVerifiedSeller } from "@/lib/seller-trust";
 import { getPriceCheck } from "@/lib/price-check";
+import { getListingChips } from "@/lib/listing-chips";
 import { WhatsAppButton } from "@/components/listings/whatsapp-button";
 import { LISTING_TRANSLATION_TARGETS, type ListingTranslationTarget } from "@/lib/listing-translations";
 
@@ -224,6 +225,10 @@ export default async function ListingPage({
       ? await supabase.from("favorites").select("listing_id").eq("profile_id", profile.id).in("listing_id", similarListings.map((l) => l.id))
       : { data: [] as { listing_id: string }[] };
   const similarFavoritedIds = new Set((similarFavorites ?? []).map((f) => f.listing_id));
+  // Detail chips on the similar ads' cards, as on the search pages and the homepage.
+  const tDept = await getTranslations("Departments");
+  const similarChips = await getListingChips(supabase, similarListings.map((l) => l.id), locale, (n) => tDept("chipBedrooms", { count: n }));
+  const similarWithChips = similarListings.map((l) => ({ ...l, chips: similarChips.get(l.id) ?? [] }));
 
   const displayTitle = translation?.title ?? listing.title;
   const displayDescription = translation?.description ?? listing.description;
@@ -864,7 +869,7 @@ export default async function ListingPage({
       {similarListings.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-3 text-lg font-semibold">{t("similarListings")}</h2>
-          <ListingGrid listings={similarListings} favoritedIds={similarFavoritedIds} signedIn={!!profile} />
+          <ListingGrid listings={similarWithChips} favoritedIds={similarFavoritedIds} signedIn={!!profile} />
         </section>
       )}
     </div>

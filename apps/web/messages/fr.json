@@ -628,7 +628,18 @@
       "failed": "L'analyse photo a échoué ({status}). Réessayez dans un instant.",
       "unclear": "Cette photo est difficile à lire. Essayez une photo plus nette, prise de plus près.",
       "noItem": "Aucun article à vendre n'a été trouvé sur cette photo. Essayez une autre photo."
-    }
+    },
+    "quickTextbooks": "Vendre des manuels scolaires",
+    "quickPhone": "Vendre votre téléphone",
+    "quickLaptop": "Vendre un ordinateur portable",
+    "quickFurniture": "Vendre des meubles",
+    "quickFashion": "Vendre vêtements & chaussures",
+    "quickProperty": "Louer ou vendre un bien",
+    "quickService": "Proposer un service",
+    "quickFood": "Vendre des produits alimentaires & agricoles",
+    "quickTickets": "Vendre des billets ou promouvoir un événement",
+    "quickJob": "Publier une offre d'emploi",
+    "quickCv": "Publier votre CV"
   },
   "Departments": {
     "vehicles": "Véhicules",
