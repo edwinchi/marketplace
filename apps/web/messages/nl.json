@@ -214,7 +214,14 @@
     "condition_as_new": "Zo goed als nieuw",
     "condition_good": "Goed",
     "condition_fair": "Redelijk",
-    "condition_for_parts": "Voor onderdelen"
+    "condition_for_parts": "Voor onderdelen",
+    "safetyTipsTitle": "Veiligheidstips",
+    "safetyTip1": "Betaal nooit vooruit, ook niet voor verzending.",
+    "safetyTip2": "Spreek af op een veilige, openbare plek.",
+    "safetyTip3": "Controleer of het artikel precies is wat je wilt voordat je betaalt.",
+    "safetyTip4": "Let erop dat het ingepakte artikel het artikel is dat je hebt gezien.",
+    "safetyTip5": "Betaal pas als je tevreden bent, of gebruik Direct kopen.",
+    "postAdLikeThis": "Plaats een advertentie zoals deze"
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",
@@ -690,6 +697,8 @@
     "condition_as_new": "Zo goed als nieuw",
     "condition_good": "Goed",
     "condition_fair": "Redelijk",
-    "condition_for_parts": "Voor onderdelen"
+    "condition_for_parts": "Voor onderdelen",
+    "type": "Type",
+    "typeAll": "Alles tonen"
   }
 }

@@ -71,8 +71,7 @@ export const DEPARTMENTS = [
     key: "electronics",
     icon: "laptop",
     links: [
-      { key: "computers-software-grp-computers", icon: "laptop", label: "Computers" },
-      { key: "computers-software-laptops", icon: "laptop", label: "Laptops" },
+      { key: "computers-software-grp-computers", icon: "laptop", label: "Laptops & Computers", subs: [{ label: "Laptops", key: "computers-software-laptops" }, { label: "Desktop Computers", key: "computers-software-grp-computers" }] },
       { key: "audio-tv-photo-grp-film-en-televisie", icon: "television", label: "TV & Video Equipment" },
       { key: "consoles-games", icon: "video_game", label: "Video Game Consoles" },
       { key: "audio-tv-photo-audio", icon: "speaker_high_volume", label: "Audio & Music Equipment" },
@@ -109,14 +108,9 @@ export const DEPARTMENTS = [
     key: "fashion",
     icon: "dress",
     links: [
-      { key: "womens-clothing", icon: "dress", label: "Women's Fashion", subs: [{ label: "Women's Clothing", key: "womens-clothing-grp-kleding" }, { label: "Women's Shoes", key: "womens-clothing-grp-schoenen-en-beenmode" }, { label: "Women's Clothing Accessories", key: "womens-clothing-accessories" }, { label: "Women's Bags", key: "jewelry-bags-beauty-grp-tassen-en-koffers" }, { label: "Women's Jewelry", key: "jewelry-bags-beauty-grp-sieraden" }, { label: "Women's Watches", key: "jewelry-bags-beauty-grp-horloges" }, { label: "Women's Wedding Wear & Accessories", key: "womens-clothing-trouwkleding-en-trouwaccessoires" }] },
-      { key: "mens-clothing", icon: "necktie", label: "Men's Fashion", subs: [{ label: "Men's Clothing", key: "mens-clothing-grp-kleding" }, { label: "Men's Shoes", key: "mens-clothing-grp-schoenen-en-sokken" }, { label: "Men's Clothing Accessories", key: "mens-clothing-accessories" }, { label: "Men's Bags", key: "jewelry-bags-beauty-grp-tassen-en-koffers" }, { label: "Men's Jewelry", key: "jewelry-bags-beauty-grp-sieraden" }, { label: "Men's Watches", key: "jewelry-bags-beauty-grp-horloges" }, { label: "Men's Wedding Wear & Accessories", key: "mens-clothing-trouwkleding-en-trouwaccessoires" }] },
+      { key: "womens-clothing", icon: "dress", label: "Women's Fashion", subs: [{ label: "Women's Clothing", key: "womens-clothing-grp-kleding" }, { label: "Women's Shoes", key: "womens-clothing-grp-schoenen-en-beenmode" }, { label: "Women's Clothing Accessories", key: "womens-clothing-accessories" }, { label: "Women's Bags", key: "jewelry-bags-beauty-grp-tassen-en-koffers" }, { label: "Women's Jewelry", key: "jewelry-bags-beauty-grp-sieraden" }, { label: "Women's Watches", key: "jewelry-bags-beauty-grp-horloges" }, { label: "Women's Wedding Wear & Accessories", key: "womens-clothing-trouwkleding-en-trouwaccessoires" }, { label: "African Wear & Fabrics", key: "womens-clothing-african-wear" }] },
+      { key: "mens-clothing", icon: "necktie", label: "Men's Fashion", subs: [{ label: "Men's Clothing", key: "mens-clothing-grp-kleding" }, { label: "Men's Shoes", key: "mens-clothing-grp-schoenen-en-sokken" }, { label: "Men's Clothing Accessories", key: "mens-clothing-accessories" }, { label: "Men's Bags", key: "jewelry-bags-beauty-grp-tassen-en-koffers" }, { label: "Men's Jewelry", key: "jewelry-bags-beauty-grp-sieraden" }, { label: "Men's Watches", key: "jewelry-bags-beauty-grp-horloges" }, { label: "Men's Wedding Wear & Accessories", key: "mens-clothing-trouwkleding-en-trouwaccessoires" }, { label: "African Wear & Fabrics", key: "mens-clothing-african-wear" }] },
       { key: "children-babies-children-s-clothing", icon: "t-shirt", label: "Baby & Kids' Fashion", subs: [{ label: "Children's Clothing", key: "children-babies-children-s-clothing" }, { label: "Children's Shoes", key: "children-babies-kinderkleding-schoenen-en-sokken" }, { label: "Babies & Kids Accessories", key: "children-babies-fashion-accessories" }] },
-      { key: "womens-clothing-grp-schoenen-en-beenmode", icon: "high-heeled_shoe", label: "Shoes" },
-      { key: "jewelry-bags-beauty-grp-tassen-en-koffers", icon: "handbag", label: "Bags" },
-      { key: "jewelry-bags-beauty-grp-sieraden", icon: "ring", label: "Jewelry" },
-      { key: "jewelry-bags-beauty-grp-horloges", icon: "watch", label: "Watches" },
-      { key: "womens-clothing-african-wear", icon: "kimono", label: "African Wear & Fabrics" },
     ],
   },
   {
@@ -331,7 +325,8 @@ const activeCountsByCategory = unstable_cache(
 
 // activeIds: the categories in this entry's subtree that currently hold ads (for filtering ads by it).
 export type CategoryLink = { id: string; name: string; href: string; count: number; activeIds: string[] };
-export type DepartmentLink = CategoryLink & { icon: string; children: CategoryLink[] };
+// hasSubs: the entry has its own third level (the hover panel shows a chevron, as the reference does).
+export type DepartmentLink = CategoryLink & { icon: string; children: CategoryLink[]; hasSubs: boolean };
 export type Department = {
   key: DepartmentKey;
   icon: string;
@@ -391,11 +386,11 @@ export async function getDepartments(language?: string): Promise<Department[]> {
         ? subNodes.map(({ sub, subNode }) => ({ id: subNode.id, name: departmentLabel(sub.label, locale), href: href(subNode), count: total(subNode.id), activeIds: active(subtree(subNode.id)) }))
         : childLinks(node).map(strip);
       const count = [...linkIds].reduce((sum, id) => sum + (counts[id] ?? 0), 0);
-      links.push({ id: node.id, name: departmentLabel(def.label, locale), href: href(node), count, activeIds: active(linkIds), icon: def.icon, children });
+      links.push({ id: node.id, name: departmentLabel(def.label, locale), href: href(node), count, activeIds: active(linkIds), icon: def.icon, children, hasSubs: !!def.subs });
     }
     if (links.length === 1 && links[0].children.length > 0) {
       const only = byId.get(links[0].id)!;
-      links = childLinks(only).map((c) => ({ ...strip(c), icon: dept.icon, children: childLinks(byId.get(c.id)!).map(strip) }));
+      links = childLinks(only).map((c) => ({ ...strip(c), icon: dept.icon, children: childLinks(byId.get(c.id)!).map(strip), hasSubs: false }));
     }
     const activeCategoryIds = [...ids].filter((id) => counts[id]);
     return {

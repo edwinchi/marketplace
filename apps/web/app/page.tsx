@@ -241,7 +241,8 @@ export default async function HomePage({
     href: d.href,
     countLabel: countLabel(d.count),
     icon: iconSrc(d.icon),
-    links: d.links.map((l) => ({ name: l.name, href: l.href, countLabel: countLabel(l.count), icon: iconSrc(l.icon) })),
+    // Each entry opens the department search page filtered to it (third level opens on the left).
+    links: d.links.map((l) => ({ name: l.name, href: `${d.href}?sub=${l.id}`, countLabel: countLabel(l.count), icon: iconSrc(l.icon), hasSubs: l.hasSubs })),
     seeAllLabel: tDept("seeAll", { name: tDept(d.key) }),
   }));
   const { data: favorites } = profile

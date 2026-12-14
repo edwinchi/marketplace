@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-export type SidebarLink = { name: string; href: string; countLabel: string | null; icon: string };
+export type SidebarLink = { name: string; href: string; countLabel: string | null; icon: string; hasSubs?: boolean };
 export type SidebarDepartment = {
   key: string;
   name: string;
@@ -112,6 +112,7 @@ export function DepartmentSidebar({ departments, heading }: { departments: Sideb
                         <span className="block text-sm leading-tight font-medium">{l.name}</span>
                         {l.countLabel && <span className="block text-xs text-muted-foreground">{l.countLabel}</span>}
                       </span>
+                      {l.hasSubs && <ChevronRight className="size-4 shrink-0 text-muted-foreground" />}
                     </Link>
                   </li>
                 ))}

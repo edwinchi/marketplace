@@ -214,7 +214,14 @@
     "condition_as_new": "几乎全新",
     "condition_good": "良好",
     "condition_fair": "一般",
-    "condition_for_parts": "仅供拆件"
+    "condition_for_parts": "仅供拆件",
+    "safetyTipsTitle": "安全提示",
+    "safetyTip1": "不要提前付款，包括运费。",
+    "safetyTip2": "在安全的公共场所与卖家见面。",
+    "safetyTip3": "付款前确认物品完全符合您的需求。",
+    "safetyTip4": "确认打包的物品就是您检查过的那件。",
+    "safetyTip5": "满意后再付款，或使用直接购买。",
+    "postAdLikeThis": "发布类似广告"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",
@@ -690,6 +697,8 @@
     "condition_as_new": "几乎全新",
     "condition_good": "良好",
     "condition_fair": "一般",
-    "condition_for_parts": "仅供拆件"
+    "condition_for_parts": "仅供拆件",
+    "type": "类型",
+    "typeAll": "显示全部"
   }
 }

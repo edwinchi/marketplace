@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { getDepartments, isDepartmentKey, departmentCountLabel, iconSrc, type DepartmentLink, type CategoryLink } from "@/lib/departments";
 import { ANCHOR_COUNTRIES, getCountryName } from "@/lib/countries";
+import { getCategoryDescendantIds, getCategoryDirectory } from "@/lib/categories";
 import { DepartmentQuickNav } from "@/components/departments/department-quicknav";
 import { ListingGrid } from "@/components/listing-grid";
 import { ListingList } from "@/components/listing-list";
@@ -25,6 +26,7 @@ const TIMES = { any: 0, "24h": 1, "7d": 7, "30d": 30 } as const;
 type Params = {
   sub?: string;
   sub2?: string;
+  type?: string;
   country?: string;
   city?: string;
   priceMin?: string;
@@ -68,8 +70,15 @@ export default async function DepartmentPage({ params, searchParams }: { params:
 
   const selected: DepartmentLink | undefined = department.links.find((l) => l.id === sp.sub);
   const selectedChild: CategoryLink | undefined = selected?.children.find((c) => c.id === sp.sub2);
-  const scopeIds = selectedChild?.activeIds ?? selected?.activeIds ?? department.activeCategoryIds;
-  const scopeName = selectedChild?.name ?? selected?.name ?? name;
+  // "Type": the selected entry's own subcategories (e.g. Women's Clothing > Dresses, Tops), shown
+  // as a row above the ads once there is no deeper level in the menu on the left.
+  const typeParent = selectedChild ?? (selected && selected.children.length === 0 ? selected : undefined);
+  const types = typeParent ? (await getCategoryDirectory(typeParent.id)).children : [];
+  const selectedType = types.find((ty) => ty.id === sp.type);
+  const scopeIds = selectedType
+    ? await getCategoryDescendantIds(selectedType.id)
+    : (selectedChild?.activeIds ?? selected?.activeIds ?? department.activeCategoryIds);
+  const scopeName = selectedType?.name ?? selectedChild?.name ?? selected?.name ?? name;
 
   const sort = (SORTS as readonly string[]).includes(sp.sort ?? "") ? (sp.sort as (typeof SORTS)[number]) : "newest";
   const time: keyof typeof TIMES = sp.time && sp.time in TIMES ? (sp.time as keyof typeof TIMES) : "any";
@@ -152,6 +161,7 @@ export default async function DepartmentPage({ params, searchParams }: { params:
     <form method="get" action={base} className="flex flex-col gap-3">
       {selected && <input type="hidden" name="sub" value={selected.id} />}
       {selectedChild && <input type="hidden" name="sub2" value={selectedChild.id} />}
+      {selectedType && <input type="hidden" name="type" value={selectedType.id} />}
       {sort !== "newest" && <input type="hidden" name="sort" value={sort} />}
       {time !== "any" && <input type="hidden" name="time" value={time} />}
       {view === "list" && <input type="hidden" name="view" value="list" />}
@@ -234,7 +244,7 @@ export default async function DepartmentPage({ params, searchParams }: { params:
           return (
             <li key={link.id}>
               <Link
-                href={open && !selectedChild ? withParams({ sub: null, sub2: null }) : withParams({ sub: link.id, sub2: null })}
+                href={open && !selectedChild ? withParams({ sub: null, sub2: null, type: null }) : withParams({ sub: link.id, sub2: null, type: null })}
                 className={`flex items-center justify-between gap-2 rounded-md px-2 py-1 ${open ? "bg-brand-green/10 font-medium text-[#046637]" : "text-foreground/85 hover:bg-brand-green/10"}`}
               >
                 <span>
@@ -248,7 +258,7 @@ export default async function DepartmentPage({ params, searchParams }: { params:
                   {link.children.map((child) => (
                     <li key={child.id}>
                       <Link
-                        href={withParams({ sub: link.id, sub2: selectedChild?.id === child.id ? null : child.id })}
+                        href={withParams({ sub: link.id, sub2: selectedChild?.id === child.id ? null : child.id, type: null })}
                         className={`block rounded-md px-2 py-0.5 ${selectedChild?.id === child.id ? "bg-brand-green/10 font-medium text-[#046637]" : "text-foreground/75 hover:bg-brand-green/10"}`}
                       >
                         {child.name}
@@ -279,7 +289,7 @@ export default async function DepartmentPage({ params, searchParams }: { params:
         {selected && (
           <>
             <ChevronRight className="size-3.5" />
-            <Link href={withParams({ sub2: null })} className={selectedChild ? "hover:text-foreground" : "text-foreground"}>
+            <Link href={withParams({ sub2: null, type: null })} className={selectedChild || selectedType ? "hover:text-foreground" : "text-foreground"}>
               {selected.name}
             </Link>
           </>
@@ -287,7 +297,15 @@ export default async function DepartmentPage({ params, searchParams }: { params:
         {selectedChild && (
           <>
             <ChevronRight className="size-3.5" />
-            <span className="text-foreground">{selectedChild.name}</span>
+            <Link href={withParams({ type: null })} className={selectedType ? "hover:text-foreground" : "text-foreground"}>
+              {selectedChild.name}
+            </Link>
+          </>
+        )}
+        {selectedType && (
+          <>
+            <ChevronRight className="size-3.5" />
+            <span className="text-foreground">{selectedType.name}</span>
           </>
         )}
       </nav>
@@ -344,6 +362,28 @@ export default async function DepartmentPage({ params, searchParams }: { params:
               </div>
             </div>
           </div>
+
+          {types.length > 0 && (
+            <div className="mb-4 flex gap-2 overflow-x-auto pb-1" role="list" aria-label={t("type")}>
+              <Link
+                href={withParams({ type: null })}
+                role="listitem"
+                className={`shrink-0 rounded-xl border px-3 py-2 text-sm font-medium ${!selectedType ? "border-[#1a7f45] bg-brand-green/10 text-[#046637]" : "bg-card hover:bg-brand-green/10"}`}
+              >
+                {t("typeAll")}
+              </Link>
+              {types.map((ty) => (
+                <Link
+                  key={ty.id}
+                  href={withParams({ type: selectedType?.id === ty.id ? null : ty.id })}
+                  role="listitem"
+                  className={`shrink-0 rounded-xl border px-3 py-2 text-sm font-medium ${selectedType?.id === ty.id ? "border-[#1a7f45] bg-brand-green/10 text-[#046637]" : "bg-card hover:bg-brand-green/10"}`}
+                >
+                  {ty.name}
+                </Link>
+              ))}
+            </div>
+          )}
 
           {/* Phones and tablets: subcategories and filters fold away above the results. */}
           <details className="mb-4 rounded-xl border bg-card lg:hidden">

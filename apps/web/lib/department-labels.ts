@@ -168,6 +168,8 @@ const LABELS: Record<string, [string, string, string, string]> = {
   Miscellaneous: ["Diversen", "Divers", "متفرقات", "杂项"],
   "Contacts & Messages": ["Contacten & berichten", "Contacts & messages", "جهات الاتصال والرسائل", "交友与留言"],
   // Third level
+  "Laptops & Computers": ["Laptops & computers", "Ordinateurs & portables", "الحواسيب المحمولة وأجهزة الكمبيوتر", "笔记本与台式电脑"],
+  "Desktop Computers": ["Desktopcomputers", "Ordinateurs de bureau", "أجهزة الكمبيوتر المكتبية", "台式电脑"],
   "Servicing & Mechanical Repairs": ["Onderhoud & mechanische reparaties", "Entretien & mécanique", "الصيانة والإصلاحات الميكانيكية", "保养与机械维修"],
   "Electrical & Battery Services": ["Auto-elektra & accu's", "Électricité auto & batteries", "كهرباء السيارات والبطاريات", "汽车电路与电瓶服务"],
   "Car AC Repair & Servicing": ["Airco-reparatie auto", "Climatisation auto", "إصلاح وصيانة تكييف السيارات", "汽车空调维修"],

@@ -214,7 +214,14 @@
     "condition_as_new": "Comme neuf",
     "condition_good": "Bon état",
     "condition_fair": "État correct",
-    "condition_for_parts": "Pour pièces"
+    "condition_for_parts": "Pour pièces",
+    "safetyTipsTitle": "Conseils de sécurité",
+    "safetyTip1": "Ne payez jamais d'avance, même pour la livraison.",
+    "safetyTip2": "Rencontrez le vendeur dans un lieu public et sûr.",
+    "safetyTip3": "Vérifiez que l'article est bien celui que vous voulez avant de payer.",
+    "safetyTip4": "Assurez-vous que l'article emballé est celui que vous avez vérifié.",
+    "safetyTip5": "Ne payez que si vous êtes satisfait, ou utilisez l'Achat direct.",
+    "postAdLikeThis": "Publier une annonce similaire"
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",
@@ -690,6 +697,8 @@
     "condition_as_new": "Comme neuf",
     "condition_good": "Bon état",
     "condition_fair": "État correct",
-    "condition_for_parts": "Pour pièces"
+    "condition_for_parts": "Pour pièces",
+    "type": "Type",
+    "typeAll": "Tout afficher"
   }
 }

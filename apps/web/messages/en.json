@@ -214,7 +214,14 @@
     "condition_as_new": "As new",
     "condition_good": "Good",
     "condition_fair": "Fair",
-    "condition_for_parts": "For parts"
+    "condition_for_parts": "For parts",
+    "safetyTipsTitle": "Safety tips",
+    "safetyTip1": "Don't pay in advance, not even for delivery.",
+    "safetyTip2": "Meet the seller in a safe, public place.",
+    "safetyTip3": "Check that the item is exactly what you want before paying.",
+    "safetyTip4": "Make sure the packed item is the one you checked.",
+    "safetyTip5": "Only pay when you're satisfied, or use Direct Buy.",
+    "postAdLikeThis": "Post an ad like this"
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",
@@ -690,6 +697,8 @@
     "condition_as_new": "As new",
     "condition_good": "Good",
     "condition_fair": "Fair",
-    "condition_for_parts": "For parts"
+    "condition_for_parts": "For parts",
+    "type": "Type",
+    "typeAll": "Show all"
   }
 }

@@ -214,7 +214,14 @@
     "condition_as_new": "كالجديد",
     "condition_good": "جيد",
     "condition_fair": "مقبول",
-    "condition_for_parts": "لقطع الغيار"
+    "condition_for_parts": "لقطع الغيار",
+    "safetyTipsTitle": "نصائح الأمان",
+    "safetyTip1": "لا تدفع مقدمًا، ولا حتى مقابل التوصيل.",
+    "safetyTip2": "قابل البائع في مكان عام وآمن.",
+    "safetyTip3": "تأكد أن السلعة هي ما تريده تمامًا قبل الدفع.",
+    "safetyTip4": "تأكد أن السلعة المغلّفة هي نفسها التي فحصتها.",
+    "safetyTip5": "ادفع فقط عندما تكون راضيًا، أو استخدم الشراء المباشر.",
+    "postAdLikeThis": "انشر إعلانًا مثل هذا"
   },
   "Home": {
     "metaTitle": "بيع وشراء السيارات والإلكترونيات والأثاث والمزيد",
@@ -690,6 +697,8 @@
     "condition_as_new": "كالجديد",
     "condition_good": "جيد",
     "condition_fair": "مقبول",
-    "condition_for_parts": "لقطع الغيار"
+    "condition_for_parts": "لقطع الغيار",
+    "type": "النوع",
+    "typeAll": "عرض الكل"
   }
 }

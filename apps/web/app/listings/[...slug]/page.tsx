@@ -683,6 +683,23 @@ export default async function ListingPage({
               {listing.offers_allowed && !listing.is_reserved && (
                 <OfferBox listingId={listing.id} currencyCode={listing.currency_code} signedIn={!!profile} />
               )}
+
+              <Card size="sm">
+                <CardContent>
+                  <h2 className="mb-2 text-center text-sm font-semibold">{t("safetyTipsTitle")}</h2>
+                  <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+                    <li>{t("safetyTip1")}</li>
+                    <li>{t("safetyTip2")}</li>
+                    <li>{t("safetyTip3")}</li>
+                    <li>{t("safetyTip4")}</li>
+                    <li>{t("safetyTip5")}</li>
+                  </ul>
+                </CardContent>
+              </Card>
+
+              <Link href="/listings/new" className={buttonVariants({ variant: "outline", className: "w-full" })}>
+                {t("postAdLikeThis")}
+              </Link>
             </>
           )}
 
