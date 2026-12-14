@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { ImageOff, ZoomIn, X, ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { FavoriteButton } from "@/components/favorite-button";
 
+const THUMBS_SHOWN = 5;
+
 export function PhotoGallery({
   images,
   title,
@@ -113,21 +115,33 @@ export function PhotoGallery({
       </div>
 
       {images.length > 1 && (
-        <div className="mt-2 flex gap-2 overflow-x-auto">
-          {images.map((src, i) => (
-            <button
-              key={src + i}
-              type="button"
-              onClick={() => setActive(i)}
-              aria-label={t("photoOf", { n: i + 1, total: images.length })}
-              aria-current={i === active ? "true" : undefined}
-              className={`relative size-16 shrink-0 overflow-hidden rounded-md border-2 ${
-                i === active ? "border-primary" : "border-transparent"
-              }`}
-            >
-              <Image src={src} alt="" fill sizes="64px" className="object-cover" />
-            </button>
-          ))}
+        // At most 5 large thumbnails; with more photos the 5th shows "+N images" and opens the
+        // full-screen view, like the reference ad page.
+        <div className="mt-2 grid grid-cols-5 gap-2">
+          {images.slice(0, THUMBS_SHOWN).map((src, i) => {
+            const more = i === THUMBS_SHOWN - 1 && images.length > THUMBS_SHOWN ? images.length - THUMBS_SHOWN : 0;
+            return (
+              <button
+                key={src + i}
+                type="button"
+                onClick={() => {
+                  setActive(i);
+                  if (more) setLightboxOpen(true);
+                }}
+                aria-label={more ? t("photoMore", { count: more }) : t("photoOf", { n: i + 1, total: images.length })}
+                aria-current={i === active ? "true" : undefined}
+                className={`relative aspect-square overflow-hidden rounded-md border-2 ${i === active ? "border-primary" : "border-transparent"}`}
+              >
+                <Image src={src} alt="" fill sizes="(min-width: 1024px) 12vw, 20vw" className="object-cover" />
+                {more > 0 && (
+                  <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-white">
+                    <span className="text-lg font-bold leading-none">+{more}</span>
+                    <span className="text-[11px]">{t("photoMoreLabel")}</span>
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
 

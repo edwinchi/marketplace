@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTranslations, getLocale } from "next-intl/server";
-import { MessageCircle, Globe, Calendar, Fuel, Cog, Gauge, Tag, Phone, Eye, Heart } from "lucide-react";
+import { MessageCircle, Globe, Calendar, Fuel, Cog, Gauge, Tag, Phone, Eye, Heart, MapPin, HandCoins } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
@@ -19,7 +19,6 @@ import { toggleListingReserved } from "@/app/listings/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { BackButton } from "@/components/back-button";
 import { DeleteListingButton } from "@/components/delete-listing-button";
@@ -46,6 +45,7 @@ import { getSellerTrust, isVerifiedSeller } from "@/lib/seller-trust";
 import { getPriceCheck } from "@/lib/price-check";
 import { getListingChips } from "@/lib/listing-chips";
 import { WhatsAppButton } from "@/components/listings/whatsapp-button";
+import { RequestCallbackButton } from "@/components/listings/request-callback-button";
 import { LISTING_TRANSLATION_TARGETS, type ListingTranslationTarget } from "@/lib/listing-translations";
 
 // Drives the rich preview card WhatsApp/Facebook/X/iMessage/Slack generate when someone shares a
@@ -127,7 +127,7 @@ export default async function ListingPage({
   const { data: listing } = await supabase
     .from("listings")
     .select(
-      "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, shipping_cost_minor, offers_allowed, status, seller_id, category_id, location_id, created_at, view_count",
+      "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, shipping_cost_minor, offers_allowed, status, seller_id, category_id, location_id, created_at, published_at, boost_rank, view_count",
     )
     .eq("id", id)
     .single();
@@ -359,209 +359,303 @@ export default async function ListingPage({
   // in inline JSON-LD.
   const productJsonLdString = JSON.stringify(productJsonLd).replace(/</g, "\\u003c");
 
+  // Details as "value over a small label" cells, two columns (single values first, then
+  // multi-select groups such as car options).
+  const characteristics: { key: string; label: string; value: React.ReactNode }[] = [];
+  for (const [i, av] of (attributeValues ?? []).entries()) {
+    const attr = Array.isArray(av.attributes) ? av.attributes[0] : av.attributes;
+    const attrTranslations = attr?.attribute_translations ?? [];
+    const translation =
+      attrTranslations.find((tr: { language_code: string; name: string }) => tr.language_code === locale) ??
+      attrTranslations.find((tr: { language_code: string; name: string }) => tr.language_code === "en");
+    const optionTranslations = Array.isArray(av.attribute_options) ? av.attribute_options[0] : av.attribute_options;
+    const optionTrList = optionTranslations?.attribute_option_translations ?? [];
+    const optionLabel = (
+      optionTrList.find((tr: { language_code: string; label: string }) => tr.language_code === locale) ??
+      optionTrList.find((tr: { language_code: string; label: string }) => tr.language_code === "en")
+    )?.label;
+    const rawValue = optionLabel ?? av.value_text ?? av.value_number ?? av.value_date ?? av.value_boolean;
+    if (!translation || rawValue == null) continue;
+    const value = typeof rawValue === "boolean" ? (rawValue ? t("yes") : t("no")) : `${rawValue}${attr?.unit_code ? ` ${attr.unit_code}` : ""}`;
+    characteristics.push({ key: `a${i}`, label: translation.name, value });
+  }
+  const multiGroups = new Map<string, { name: string; labels: string[] }>();
+  for (const mo of multiOptionValues ?? []) {
+    const attr = Array.isArray(mo.attributes) ? mo.attributes[0] : mo.attributes;
+    if (!attr?.stable_key) continue;
+    const attrTranslations = attr.attribute_translations ?? [];
+    const name =
+      (attrTranslations.find((tr: { language_code: string; name: string }) => tr.language_code === locale) ??
+        attrTranslations.find((tr: { language_code: string; name: string }) => tr.language_code === "en"))?.name ?? attr.stable_key;
+    const opt = Array.isArray(mo.attribute_options) ? mo.attribute_options[0] : mo.attribute_options;
+    const optTrList = opt?.attribute_option_translations ?? [];
+    const label = (
+      optTrList.find((tr: { language_code: string; label: string }) => tr.language_code === locale) ??
+      optTrList.find((tr: { language_code: string; label: string }) => tr.language_code === "en")
+    )?.label;
+    if (!label) continue;
+    const group = multiGroups.get(attr.stable_key) ?? { name, labels: [] as string[] };
+    group.labels.push(label);
+    multiGroups.set(attr.stable_key, group);
+  }
+  for (const [key, group] of multiGroups) {
+    characteristics.push({
+      key: `m${key}`,
+      label: group.name,
+      value: (
+        <span className="flex flex-wrap gap-1">
+          {group.labels.map((label) => (
+            <span key={label} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+              {label}
+            </span>
+          ))}
+        </span>
+      ),
+    });
+  }
+
+  // "2 hours ago" under the title, in the visitor's language. Runs once per request on the
+  // server, so reading the clock can't give results that differ between renders.
+  const postedAt = new Date(listing.published_at ?? listing.created_at);
+  // eslint-disable-next-line react-hooks/purity
+  const minutesAgo = Math.max(1, Math.round((Date.now() - postedAt.getTime()) / 60_000));
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const postedAgo =
+    minutesAgo < 60
+      ? rtf.format(-minutesAgo, "minute")
+      : minutesAgo < 1440
+        ? rtf.format(-Math.round(minutesAgo / 60), "hour")
+        : minutesAgo < 30 * 1440
+          ? rtf.format(-Math.round(minutesAgo / 1440), "day")
+          : postedAt.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  const placeLabel = location ? `${location.city}, ${getCountryName(location.country_code)}` : null;
+  const shareUrl = `https://marketitnow.net${listingPath}`;
+  const negotiable = listing.offers_allowed || listing.price_type === "bidding";
+  const isBusinessSeller = seller?.account_type === "business" || seller?.business_subscription_status === "active";
+  const chip = "inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/75";
+
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLdString }} />
       <div className="mb-3">
         <BackButton />
       </div>
       <Breadcrumbs path={breadcrumbPath} />
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Left column: photos, characteristics, description */}
-        <div className="lg:col-span-2">
-          {listing.status !== "active" && (
-            <Badge variant="outline" className="mb-2">
-              {listing.status}
-            </Badge>
-          )}
-          <PhotoGallery
-            images={images}
-            title={displayTitle}
-            listingId={listing.id}
-            initialFavorited={!!favoriteRow}
-            signedIn={!!profile}
-            favoriteCount={favoriteCount ?? 0}
-            slideshow={slideshowApplies(categoryPath)}
-          />
-
-          {((attributeValues && attributeValues.length > 0) || (multiOptionValues && multiOptionValues.length > 0)) && (
-            <>
-              <Separator className="my-6" />
-              <section>
-                <h2 className="mb-3 text-lg font-semibold">{t("characteristics")}</h2>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                  {attributeValues?.map((av, i) => {
-                    const attr = Array.isArray(av.attributes) ? av.attributes[0] : av.attributes;
-                    const attrTranslations = attr?.attribute_translations ?? [];
-                    const translation =
-                      attrTranslations.find((tr: { language_code: string; name: string }) => tr.language_code === locale) ??
-                      attrTranslations.find((tr: { language_code: string; name: string }) => tr.language_code === "en");
-                    const optionTranslations = Array.isArray(av.attribute_options) ? av.attribute_options[0] : av.attribute_options;
-                    const optionTrList = optionTranslations?.attribute_option_translations ?? [];
-                    const optionLabel = (
-                      optionTrList.find((tr: { language_code: string; label: string }) => tr.language_code === locale) ??
-                      optionTrList.find((tr: { language_code: string; label: string }) => tr.language_code === "en")
-                    )?.label;
-                    const rawValue = optionLabel ?? av.value_text ?? av.value_number ?? av.value_date ?? av.value_boolean;
-                    if (!translation || rawValue == null) return null;
-                    const value = typeof rawValue === "boolean" ? (rawValue ? t("yes") : t("no")) : rawValue;
-                    return (
-                      <div key={i} className="contents">
-                        <dt className="text-muted-foreground">{translation.name}</dt>
-                        <dd>
-                          {value}
-                          {attr?.unit_code && typeof rawValue !== "boolean" ? ` ${attr.unit_code}` : ""}
-                        </dd>
-                      </div>
-                    );
-                  })}
-                  {/* Multi_select (e.g. car "Opties") -- one row per selected option, grouped by
-                      attribute into a single dt/dd pair with every selected option as a chip,
-                      rather than repeating the attribute name once per option. */}
-                  {(() => {
-                    const groups = new Map<string, { name: string; labels: string[] }>();
-                    for (const mo of multiOptionValues ?? []) {
-                      const attr = Array.isArray(mo.attributes) ? mo.attributes[0] : mo.attributes;
-                      if (!attr?.stable_key) continue;
-                      const attrTranslations = attr.attribute_translations ?? [];
-                      const name =
-                        (attrTranslations.find((tr: { language_code: string; name: string }) => tr.language_code === locale) ??
-                          attrTranslations.find((tr: { language_code: string; name: string }) => tr.language_code === "en"))?.name ?? attr.stable_key;
-                      const opt = Array.isArray(mo.attribute_options) ? mo.attribute_options[0] : mo.attribute_options;
-                      const optTrList = opt?.attribute_option_translations ?? [];
-                      const label = (
-                        optTrList.find((tr: { language_code: string; label: string }) => tr.language_code === locale) ??
-                        optTrList.find((tr: { language_code: string; label: string }) => tr.language_code === "en")
-                      )?.label;
-                      if (!label) continue;
-                      const group = groups.get(attr.stable_key) ?? { name, labels: [] as string[] };
-                      group.labels.push(label);
-                      groups.set(attr.stable_key, group);
-                    }
-                    return Array.from(groups.entries()).map(([key, group]) => (
-                      <div key={key} className="contents">
-                        <dt className="text-muted-foreground">{group.name}</dt>
-                        <dd className="flex flex-wrap gap-1">
-                          {group.labels.map((label) => (
-                            <span key={label} className="rounded-full bg-muted px-2 py-0.5 text-xs">
-                              {label}
-                            </span>
-                          ))}
-                        </dd>
-                      </div>
-                    ));
-                  })()}
-                </dl>
-              </section>
-            </>
-          )}
-
-          <Separator className="my-6" />
-          <section>
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">{t("description")}</h2>
-              {/* Scoped to just this section, not the whole page (price, seller card, offer box,
-                  etc.) -- someone listening to a listing wants the item description, not a
-                  read-through of every UI control around it. */}
-              <ListenButton selector="#listing-description" />
-            </div>
-            <div id="listing-description">
-              <RichDescription text={displayDescription ?? ""} />
-            </div>
-          </section>
-
-          {isOwner && (
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Link href={`/listings/edit/${listing.id}`} className={buttonVariants({ variant: "outline", className: "transition-transform duration-150 hover:-translate-y-0.5" })}>
-                {t("edit")}
-              </Link>
-              <MarkSoldButton listingId={listing.id} status={listing.status} />
-              {listing.status === "active" && (
-                <form action={toggleListingReserved.bind(null, listing.id, !listing.is_reserved)}>
-                  <Button type="submit" variant="outline" className="transition-transform duration-150 hover:-translate-y-0.5">
-                    {listing.is_reserved ? t("unmarkReserved") : t("markReserved")}
-                  </Button>
-                </form>
-              )}
-              <DeleteListingButton listingId={listing.id} />
-            </div>
-          )}
-        </div>
-
-        {/* Right column: price, seller mini-card, message + offer */}
-        <div className="flex flex-col gap-4">
-          <SaveShareBar listingId={listing.id} title={listing.title} initialFavorited={!!favoriteRow} signedIn={!!profile} />
-
-          <div>
-            <h1 className="text-xl font-semibold">{displayTitle}</h1>
-            <p className="mt-1 text-3xl font-bold">
-              <ListingPrice priceType={listing.price_type} minorUnits={listing.price_minor} currency={listing.currency_code} displayCurrency={displayCurrency} rates={rates?.rates ?? null} locale={locale} />
-            </p>
-            {priceCheck && (
-              <p
-                className={`mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  { below: "bg-[#1a7f45]/10 text-[#166b3a]", fair: "bg-[#082040]/8 text-[#082040]", above: "bg-[#e89818]/15 text-[#8a5700]" }[priceCheck.verdict]
-                }`}
-              >
-                {t({ below: "priceBelowMarket", fair: "priceFair", above: "priceAboveMarket" }[priceCheck.verdict])}
-                <span className="font-normal opacity-80">· {t("priceComparedWith", { count: priceCheck.count })}</span>
-              </p>
-            )}
-            {listing.price_type === "bidding" && <p className="text-sm text-muted-foreground">{t("openToOffers")}</p>}
-            {listing.is_reserved && (
-              <p className="mt-2 rounded-md border border-[#e89818]/40 bg-[#e89818]/10 px-3 py-2 text-sm font-medium text-[#8a5700]">
-                {t("reservedNotice")}
-              </p>
-            )}
-          </div>
-
-          {quickSpecs.length > 0 && (
-            <div className="grid grid-cols-2 gap-2 rounded-xl border bg-linear-to-br from-[#082040]/3 to-[#e89818]/3 p-3 sm:grid-cols-3">
-              {quickSpecs.map(({ key, icon: Icon, label }) => (
-                <div key={key} className="flex items-center gap-2 text-sm">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#e89818]/10 text-primary-ink">
-                    <Icon className="size-4" />
-                  </span>
-                  <span className="truncate font-medium">{label}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            {showDelivery && listing.pickup_available && <Badge variant="secondary">{t("pickup")}</Badge>}
-            {showDelivery && listing.delivery_available && (
-              <Badge variant="secondary">
-                {listing.shipping_cost_minor ? t("shippingCostAmount", { amount: formatPrice(listing.shipping_cost_minor, listing.currency_code, locale) }) : t("freeShipping")}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Left: photos, title, details, location, description, actions, share */}
+        <div className="flex flex-col gap-4 lg:col-span-2">
+          <div className="overflow-hidden rounded-xl border bg-card">
+            {listing.status !== "active" && (
+              <Badge variant="outline" className="m-3 mb-0">
+                {listing.status}
               </Badge>
             )}
-          </div>
+            <div className="p-3 pb-0">
+              <PhotoGallery
+                images={images}
+                title={displayTitle}
+                listingId={listing.id}
+                initialFavorited={!!favoriteRow}
+                signedIn={!!profile}
+                favoriteCount={favoriteCount ?? 0}
+                slideshow={slideshowApplies(categoryPath)}
+              />
+            </div>
 
-          {orderResult === "canceled" && (
-            <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">Payment canceled — nothing was charged.</p>
-          )}
+            <div className="flex flex-col gap-4 p-5">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">{displayTitle}</h1>
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {(listing.boost_rank ?? 0) > 0 && <span className="rounded border px-1.5 py-0.5 font-medium text-foreground/70">{t("promoted")}</span>}
+                    {placeLabel && (
+                      <span className="flex items-center gap-1">
+                        <MapPin className="size-3.5" />
+                        {placeLabel}, {postedAgo}
+                      </span>
+                    )}
+                    {!placeLabel && <span>{postedAgo}</span>}
+                  </div>
+                  <span className="flex items-center gap-1">
+                    <Eye className="size-3.5" />
+                    {t("viewCount", { count: listing.view_count ?? 0 })}
+                  </span>
+                </div>
+              </div>
+
+              {characteristics.length > 0 && (
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t pt-4 text-sm">
+                  {characteristics.map((c) => (
+                    <div key={c.key}>
+                      <dd className="font-medium">{c.value}</dd>
+                      <dt className="text-[10px] tracking-wide text-muted-foreground uppercase">{c.label}</dt>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {placeLabel && (
+                <div className="border-t pt-4">
+                  <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
+                    <MapPin className="size-4" />
+                    {placeLabel}
+                  </h2>
+                  <iframe
+                    title={t("mapTitle", { place: placeLabel })}
+                    src={`https://www.google.com/maps?q=${encodeURIComponent(placeLabel)}&output=embed`}
+                    className="aspect-video w-full rounded-lg border"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+              )}
+
+              <section className="border-t pt-4">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <h2 className="text-base font-semibold">{t("description")}</h2>
+                  {/* Scoped to the description only, not every control around it. */}
+                  <ListenButton selector="#listing-description" />
+                </div>
+                <div id="listing-description">
+                  <RichDescription text={displayDescription ?? ""} />
+                </div>
+              </section>
+
+              {!isOwner && (
+                <div className="flex flex-wrap gap-2 border-t pt-4">
+                  {sellerHasPhone &&
+                    (profile ? (
+                      <div className="min-w-44">
+                        <PhoneRevealButton listingId={listing.id} />
+                      </div>
+                    ) : (
+                      <a href="/login" className={buttonVariants({ className: "gap-1.5" })}>
+                        <Phone className="size-4" />
+                        {t("signInToViewNumber")}
+                      </a>
+                    ))}
+                  {listing.offers_allowed && !listing.is_reserved && (
+                    <a href="#make-offer" className={buttonVariants({ variant: "outline", className: "gap-1.5 border-[#008200] bg-background text-[#008200] hover:bg-[#008200]/5" })}>
+                      <HandCoins className="size-4" />
+                      {t("makeAnOffer")}
+                    </a>
+                  )}
+                  <RequestCallbackButton listingId={listing.id} title={displayTitle} signedIn={!!profile} />
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+                <span className="mr-1 text-xs text-muted-foreground">{t("shareOn")}</span>
+                <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="rounded-md bg-[#3b5998] px-2.5 py-1 text-xs font-medium text-white">
+                  Facebook
+                </a>
+                <a href={`mailto:?subject=${encodeURIComponent(displayTitle)}&body=${encodeURIComponent(shareUrl)}`} className="rounded-md bg-[#d93025] px-2.5 py-1 text-xs font-medium text-white">
+                  {t("shareEmail")}
+                </a>
+                <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(displayTitle)}`} target="_blank" rel="noopener noreferrer" className="rounded-md bg-black px-2.5 py-1 text-xs font-medium text-white">
+                  X
+                </a>
+                <a href={`https://wa.me/?text=${encodeURIComponent(`${displayTitle} ${shareUrl}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-md bg-[#1a7f45] px-2.5 py-1 text-xs font-medium text-white">
+                  WhatsApp
+                </a>
+              </div>
+
+              {isOwner && (
+                <div className="flex flex-wrap gap-2 border-t pt-4">
+                  <Link href={`/listings/edit/${listing.id}`} className={buttonVariants({ variant: "outline" })}>
+                    {t("edit")}
+                  </Link>
+                  <MarkSoldButton listingId={listing.id} status={listing.status} />
+                  {listing.status === "active" && (
+                    <form action={toggleListingReserved.bind(null, listing.id, !listing.is_reserved)}>
+                      <Button type="submit" variant="outline">
+                        {listing.is_reserved ? t("unmarkReserved") : t("markReserved")}
+                      </Button>
+                    </form>
+                  )}
+                  <DeleteListingButton listingId={listing.id} />
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <Heart className="size-3.5" />
+                  {t("saveCount", { count: favoriteCount ?? 0 })}
+                </span>
+                {/* The listing's own id, shortened: enough to identify it in a report or support chat. */}
+                <span>{t("adReferenceNumber", { number: listing.id.slice(0, 8).toUpperCase() })}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: price, seller, report, safety tips, sell one like this */}
+        <div className="flex flex-col gap-4">
+          <Card size="sm">
+            <CardContent className="flex flex-col gap-2">
+              <p className="text-2xl font-bold">
+                <ListingPrice priceType={listing.price_type} minorUnits={listing.price_minor} currency={listing.currency_code} displayCurrency={displayCurrency} rates={rates?.rates ?? null} locale={locale} />
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {negotiable && <span className={chip}>{t("negotiable")}</span>}
+                {showDelivery && listing.pickup_available && <span className={chip}>{t("pickup")}</span>}
+                {showDelivery && listing.delivery_available && (
+                  <span className={chip}>
+                    {listing.shipping_cost_minor ? t("shippingCostAmount", { amount: formatPrice(listing.shipping_cost_minor, listing.currency_code, locale) }) : t("freeShipping")}
+                  </span>
+                )}
+              </div>
+              {priceCheck && (
+                <p
+                  className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    { below: "bg-[#1a7f45]/10 text-[#166b3a]", fair: "bg-[#082040]/8 text-[#082040]", above: "bg-[#e89818]/15 text-[#8a5700]" }[priceCheck.verdict]
+                  }`}
+                >
+                  {t({ below: "priceBelowMarket", fair: "priceFair", above: "priceAboveMarket" }[priceCheck.verdict])}
+                  <span className="font-normal opacity-80">· {t("priceComparedWith", { count: priceCheck.count })}</span>
+                </p>
+              )}
+              {listing.is_reserved && (
+                <p className="rounded-md border border-[#e89818]/40 bg-[#e89818]/10 px-3 py-2 text-sm font-medium text-[#8a5700]">{t("reservedNotice")}</p>
+              )}
+              {!isOwner &&
+                trust?.whatsapp &&
+                (profile ? (
+                  <WhatsAppButton listingId={listing.id} title={displayTitle} />
+                ) : (
+                  <a href="/login" className={buttonVariants({ variant: "outline", className: "w-full gap-1.5" })}>
+                    <MessageCircle className="size-4" />
+                    {t("signInForWhatsapp")}
+                  </a>
+                ))}
+              {quickSpecs.length > 0 && (
+                <div className="mt-1 grid grid-cols-2 gap-2 border-t pt-3">
+                  {quickSpecs.map(({ key, icon: Icon, label }) => (
+                    <div key={key} className="flex items-center gap-2 text-sm">
+                      <Icon className="size-4 shrink-0 text-primary-ink" />
+                      <span className="truncate font-medium">{label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {orderResult === "canceled" && <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">Payment canceled — nothing was charged.</p>}
           {paymentError === "seller_not_ready" && (
-            <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
-              This seller hasn&apos;t set up payments yet — message them to arrange payment another way.
-            </p>
+            <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">This seller hasn&apos;t set up payments yet — message them to arrange payment another way.</p>
           )}
           {paymentError === "bump_cooldown" && (
-            <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
-              This listing was already bumped in the last 24 hours — try again later.
-            </p>
+            <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">This listing was already bumped in the last 24 hours — try again later.</p>
           )}
           {paymentError && paymentError !== "seller_not_ready" && paymentError !== "bump_cooldown" && (
             <p className="rounded-md border border-dashed p-3 text-sm text-destructive">Something went wrong starting that payment — try again.</p>
           )}
           {bumpResult === "success" && (
-            <p className="rounded-md border border-[#008200]/30 bg-[#008200]/5 p-3 text-sm text-[#008200]">
-              Bumped! This listing is back at the top of the results.
-            </p>
+            <p className="rounded-md border border-[#008200]/30 bg-[#008200]/5 p-3 text-sm text-[#008200]">Bumped! This listing is back at the top of the results.</p>
           )}
-          {bumpResult === "canceled" && (
-            <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">Bump canceled — nothing was charged.</p>
-          )}
+          {bumpResult === "canceled" && <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">Bump canceled — nothing was charged.</p>}
 
           {canDirectBuy && (
             <Card size="sm" className="border-[#008200]/30 bg-[#008200]/5">
@@ -571,15 +665,14 @@ export default async function ListingPage({
                   <div className="text-xs text-muted-foreground">
                     <p className="font-medium text-foreground">Direct Buy — pay securely through MarketitNow</p>
                     <p className="mt-0.5">
-                      Item price {formatPrice(listing.price_minor ?? 0, listing.currency_code, locale)} + buyer protection fee{" "}
-                      {formatPrice(buyerFeeMinor, listing.currency_code, locale)} = {formatPrice((listing.price_minor ?? 0) + buyerFeeMinor, listing.currency_code, locale)}{" "}
-                      total. Paid securely via Stripe, which pays the seller once your payment succeeds.
+                      Item price {formatPrice(listing.price_minor ?? 0, listing.currency_code, locale)} + buyer protection fee {formatPrice(buyerFeeMinor, listing.currency_code, locale)} ={" "}
+                      {formatPrice((listing.price_minor ?? 0) + buyerFeeMinor, listing.currency_code, locale)} total. Paid securely via Stripe, which pays the seller once your payment succeeds.
                     </p>
                   </div>
                 </div>
                 {(!offerPostnl || listing.pickup_available) && (
                   <form action={startOrderPayment.bind(null, listing.id, "pickup")}>
-                    <Button type="submit" className="w-full gap-1.5 transition-transform duration-150 hover:-translate-y-0.5">
+                    <Button type="submit" className="w-full gap-1.5">
                       <ShieldCheck className="size-4" />
                       {offerPostnl ? "Buy & collect" : "Buy now"} — {formatPrice((listing.price_minor ?? 0) + buyerFeeMinor, listing.currency_code, locale)}
                     </Button>
@@ -587,7 +680,7 @@ export default async function ListingPage({
                 )}
                 {offerPostnl && (
                   <form action={startOrderPayment.bind(null, listing.id, "postnl")}>
-                    <Button type="submit" variant={listing.pickup_available ? "outline" : "default"} className="w-full gap-1.5 transition-transform duration-150 hover:-translate-y-0.5">
+                    <Button type="submit" variant={listing.pickup_available ? "outline" : "default"} className="w-full gap-1.5">
                       <Truck className="size-4" />
                       Buy & ship with PostNL — {formatPrice((listing.price_minor ?? 0) + buyerFeeMinor + postnlPriceMinor, listing.currency_code, locale)}
                     </Button>
@@ -598,97 +691,141 @@ export default async function ListingPage({
           )}
 
           {!isOwner && (
-            <>
-              <Card size="sm" className="transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md">
-                <CardContent className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
-                    {sellerInitial}
-                  </div>
+            <Card size="sm">
+              <CardContent className="flex flex-col gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#082040]/8 text-lg font-semibold text-[#082040]">{sellerInitial}</div>
                   <div className="min-w-0 flex-1">
-                    <p className="flex min-w-0 items-center gap-1.5 font-medium">
-                      <span className="truncate">{sellerName}</span>
+                    <p className="truncate font-semibold">{sellerName}</p>
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      <span className={chip}>{tenureLabel}</span>
                       {verifiedBadge}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{tenureLabel}</p>
-                    {responseLabel && <p className="text-xs text-muted-foreground">{responseLabel}</p>}
-                    {lastSeenLabel && <p className="text-xs text-muted-foreground">{lastSeenLabel}</p>}
-                    {reviewCount > 0 && (
-                      <p className="text-xs text-muted-foreground">{t("reviewSummary", { rating: reviewAverage ?? "0.0", count: reviewCount })}</p>
+                      {isBusinessSeller && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#008848]/10 px-2 py-0.5 text-[10px] font-semibold text-[#046637]">
+                          <Building2 className="size-3" /> {t("businessSeller")}
+                        </span>
+                      )}
+                    </div>
+                    {(lastSeenLabel || responseLabel) && (
+                      <p className="mt-1 text-[11px] text-muted-foreground">{[lastSeenLabel, responseLabel].filter(Boolean).join(" · ")}</p>
                     )}
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      {reviewCount ? t("reviewSummary", { rating: reviewAverage ?? "0.0", count: reviewCount }) : t("noReviewsYet")}{" "}
+                      <Link href={`/experiences/${listing.seller_id}`} className="underline hover:text-foreground">
+                        {reviewCount ? t("seeAll") : t("beTheFirstReview")}
+                      </Link>
+                    </p>
                   </div>
+                </div>
+
+                {seller?.website_url && (
+                  <a href={seller.website_url} target="_blank" rel="noopener noreferrer nofollow" className={buttonVariants({ variant: "outline", className: "w-full gap-1.5" })}>
+                    <Globe className="size-4" />
+                    {t("website")}
+                  </a>
+                )}
+                {sellerHasPhone &&
+                  (profile ? (
+                    <PhoneRevealButton listingId={listing.id} />
+                  ) : (
+                    <a href="/login" className={buttonVariants({ className: "w-full gap-1.5" })}>
+                      <Phone className="size-4" />
+                      {t("signInToViewNumber")}
+                    </a>
+                  ))}
+                {profile ? (
+                  <form action={messageSellerAction.bind(null, listing.id)}>
+                    <Button type="submit" variant={sellerHasPhone ? "outline" : "default"} className="w-full gap-1.5">
+                      <MessageCircle className="size-4" />
+                      {t("startChat")}
+                    </Button>
+                  </form>
+                ) : (
+                  <a href="/login" className={buttonVariants({ variant: sellerHasPhone ? "outline" : "default", className: "w-full gap-1.5" })}>
+                    <MessageCircle className="size-4" />
+                    {t("signInToMessage")}
+                  </a>
+                )}
+
+                <div className="flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground">
+                  <span>{t("otherActiveListings", { count: otherListingsCount ?? 0 })}</span>
                   {profile && (
                     <form action={followRow ? unfollowSeller : followSeller}>
                       <input type="hidden" name="sellerProfileId" value={listing.seller_id} />
                       <input type="hidden" name="returnTo" value={listingPath} />
-                      <Button type="submit" variant={followRow ? "secondary" : "outline"} size="sm" className="gap-1.5 transition-transform duration-150 hover:-translate-y-0.5">
+                      <Button type="submit" variant={followRow ? "secondary" : "outline"} size="sm" className="gap-1.5">
                         {followRow ? <UserCheck className="size-3.5" /> : <UserPlus className="size-3.5" />}
                         {followRow ? t("following") : t("follow")}
                       </Button>
                     </form>
                   )}
-                </CardContent>
-              </Card>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {seller?.account_type === "business" ? t("businessSellerNotice") : t("privateSellerNotice")}{" "}
+                  <Link href="/safety" className="underline hover:text-foreground">
+                    {t("learnMore")}
+                  </Link>
+                </p>
+              </CardContent>
+            </Card>
+          )}
 
-              {/* Stacked full-width: Website (if set),
-                  Show number (if set), then Message — always last so there's always at least one
-                  way to reach the seller. */}
-              <div className="flex flex-col gap-2">
-                {seller?.website_url && (
-                  <a
-                    href={seller.website_url}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className={buttonVariants({ className: "w-full gap-1.5 transition-transform duration-150 hover:-translate-y-0.5" })}
-                  >
-                    <Globe className="size-4" />
-                    {t("website")}
-                  </a>
+          {!isOwner && listing.offers_allowed && !listing.is_reserved && (
+            <div id="make-offer" className="scroll-mt-24">
+              <OfferBox listingId={listing.id} currencyCode={listing.currency_code} signedIn={!!profile} />
+            </div>
+          )}
+
+          {publicBids && (
+            <Card size="sm">
+              <CardContent>
+                <h2 className="mb-2 text-sm font-semibold">{t("bidsTitle")}</h2>
+                {publicBids.length > 0 ? (
+                  <ul className="flex flex-col gap-1.5">
+                    {publicBids.map((b, i) => (
+                      <li key={`${b.created_at}-${i}`} className="flex items-center justify-between rounded-md border p-2 text-sm">
+                        <span>
+                          {b.bidder_name}
+                          <span className="ml-2 text-xs text-muted-foreground">{new Date(b.created_at).toLocaleDateString(locale, { day: "numeric", month: "short" })}</span>
+                        </span>
+                        <span className="font-medium">{formatPrice(b.amount_minor, b.currency_code)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{t("noBidsYet")}</p>
                 )}
-                {sellerHasPhone && (profile ? (
-                  <PhoneRevealButton listingId={listing.id} />
-                ) : (
-                  <a href="/login" className={buttonVariants({ variant: "outline", className: "w-full gap-1.5 transition-transform duration-150 hover:-translate-y-0.5" })}>
-                    <Phone className="size-4" />
-                    {t("signInToViewNumber")}
-                  </a>
-                ))}
-                {trust?.whatsapp && (profile ? (
-                  <WhatsAppButton listingId={listing.id} title={displayTitle} />
-                ) : (
-                  <a href="/login" className={buttonVariants({ variant: "outline", className: "w-full gap-1.5 transition-transform duration-150 hover:-translate-y-0.5" })}>
-                    <MessageCircle className="size-4" />
-                    {t("signInForWhatsapp")}
-                  </a>
-                ))}
-                {profile ? (
-                  <form action={messageSellerAction.bind(null, listing.id)}>
-                    <Button
-                      type="submit"
-                      variant={seller?.website_url || sellerHasPhone ? "outline" : "default"}
-                      className="w-full gap-1.5 transition-transform duration-150 hover:-translate-y-0.5"
-                    >
-                      <MessageCircle className="size-4" />
-                      {seller?.website_url || sellerHasPhone ? t("message") : t("messageSeller")}
-                    </Button>
-                  </form>
-                ) : (
-                  <a
-                    href="/login"
-                    className={buttonVariants({
-                      variant: seller?.website_url || sellerHasPhone ? "outline" : "default",
-                      className: "w-full gap-1.5 transition-transform duration-150 hover:-translate-y-0.5",
-                    })}
-                  >
-                    <MessageCircle className="size-4" />
-                    {t("signInToMessage")}
-                  </a>
-                )}
-              </div>
+              </CardContent>
+            </Card>
+          )}
 
-              {listing.offers_allowed && !listing.is_reserved && (
-                <OfferBox listingId={listing.id} currencyCode={listing.currency_code} signedIn={!!profile} />
-              )}
+          {offers && offers.length > 0 && (
+            <Card size="sm">
+              <CardContent>
+                <h2 className="mb-2 text-sm font-semibold">{isOwner ? t("offersCount", { count: offers.length }) : t("yourOffers")}</h2>
+                <ul className="flex flex-col gap-2">
+                  {offers.map((o) => {
+                    const buyer = Array.isArray(o.profiles_public) ? o.profiles_public[0] : o.profiles_public;
+                    return (
+                      <li key={o.id} className="flex items-center justify-between rounded-md border p-2 text-sm">
+                        <span className={isOwner ? "" : "text-muted-foreground capitalize"}>{isOwner ? buyer?.display_name || buyer?.username || t("aBuyer") : o.status}</span>
+                        <span className="font-medium">{formatPrice(o.amount_minor, o.currency_code)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
 
+          <Card size="sm">
+            <CardContent>
+              <SaveShareBar listingId={listing.id} title={listing.title} initialFavorited={!!favoriteRow} signedIn={!!profile} />
+            </CardContent>
+          </Card>
+
+          {!isOwner && (
+            <>
               <Card size="sm">
                 <CardContent>
                   <h2 className="mb-2 text-center text-sm font-semibold">{t("safetyTipsTitle")}</h2>
@@ -701,168 +838,15 @@ export default async function ListingPage({
                   </ul>
                 </CardContent>
               </Card>
-
-              <Link href="/listings/new" className={buttonVariants({ variant: "outline", className: "w-full" })}>
-                {t("postAdLikeThis")}
-              </Link>
+              <Card size="sm">
+                <CardContent>
+                  <Link href="/listings/new" className={buttonVariants({ variant: "outline", className: "w-full border-[#008200] text-[#008200]" })}>
+                    {t("postAdLikeThis")}
+                  </Link>
+                </CardContent>
+              </Card>
             </>
           )}
-
-          {/* Public bid list ("Biedingen") -- only on listings whose seller chose bidding, first names
-              and amounts only (public_bids(), 20260101009300). The owner's own panel below keeps the
-              full private view. */}
-          {publicBids && (
-            <div>
-              <h2 className="mb-2 text-sm font-semibold">{t("bidsTitle")}</h2>
-              {publicBids.length > 0 ? (
-                <ul className="flex flex-col gap-1.5">
-                  {publicBids.map((b, i) => (
-                    <li key={`${b.created_at}-${i}`} className="flex items-center justify-between rounded-md border p-2 text-sm">
-                      <span>
-                        {b.bidder_name}
-                        <span className="ml-2 text-xs text-muted-foreground">
-                          {new Date(b.created_at).toLocaleDateString(locale, { day: "numeric", month: "short" })}
-                        </span>
-                      </span>
-                      <span className="font-medium">{formatPrice(b.amount_minor, b.currency_code)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground">{t("noBidsYet")}</p>
-              )}
-            </div>
-          )}
-
-          {offers && offers.length > 0 && (
-            <div>
-              <h2 className="mb-2 text-sm font-semibold">{isOwner ? t("offersCount", { count: offers.length }) : t("yourOffers")}</h2>
-              <ul className="flex flex-col gap-2">
-                {offers.map((o) => {
-                  const buyer = Array.isArray(o.profiles_public) ? o.profiles_public[0] : o.profiles_public;
-                  return (
-                    <li key={o.id} className="flex items-center justify-between rounded-md border p-2 text-sm transition-colors hover:bg-brand-green/10">
-                      <span className={isOwner ? "" : "text-muted-foreground capitalize"}>
-                        {isOwner ? buyer?.display_name || buyer?.username || t("aBuyer") : o.status}
-                      </span>
-                      <span className="font-medium">{formatPrice(o.amount_minor, o.currency_code)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Seller trust info + location, full width below the two-column layout */}
-      <Separator className="my-8" />
-      <div className="mx-auto flex max-w-2xl flex-col gap-6">
-        {!isOwner && (
-          <Card className="transition-shadow duration-200 hover:shadow-md">
-            <CardContent className="flex flex-col gap-6">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-lg font-semibold text-muted-foreground">
-                    {sellerInitial}
-                  </div>
-                  <div>
-                    <p className="flex items-center gap-1.5 font-medium">
-                      {sellerName}
-                      {seller?.business_subscription_status === "active" && (
-                        <span className="flex items-center gap-1 rounded-full bg-[#008848]/10 px-2 py-0.5 text-[10px] font-semibold text-[#046637]">
-                          <Building2 className="size-3" /> Business
-                        </span>
-                      )}
-                      {verifiedBadge}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{tenureLabel}</p>
-                    {responseLabel && <p className="text-xs text-muted-foreground">{responseLabel}</p>}
-                    {lastSeenLabel && <p className="text-xs text-muted-foreground">{lastSeenLabel}</p>}
-                  </div>
-                </div>
-                {profile && (
-                  <form action={followRow ? unfollowSeller : followSeller}>
-                    <input type="hidden" name="sellerProfileId" value={listing.seller_id} />
-                    <input type="hidden" name="returnTo" value={listingPath} />
-                    <Button type="submit" variant={followRow ? "secondary" : "outline"} size="sm" className="gap-1.5 transition-transform duration-150 hover:-translate-y-0.5">
-                      {followRow ? <UserCheck className="size-3.5" /> : <UserPlus className="size-3.5" />}
-                      {followRow ? t("following") : t("follow")}
-                    </Button>
-                  </form>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-3">
-                <div>
-                  <p className="text-sm font-medium">{t("moreFromSeller")}</p>
-                  <p className="text-sm text-muted-foreground">{t("otherActiveListings", { count: otherListingsCount ?? 0 })}</p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{t("reviews")}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {reviewCount ? t("reviewSummary", { rating: reviewAverage ?? "0.0", count: reviewCount }) : t("noReviewsYet")}{" "}
-                    <Link href={`/experiences/${listing.seller_id}`} className="underline transition-colors hover:text-foreground">
-                      {reviewCount ? t("seeAll") : t("beTheFirstReview")}
-                    </Link>
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{t("identityVerification")}</p>
-                  <p className="text-sm text-muted-foreground">{t("comingSoon")}</p>
-                </div>
-              </div>
-
-              <p className="border-t pt-4 text-xs text-muted-foreground">
-                {seller?.account_type === "business" ? t("businessSellerNotice") : t("privateSellerNotice")}{" "}
-                <Link href="/safety" className="underline transition-colors hover:text-foreground">
-                  {t("learnMore")}
-                </Link>
-                .
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        {location && (
-          <div>
-            <h2 className="mb-2 text-sm font-semibold">
-              {location.city}, {getCountryName(location.country_code)}
-            </h2>
-            <iframe
-              title="Listing location"
-              src={`https://www.google.com/maps?q=${encodeURIComponent(`${location.city}, ${getCountryName(location.country_code)}`)}&output=embed`}
-              className="aspect-video w-full rounded-lg border"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
-        )}
-
-        {/* view_count is a genuine, live-incremented counter (see increment_listing_view_count,
-            called further up this file) -- shown to everyone, not just the owner. favoriteCount
-            is already computed live from the favorites
-            table above for the photo-gallery badge; reused here as an always-visible stat instead
-            of only appearing once >0. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t pt-4 text-xs text-muted-foreground">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="flex items-center gap-1">
-              <Eye className="size-3.5" />
-              {t("viewCount", { count: listing.view_count ?? 0 })}
-            </span>
-            <span className="flex items-center gap-1">
-              <Heart className="size-3.5" />
-              {t("saveCount", { count: favoriteCount ?? 0 })}
-            </span>
-            <span className="flex items-center gap-1">
-              <Calendar className="size-3.5" />
-              {t("listedSince", { date: new Date(listing.created_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) })}
-            </span>
-          </div>
-          {/* No dedicated short ad-code column exists -- this is the listing's own real id,
-              uppercased and truncated to a short reference length, not a fabricated
-              number. Still uniquely identifies the listing for a report/support conversation. */}
-          <span>{t("adReferenceNumber", { number: listing.id.slice(0, 8).toUpperCase() })}</span>
         </div>
       </div>
 
