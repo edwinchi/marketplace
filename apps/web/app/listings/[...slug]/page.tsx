@@ -365,6 +365,7 @@ export default async function ListingPage({
             initialFavorited={!!favoriteRow}
             signedIn={!!profile}
             favoriteCount={favoriteCount ?? 0}
+            slideshow={!showDelivery}
           />
 
           {((attributeValues && attributeValues.length > 0) || (multiOptionValues && multiOptionValues.length > 0)) && (

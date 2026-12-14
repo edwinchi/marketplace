@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ImageOff, ZoomIn, X, ChevronLeft, ChevronRight, Heart } from "lucide-react";
@@ -13,6 +13,7 @@ export function PhotoGallery({
   initialFavorited,
   signedIn,
   favoriteCount,
+  slideshow = false,
 }: {
   images: string[];
   title: string;
@@ -20,9 +21,21 @@ export function PhotoGallery({
   initialFavorited: boolean;
   signedIn: boolean;
   favoriteCount: number;
+  // Event/ticket ads: pages (poster, programme) advance on their own and are shown whole, not
+  // cropped. Pauses while hovered or in the lightbox, and never runs under prefers-reduced-motion.
+  slideshow?: boolean;
 }) {
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const playing = slideshow && images.length > 1 && !paused && !lightboxOpen;
+
+  useEffect(() => {
+    if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Restarts on every page change, so a manual click gets the full interval too.
+    const timer = window.setTimeout(() => setActive((a) => (a + 1) % images.length), 5000);
+    return () => window.clearTimeout(timer);
+  }, [playing, active, images.length]);
   const t = useTranslations("Listing");
 
   if (images.length === 0) {
@@ -37,13 +50,21 @@ export function PhotoGallery({
 
   return (
     <div>
-      <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-muted">
+      <div
+        className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-muted"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        {slideshow && (
+          <Image src={images[active]} alt="" fill sizes="10vw" className="scale-110 object-cover opacity-60 blur-xl" aria-hidden />
+        )}
         <Image
+          key={slideshow ? active : undefined}
           src={images[active]}
           alt={title}
           fill
           sizes="(min-width: 1024px) 66vw, 100vw"
-          className="cursor-zoom-in object-cover"
+          className={`cursor-zoom-in ${slideshow ? "animate-in fade-in object-contain duration-500" : "object-cover"}`}
           onClick={() => setLightboxOpen(true)}
           priority
         />
