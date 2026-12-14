@@ -12,8 +12,8 @@ import { ListingGrid } from "@/components/listing-grid";
 const LISTING_SELECT =
   "id, title, description, price_minor, currency_code, price_type, is_reserved, published_at, boost_rank, locations(city), profiles_public!listings_seller_id_fkey(account_type, email_verified), listing_media(storage_key, sort_order)";
 
-// Leaves shown under each group before "more"; the group page lists them all.
-const LEAVES_SHOWN = 6;
+// Subcategories shown on each card before "more" (the full third level fits); the category page lists them all.
+const LEAVES_SHOWN = 24;
 
 export async function generateMetadata({ params }: { params: Promise<{ key: string }> }): Promise<Metadata> {
   const { key } = await params;

@@ -15,7 +15,9 @@ import { departmentLabel } from "@/lib/department-labels";
 // (scripts/fetch-category-icons.mjs).
 // `label` is the English name shown for the entry (translated in lib/department-labels.ts); the
 // category's own name is the fallback.
-type LinkDef = { key: string; icon: string; label: string };
+// `subs`: the entry's own subcategories (third level) by label and category key; without it the
+// category's own children are listed.
+type LinkDef = { key: string; icon: string; label: string; subs?: readonly { label: string; key: string }[] };
 type DepartmentDef = { key: string; icon: string; links: readonly LinkDef[] };
 
 export const DEPARTMENTS = [
@@ -34,7 +36,7 @@ export const DEPARTMENTS = [
       { key: "motorcycles-tricycles", icon: "auto_rickshaw", label: "Tricycles & Tuk-tuks" },
       { key: "caravans-camping", icon: "minibus", label: "Caravans & Campers" },
       { key: "car-misc", icon: "oil_drum", label: "Car Accessories & Care" },
-      { key: "services-trades-grp-auto-en-vervoer", icon: "hammer_and_wrench", label: "Auto Services" },
+      { key: "services-trades-grp-auto-en-vervoer", icon: "hammer_and_wrench", label: "Auto Services", subs: [{ label: "Servicing & Mechanical Repairs", key: "services-trades-auto-en-motor-monteurs-en-garages" }, { label: "Electrical & Battery Services", key: "services-trades-auto-electrical" }, { label: "Car AC Repair & Servicing", key: "services-trades-auto-ac" }, { label: "Tyre & Wheel Services", key: "services-trades-auto-tyres" }, { label: "Car Body, Glass & Interior Repairs", key: "services-trades-auto-en-motor-schadeherstellers-en-spuiterijen" }, { label: "Wash, Detailing & Protection", key: "services-trades-auto-en-motor-poetsers-en-wassers" }, { label: "Keys, Security & Tracking", key: "services-trades-auto-keys-tracking" }, { label: "Car Upgrades & Installation Services", key: "services-trades-auto-upgrades" }, { label: "Car Inspections & Valuations", key: "services-trades-auto-inspections" }, { label: "Roadside Assistance & Towing", key: "services-trades-auto-towing" }, { label: "Vehicle Hire & Rental", key: "services-trades-verhuur-auto-en-motor" }] },
     ],
   },
   {
@@ -107,9 +109,9 @@ export const DEPARTMENTS = [
     key: "fashion",
     icon: "dress",
     links: [
-      { key: "womens-clothing", icon: "dress", label: "Women's Fashion" },
-      { key: "mens-clothing", icon: "necktie", label: "Men's Fashion" },
-      { key: "children-babies-children-s-clothing", icon: "t-shirt", label: "Baby & Kids' Fashion" },
+      { key: "womens-clothing", icon: "dress", label: "Women's Fashion", subs: [{ label: "Women's Clothing", key: "womens-clothing-grp-kleding" }, { label: "Women's Shoes", key: "womens-clothing-grp-schoenen-en-beenmode" }, { label: "Women's Clothing Accessories", key: "womens-clothing-accessories" }, { label: "Women's Bags", key: "jewelry-bags-beauty-grp-tassen-en-koffers" }, { label: "Women's Jewelry", key: "jewelry-bags-beauty-grp-sieraden" }, { label: "Women's Watches", key: "jewelry-bags-beauty-grp-horloges" }, { label: "Women's Wedding Wear & Accessories", key: "womens-clothing-trouwkleding-en-trouwaccessoires" }] },
+      { key: "mens-clothing", icon: "necktie", label: "Men's Fashion", subs: [{ label: "Men's Clothing", key: "mens-clothing-grp-kleding" }, { label: "Men's Shoes", key: "mens-clothing-grp-schoenen-en-sokken" }, { label: "Men's Clothing Accessories", key: "mens-clothing-accessories" }, { label: "Men's Bags", key: "jewelry-bags-beauty-grp-tassen-en-koffers" }, { label: "Men's Jewelry", key: "jewelry-bags-beauty-grp-sieraden" }, { label: "Men's Watches", key: "jewelry-bags-beauty-grp-horloges" }, { label: "Men's Wedding Wear & Accessories", key: "mens-clothing-trouwkleding-en-trouwaccessoires" }] },
+      { key: "children-babies-children-s-clothing", icon: "t-shirt", label: "Baby & Kids' Fashion", subs: [{ label: "Children's Clothing", key: "children-babies-children-s-clothing" }, { label: "Children's Shoes", key: "children-babies-kinderkleding-schoenen-en-sokken" }, { label: "Babies & Kids Accessories", key: "children-babies-fashion-accessories" }] },
       { key: "womens-clothing-grp-schoenen-en-beenmode", icon: "high-heeled_shoe", label: "Shoes" },
       { key: "jewelry-bags-beauty-grp-tassen-en-koffers", icon: "handbag", label: "Bags" },
       { key: "jewelry-bags-beauty-grp-sieraden", icon: "ring", label: "Jewelry" },
@@ -138,17 +140,17 @@ export const DEPARTMENTS = [
     key: "services",
     icon: "hammer_and_wrench",
     links: [
-      { key: "services-trades-grp-agri", icon: "tractor", label: "Agriculture & Farm Services" },
-      { key: "services-trades-grp-huis-en-tuin", icon: "building_construction", label: "Building & Trades Services" },
-      { key: "services-trades-grp-auto-en-vervoer", icon: "automobile", label: "Auto Services" },
-      { key: "services-trades-computer-en-internet-experts", icon: "laptop", label: "Computer & IT Services" },
+      { key: "services-trades-grp-agri", icon: "tractor", label: "Agriculture & Farm Services", subs: [{ label: "Land Preparation & Field Operations", key: "services-trades-agri-land-prep" }, { label: "Crop Management & Agronomy", key: "services-trades-agri-crops" }, { label: "Farm Irrigation & Field Infrastructure", key: "services-trades-agri-irrigation" }, { label: "Harvest & Post-Harvest Services", key: "services-trades-agri-harvest" }, { label: "Soil, Feed & Farm Testing", key: "services-trades-agri-testing" }, { label: "Precision Farming & Farm Data", key: "services-trades-agri-precision" }, { label: "Livestock & Poultry Farm Services", key: "services-trades-agri-livestock" }, { label: "Aquaculture & Fisheries Services", key: "services-trades-agri-aquaculture" }, { label: "Farm Advisory & Compliance", key: "services-trades-agri-advisory" }] },
+      { key: "services-trades-grp-huis-en-tuin", icon: "building_construction", label: "Building & Trades Services", subs: [{ label: "Painting & Wall Finishes", key: "services-trades-schilders-en-behangers" }, { label: "Flooring & Tiling", key: "services-trades-vloerleggers-en-parketteurs" }, { label: "Ceiling, Drywall & Partition Installation", key: "services-trades-ceilings-drywall" }, { label: "Borehole, Water Tank & Pool Services", key: "services-trades-borehole-water" }, { label: "Security & Access Control Installation", key: "services-trades-alarminstallateurs-en-beveiliging" }, { label: "Welding, Metalwork & Steel Structures", key: "services-trades-lassers-en-metaalbewerking" }, { label: "Plumbing & Sanitation Services", key: "services-trades-loodgieters-en-installateurs" }, { label: "Electrical Services", key: "services-trades-elektriciens" }, { label: "Solar, Inverter & Backup Power Installation", key: "services-trades-solar-installation" }, { label: "Masonry, Concrete & Plastering", key: "services-trades-stukadoors-en-tegelzetters" }, { label: "Architecture, Engineering & Surveying", key: "services-trades-bouwkundig-adviseurs-en-architecten" }, { label: "Roofing & Waterproofing", key: "services-trades-dakdekkers-en-rietdekkers" }, { label: "Carpentry, Joinery & Fitted Furniture", key: "services-trades-timmerlieden-en-meubelmakers" }, { label: "Door, Window & Glass Installation", key: "services-trades-glaszetters" }, { label: "Air Conditioning & Refrigeration Services", key: "services-trades-air-conditioning" }, { label: "Prefab & Outdoor Structure Construction", key: "services-trades-prefab-structures" }, { label: "Interior Design & Decoration", key: "services-trades-interieuradviseurs" }, { label: "Building Construction & Renovation", key: "services-trades-aannemers" }, { label: "Lift, Elevator & Escalator Installation", key: "services-trades-lifts" }, { label: "Civil Works, Roads & Earthworks", key: "services-trades-civil-works" }, { label: "Fire Protection System Installation", key: "services-trades-fire-protection" }] },
+      { key: "services-trades-grp-auto-en-vervoer", icon: "automobile", label: "Auto Services", subs: [{ label: "Servicing & Mechanical Repairs", key: "services-trades-auto-en-motor-monteurs-en-garages" }, { label: "Electrical & Battery Services", key: "services-trades-auto-electrical" }, { label: "Car AC Repair & Servicing", key: "services-trades-auto-ac" }, { label: "Tyre & Wheel Services", key: "services-trades-auto-tyres" }, { label: "Car Body, Glass & Interior Repairs", key: "services-trades-auto-en-motor-schadeherstellers-en-spuiterijen" }, { label: "Wash, Detailing & Protection", key: "services-trades-auto-en-motor-poetsers-en-wassers" }, { label: "Keys, Security & Tracking", key: "services-trades-auto-keys-tracking" }, { label: "Car Upgrades & Installation Services", key: "services-trades-auto-upgrades" }, { label: "Car Inspections & Valuations", key: "services-trades-auto-inspections" }, { label: "Roadside Assistance & Towing", key: "services-trades-auto-towing" }, { label: "Vehicle Hire & Rental", key: "services-trades-verhuur-auto-en-motor" }] },
+      { key: "services-trades-grp-it", icon: "laptop", label: "Computer & IT Services", subs: [{ label: "Media, Streaming & Accessibility Technology", key: "services-trades-it-media-streaming" }, { label: "Computer Security & Resilience", key: "services-trades-it-security" }, { label: "Enterprise Systems & Business Applications", key: "services-trades-it-enterprise" }, { label: "Data, Analytics & Automation", key: "services-trades-it-data" }, { label: "Cloud, Hosting & IT Security", key: "services-trades-it-cloud" }, { label: "IT Support & Computer Setup", key: "services-trades-computer-en-internet-experts" }, { label: "Websites & E-Commerce Development", key: "services-trades-webdesigners-en-hosting" }] },
       { key: "services-trades-grp-kleine-reparaties", icon: "hammer_and_wrench", label: "Repair Services" },
-      { key: "services-trades-cleaning", icon: "broom", label: "Cleaning Services" },
-      { key: "services-trades-drukwerk-en-grafisch-ontwerpers", icon: "printer", label: "Printing Services" },
+      { key: "services-trades-cleaning", icon: "broom", label: "Cleaning Services", subs: [{ label: "Window, Facade & Exterior Cleaning", key: "services-trades-schoonmakers-en-glazenwassers" }, { label: "Pest Control & Fumigation", key: "services-trades-ongediertebestrijding" }, { label: "Laundry, Dry Cleaning & Ironing", key: "services-trades-wasserettes-stomerijen-en-strijkservice" }, { label: "Home & Apartment Cleaning", key: "services-trades-huishoudelijke-hulp" }, { label: "Carpet, Upholstery & Mattress Cleaning", key: "services-trades-cleaning-carpets" }, { label: "Floor & Surface Cleaning", key: "services-trades-cleaning-floors" }, { label: "Commercial & Janitorial Cleaning", key: "services-trades-cleaning-commercial" }, { label: "Tank, Pool & Duct Cleaning", key: "services-trades-cleaning-tanks" }, { label: "Commercial Hygiene & Recurring Site Services", key: "services-trades-cleaning-hygiene" }, { label: "Post-Construction & Specialist Cleaning", key: "services-trades-cleaning-post-construction" }, { label: "Specialised Contents & Equipment Cleaning", key: "services-trades-cleaning-equipment" }, { label: "Waste Clearance & Septic Services", key: "services-trades-cleaning-waste" }] },
+      { key: "services-trades-grp-printing", icon: "printer", label: "Printing Services", subs: [{ label: "Signs & Large-Format Printing", key: "services-trades-print-signs" }, { label: "Business & Document Printing", key: "services-trades-print-business" }, { label: "Labels & Packaging Printing", key: "services-trades-print-labels" }, { label: "Invitations & Photo Products", key: "services-trades-print-invitations" }, { label: "Print Finishing & Trade Services", key: "services-trades-print-finishing" }, { label: "Speciality & Industrial Printing", key: "services-trades-print-industrial" }, { label: "Apparel & Merchandise Branding", key: "services-trades-print-branding" }, { label: "Graphic Design", key: "services-trades-drukwerk-en-grafisch-ontwerpers" }] },
       { key: "services-trades-manufacturing", icon: "factory", label: "Manufacturing Services" },
       { key: "services-trades-logistics-courier", icon: "package", label: "Logistics Services" },
-      { key: "services-trades-juristen-en-notarissen", icon: "balance_scale", label: "Legal Services" },
-      { key: "services-trades-boekhouders-en-administrateurs", icon: "money_bag", label: "Accounting, Tax & Financial Services" },
+      { key: "services-trades-grp-legal", icon: "balance_scale", label: "Legal Services", subs: [{ label: "Intellectual Property", key: "services-trades-legal-ip" }, { label: "Tax Law & Disputes", key: "services-trades-legal-tax" }, { label: "Company Formation & Corporate Law", key: "services-trades-legal-corporate" }, { label: "Property & Land Law", key: "services-trades-legal-property" }, { label: "Contracts & Commercial Law", key: "services-trades-legal-contracts" }, { label: "Family, Estate & Personal Law", key: "services-trades-legal-family" }, { label: "Disputes, Defence & Mediation", key: "services-trades-legal-disputes" }, { label: "Immigration & Notarial Services", key: "services-trades-legal-immigration" }, { label: "Regulatory & Licensing Law", key: "services-trades-legal-regulatory" }, { label: "Commercial Transactions & Specialist Practices", key: "services-trades-legal-transactions" }, { label: "Public Law & Rights", key: "services-trades-legal-public" }, { label: "Government Document Services", key: "services-trades-legal-documents" }, { label: "Lawyers & Notaries", key: "services-trades-juristen-en-notarissen" }] },
+      { key: "services-trades-grp-finance", icon: "money_bag", label: "Accounting, Tax & Financial Services", subs: [{ label: "Currency Exchange", key: "services-trades-finance-currency" }, { label: "Audit, Assurance & Financial Reporting", key: "services-trades-finance-audit" }, { label: "Financial Planning & Advisory", key: "services-trades-finance-planning" }, { label: "Insurance & Credit Advisory", key: "services-trades-hypotheken-en-verzekeringen" }, { label: "Specialist Tax & Payroll Services", key: "services-trades-finance-payroll" }, { label: "Financial Operations & Transaction Support", key: "services-trades-finance-operations" }, { label: "Tax Preparation & Advisory", key: "services-trades-finance-tax" }, { label: "Bookkeeping & Accounting", key: "services-trades-boekhouders-en-administrateurs" }] },
       { key: "services-trades-recruitment", icon: "handshake", label: "Recruitment Services" },
       { key: "services-trades-verhuur-gereedschap-en-machines", icon: "key", label: "Rental Services" },
       { key: "services-trades-koeriers-chauffeurs-en-taxi-s", icon: "taxi", label: "Chauffeur & Airport Transfer Services" },
@@ -156,13 +158,13 @@ export const DEPARTMENTS = [
       { key: "services-trades-grp-cursus-workshop-en-les", icon: "graduation_cap", label: "Classes & Courses" },
       { key: "services-trades-oppas-en-kinderopvang", icon: "teddy_bear", label: "Child Care & Education Services" },
       { key: "services-trades-grp-welzijn-uiterlijk-en-verzorging", icon: "barber_pole", label: "Health & Beauty Services" },
-      { key: "services-trades-personal-trainers", icon: "trophy", label: "Fitness & Personal Training Services" },
+      { key: "services-trades-grp-fitness", icon: "trophy", label: "Fitness & Personal Training Services", subs: [{ label: "Gym & Studio Access", key: "services-trades-fitness-gym" }, { label: "Personal Training & Programmes", key: "services-trades-personal-trainers" }, { label: "Sports Coaching", key: "services-trades-fitness-coaching" }, { label: "Group Fitness & Mindful Movement", key: "services-trades-fitness-group" }, { label: "Specialised Sports & Adaptive Coaching", key: "services-trades-fitness-adaptive" }, { label: "Strength, Mobility & Performance Coaching", key: "services-trades-fitness-strength" }] },
       { key: "services-trades-grp-feest-uitjes-en-vrije-tijd", icon: "party_popper", label: "Party, Catering & Event Services" },
       { key: "services-trades-muzikanten-artiesten-en-dj-s", icon: "musical_notes", label: "DJ & Entertainment Services" },
       { key: "services-trades-wedding-services", icon: "wedding", label: "Wedding Venues & Services" },
       { key: "services-trades-fotografen", icon: "camera_with_flash", label: "Photography & Video Services" },
-      { key: "services-trades-tuinmannen-en-stratenmakers", icon: "deciduous_tree", label: "Landscaping & Gardening Services" },
-      { key: "services-trades-grp-huishouden-gezin-en-dier", icon: "paw_prints", label: "Pet Services" },
+      { key: "services-trades-grp-landscaping", icon: "deciduous_tree", label: "Landscaping & Gardening Services", subs: [{ label: "Stamped Concrete Floors", key: "services-trades-landscape-concrete" }, { label: "Garden & Lawn Maintenance", key: "services-trades-tuinmannen-en-stratenmakers" }, { label: "Landscape & Garden Design", key: "services-trades-landscape-design" }, { label: "Garden Hardscape & Features", key: "services-trades-landscape-hardscape" }, { label: "Lawn Installation & Artificial Grass", key: "services-trades-landscape-lawn" }, { label: "Plants, Trees & Tree Care", key: "services-trades-landscape-trees" }, { label: "Ecological Restoration & Grounds Management", key: "services-trades-landscape-ecological" }, { label: "Irrigation, Soil & Land Preparation", key: "services-trades-landscape-irrigation" }, { label: "Specialised Garden Environments", key: "services-trades-landscape-specialised" }] },
+      { key: "services-trades-grp-pets", icon: "paw_prints", label: "Pet Services", subs: [{ label: "Veterinary Services", key: "services-trades-pets-vet" }, { label: "Dog Walking Services", key: "services-trades-pets-walking" }, { label: "Pet Mating and Stud Services", key: "services-trades-pets-mating" }, { label: "Pet Grooming Services", key: "services-trades-pets-grooming" }, { label: "Dog & Bird Training Services", key: "services-trades-pets-training" }, { label: "Pet Boarding, Day Care & Sitting", key: "services-trades-pets-boarding" }, { label: "Pet Transportation", key: "services-trades-pets-transport" }, { label: "Pet Welfare & Aftercare", key: "services-trades-pets-welfare" }, { label: "Special Care & Assisted Pet Services", key: "services-trades-pets-special-care" }, { label: "Aquarium Maintenance and Servicing", key: "services-trades-pets-aquarium" }, { label: "Behaviour & Community Pet Services", key: "services-trades-pets-behaviour" }] },
       { key: "services-trades-overige-diensten", icon: "gear", label: "Other Services" },
     ],
   },
@@ -170,9 +172,7 @@ export const DEPARTMENTS = [
     key: "repair",
     icon: "hammer",
     links: [
-      { key: "diy-renovation-grp-solar", icon: "sun", label: "Solar & Renewable" },
-      { key: "diy-renovation-aggregaten", icon: "high_voltage", label: "Generators" },
-      { key: "diy-renovation-grp-verlichting-elektra-en-kabels", icon: "electric_plug", label: "Electrical Equipment" },
+      { key: "diy-renovation-grp-verlichting-elektra-en-kabels", icon: "high_voltage", label: "Electrical Equipment", subs: [{ label: "Generators", key: "diy-renovation-aggregaten" }, { label: "Solar & Renewable", key: "diy-renovation-grp-solar" }, { label: "Inverters & Backup Batteries", key: "diy-renovation-inverters-batteries" }, { label: "Switches, Sockets & Distribution", key: "diy-renovation-switches-sockets" }, { label: "Stabilizers & Voltage Protection", key: "diy-renovation-stabilizers" }, { label: "Welding Machinery & Construction", key: "diy-renovation-gereedschap-lasapparaten" }, { label: "Industrial Electrical & Automation", key: "diy-renovation-industrial-electrical" }, { label: "Electronic Components & Sensors", key: "diy-renovation-electronic-components" }, { label: "Cables & Wires", key: "diy-renovation-elektra-en-kabels" }] },
       { key: "diy-renovation-grp-materialen", icon: "brick", label: "Building Materials & Supplies" },
       { key: "diy-renovation-grp-sanitair-en-tegels", icon: "droplet", label: "Plumbing & Water Systems" },
       { key: "diy-renovation-grp-machines-en-apparaten", icon: "gear", label: "Electrical Hand Tools" },
@@ -183,7 +183,7 @@ export const DEPARTMENTS = [
       { key: "diy-renovation-grp-dak-en-gevel", icon: "house", label: "Roofing & Facades" },
       { key: "diy-renovation-grp-verf-en-schilderen", icon: "paintbrush", label: "Paint & Painting" },
       { key: "diy-renovation-grp-overige", icon: "toolbox", label: "Other Repair & Construction Items" },
-      { key: "services-trades-grp-huis-en-tuin", icon: "building_construction", label: "Building & Trades Services" },
+      { key: "services-trades-grp-huis-en-tuin", icon: "building_construction", label: "Building & Trades Services", subs: [{ label: "Painting & Wall Finishes", key: "services-trades-schilders-en-behangers" }, { label: "Flooring & Tiling", key: "services-trades-vloerleggers-en-parketteurs" }, { label: "Ceiling, Drywall & Partition Installation", key: "services-trades-ceilings-drywall" }, { label: "Borehole, Water Tank & Pool Services", key: "services-trades-borehole-water" }, { label: "Security & Access Control Installation", key: "services-trades-alarminstallateurs-en-beveiliging" }, { label: "Welding, Metalwork & Steel Structures", key: "services-trades-lassers-en-metaalbewerking" }, { label: "Plumbing & Sanitation Services", key: "services-trades-loodgieters-en-installateurs" }, { label: "Electrical Services", key: "services-trades-elektriciens" }, { label: "Solar, Inverter & Backup Power Installation", key: "services-trades-solar-installation" }, { label: "Masonry, Concrete & Plastering", key: "services-trades-stukadoors-en-tegelzetters" }, { label: "Architecture, Engineering & Surveying", key: "services-trades-bouwkundig-adviseurs-en-architecten" }, { label: "Roofing & Waterproofing", key: "services-trades-dakdekkers-en-rietdekkers" }, { label: "Carpentry, Joinery & Fitted Furniture", key: "services-trades-timmerlieden-en-meubelmakers" }, { label: "Door, Window & Glass Installation", key: "services-trades-glaszetters" }, { label: "Air Conditioning & Refrigeration Services", key: "services-trades-air-conditioning" }, { label: "Prefab & Outdoor Structure Construction", key: "services-trades-prefab-structures" }, { label: "Interior Design & Decoration", key: "services-trades-interieuradviseurs" }, { label: "Building Construction & Renovation", key: "services-trades-aannemers" }, { label: "Lift, Elevator & Escalator Installation", key: "services-trades-lifts" }, { label: "Civil Works, Roads & Earthworks", key: "services-trades-civil-works" }, { label: "Fire Protection System Installation", key: "services-trades-fire-protection" }] },
       { key: "services-trades-grp-kleine-reparaties", icon: "hammer_and_wrench", label: "Repair Services" },
     ],
   },
@@ -218,7 +218,7 @@ export const DEPARTMENTS = [
       { key: "caravans-camping-grp-kampeerartikelen-en-outdoor", icon: "camping", label: "Outdoor Gear" },
       { key: "collectibles-rookartikelen-aanstekers-en-luciferdoosjes", icon: "fire", label: "Smoking Accessories" },
       { key: "cd-dvd", icon: "optical_disk", label: "Music & Video" },
-      { key: "services-trades-personal-trainers", icon: "trophy", label: "Fitness & Personal Training Services" },
+      { key: "services-trades-grp-fitness", icon: "trophy", label: "Fitness & Personal Training Services", subs: [{ label: "Gym & Studio Access", key: "services-trades-fitness-gym" }, { label: "Personal Training & Programmes", key: "services-trades-personal-trainers" }, { label: "Sports Coaching", key: "services-trades-fitness-coaching" }, { label: "Group Fitness & Mindful Movement", key: "services-trades-fitness-group" }, { label: "Specialised Sports & Adaptive Coaching", key: "services-trades-fitness-adaptive" }, { label: "Strength, Mobility & Performance Coaching", key: "services-trades-fitness-strength" }] },
       { key: "antiques-art", icon: "framed_picture", label: "Antiques & Art" },
       { key: "collectibles", icon: "gem_stone", label: "Collectibles" },
       { key: "stamps-coins", icon: "coin", label: "Stamps & Coins" },
@@ -231,7 +231,7 @@ export const DEPARTMENTS = [
     links: [
       { key: "children-babies-indoor-toys", icon: "teddy_bear", label: "Toys & Games" },
       { key: "children-babies-children-s-furniture", icon: "chair", label: "Children's Furniture" },
-      { key: "children-babies-children-s-clothing", icon: "t-shirt", label: "Children's Clothing" },
+      { key: "children-babies-children-s-clothing", icon: "t-shirt", label: "Children's Clothing", subs: [{ label: "Children's Clothing", key: "children-babies-children-s-clothing" }, { label: "Children's Shoes", key: "children-babies-kinderkleding-schoenen-en-sokken" }, { label: "Babies & Kids Accessories", key: "children-babies-fashion-accessories" }] },
       { key: "children-babies-kinderkleding-schoenen-en-sokken", icon: "running_shoe", label: "Children's Shoes" },
       { key: "children-babies-fashion-accessories", icon: "ribbon", label: "Babies & Kids Accessories" },
       { key: "children-babies-baby-essentials", icon: "baby_bottle", label: "Baby Gear & Equipment" },
@@ -264,7 +264,7 @@ export const DEPARTMENTS = [
       { key: "animals-supplies-fish", icon: "tropical_fish", label: "Fish" },
       { key: "animals-supplies-birds", icon: "bird", label: "Birds" },
       { key: "animals-supplies-grp-overige-dieren", icon: "rabbit_face", label: "Other Animals" },
-      { key: "services-trades-grp-huishouden-gezin-en-dier", icon: "paw_prints", label: "Pet Services" },
+      { key: "services-trades-grp-pets", icon: "paw_prints", label: "Pet Services", subs: [{ label: "Veterinary Services", key: "services-trades-pets-vet" }, { label: "Dog Walking Services", key: "services-trades-pets-walking" }, { label: "Pet Mating and Stud Services", key: "services-trades-pets-mating" }, { label: "Pet Grooming Services", key: "services-trades-pets-grooming" }, { label: "Dog & Bird Training Services", key: "services-trades-pets-training" }, { label: "Pet Boarding, Day Care & Sitting", key: "services-trades-pets-boarding" }, { label: "Pet Transportation", key: "services-trades-pets-transport" }, { label: "Pet Welfare & Aftercare", key: "services-trades-pets-welfare" }, { label: "Special Care & Assisted Pet Services", key: "services-trades-pets-special-care" }, { label: "Aquarium Maintenance and Servicing", key: "services-trades-pets-aquarium" }, { label: "Behaviour & Community Pet Services", key: "services-trades-pets-behaviour" }] },
     ],
   },
   { key: "jobs", icon: "briefcase", links: [{ key: "jobs", icon: "briefcase", label: "Jobs" }] },
@@ -273,7 +273,7 @@ export const DEPARTMENTS = [
     key: "business",
     icon: "office_building",
     links: [
-      { key: "business-goods-exploitaties-en-overnames", icon: "handshake", label: "Business for Sale & Investment" },
+      { key: "business-goods-exploitaties-en-overnames", icon: "handshake", label: "Business for Sale & Investment", subs: [{ label: "Franchise & Dealership", key: "business-goods-partijgoederen-en-retail-franchising-wederverkoop-en-distributie" }, { label: "Investor / Partner Wanted", key: "business-goods-investor-partner" }, { label: "Running Business for Sale", key: "business-goods-exploitaties-en-overnames" }] },
       { key: "services-trades-logistics-courier", icon: "ship", label: "Import/Export & Logistics" },
       { key: "business-goods-grp-partijgoederen-en-retail", icon: "package", label: "Wholesale & Bulk" },
       { key: "services-trades-grp-zakelijke-diensten", icon: "briefcase", label: "Business Services" },
@@ -376,8 +376,20 @@ export async function getDepartments(language?: string): Promise<Department[]> {
     for (const def of dept.links) {
       const node = byKey.get(def.key);
       if (!node) continue;
-      subtree(node.id).forEach((id) => ids.add(id));
-      links.push({ id: node.id, name: departmentLabel(def.label, locale), href: href(node), count: total(node.id), icon: def.icon, children: childLinks(node).map(strip) });
+      // The entry covers its own category and every third-level entry listed for it, which may
+      // live elsewhere in the tree (e.g. Fashion > Women's Bags is under Jewelry, Bags & Beauty).
+      const linkIds = new Set(subtree(node.id));
+      const subNodes = (def.subs ?? []).flatMap((sub) => {
+        const subNode = byKey.get(sub.key);
+        return subNode ? [{ sub, subNode }] : [];
+      });
+      subNodes.forEach(({ subNode }) => subtree(subNode.id).forEach((id) => linkIds.add(id)));
+      linkIds.forEach((id) => ids.add(id));
+      const children = def.subs
+        ? subNodes.map(({ sub, subNode }) => ({ id: subNode.id, name: departmentLabel(sub.label, locale), href: href(subNode), count: total(subNode.id) }))
+        : childLinks(node).map(strip);
+      const count = [...linkIds].reduce((sum, id) => sum + (counts[id] ?? 0), 0);
+      links.push({ id: node.id, name: departmentLabel(def.label, locale), href: href(node), count, icon: def.icon, children });
     }
     if (links.length === 1 && links[0].children.length > 0) {
       const only = byId.get(links[0].id)!;

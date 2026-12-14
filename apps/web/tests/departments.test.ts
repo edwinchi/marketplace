@@ -38,7 +38,9 @@ describe("departmentCountLabel", () => {
 describe("department labels", () => {
   it("are translated into every language", async () => {
     const { DEPARTMENT_LABELS } = await import("@/lib/department-labels");
-    const labels = new Set(DEPARTMENTS.flatMap((d) => d.links.map((l) => l.label)));
+    const labels = new Set(
+      DEPARTMENTS.flatMap((d) => d.links.flatMap((l) => [l.label, ...("subs" in l ? l.subs.map((x) => x.label) : [])])),
+    );
     for (const label of labels) expect(DEPARTMENT_LABELS[label], label).toHaveLength(4);
   });
 });
