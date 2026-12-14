@@ -9,7 +9,8 @@
 // the nearest category by cosine similarity instead -- this script populates the category side of
 // that comparison, once, so no embedding call is needed per category at request time.
 //
-// Run: node scripts/backfill-category-embeddings.mjs
+// Run: node scripts/backfill-category-embeddings.mjs            (all categories)
+//      node scripts/backfill-category-embeddings.mjs --missing  (only new ones without an embedding)
 
 import fs from "fs";
 
@@ -52,7 +53,9 @@ async function getTextEmbedding(text) {
   return Array.isArray(embedding) ? embedding : null;
 }
 
-const categories = await fetchAllRows("categories?select=id,parent_id&is_active=eq.true&allows_listings=eq.true");
+// --missing: only categories without an embedding yet (new ones), instead of re-embedding all ~2,800.
+const onlyMissing = process.argv.includes("--missing");
+const categories = await fetchAllRows(`categories?select=id,parent_id&is_active=eq.true&allows_listings=eq.true${onlyMissing ? "&name_embedding=is.null" : ""}`);
 const translations = await fetchAllRows("category_translations?select=category_id,name&language_code=eq.en");
 const nameById = new Map(translations.map((t) => [t.category_id, t.name]));
 
