@@ -45,6 +45,7 @@ type Props = {
   categoryId: string;
   categoryPath: string[];
   showDelivery?: boolean;
+  slideshow?: boolean;
   title: string;
   // ISO code the "Country" field starts on (the seller's own country; see the details page).
   defaultCountry: string;
@@ -80,7 +81,7 @@ function SectionHeading({ icon: Icon, children }: { icon: React.ComponentType<{ 
   );
 }
 
-export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = true, title, defaultCountry, attributes, action, seller, initialUsesLeft, unlimited, plusPriceCents, premiumPriceCents }: Props) {
+export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = true, slideshow = false, title, defaultCountry, attributes, action, seller, initialUsesLeft, unlimited, plusPriceCents, premiumPriceCents }: Props) {
   const [state, formAction, pending] = useActionState(action, { error: null } as ListingFormState);
   const titleRef = useRef<HTMLInputElement>(null);
 
@@ -245,6 +246,13 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
 
       <section className={card}>
         <SectionHeading icon={Camera}>Photos (optional, but listings with photos sell faster)</SectionHeading>
+        {slideshow && (
+          <p className="mb-3 rounded-md bg-[#e89818]/10 p-3 text-sm">
+            Your photos play as a slideshow on the ad, one page after another. Add the poster first, then
+            the programme pages in order; each page is shown whole, and the first photo is the preview when
+            the ad is shared.
+          </p>
+        )}
         <PhotoUpload initialFiles={draftPhotoFiles} onFilesChange={handlePhotosChange} />
 
         <div className="mt-4 border-t pt-4">

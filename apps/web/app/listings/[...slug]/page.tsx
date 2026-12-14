@@ -6,7 +6,7 @@ import { MessageCircle, Globe, Calendar, Fuel, Cog, Gauge, Tag, Phone, Eye, Hear
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
-import { deliveryApplies, getCategoryPath } from "@/lib/categories";
+import { deliveryApplies, getCategoryPath, slideshowApplies } from "@/lib/categories";
 import { formatPrice } from "@/lib/money";
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { resolveMediaUrl } from "@/lib/media";
@@ -365,7 +365,7 @@ export default async function ListingPage({
             initialFavorited={!!favoriteRow}
             signedIn={!!profile}
             favoriteCount={favoriteCount ?? 0}
-            slideshow={!showDelivery}
+            slideshow={slideshowApplies(categoryPath)}
           />
 
           {((attributeValues && attributeValues.length > 0) || (multiOptionValues && multiOptionValues.length > 0)) && (

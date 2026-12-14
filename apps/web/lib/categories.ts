@@ -280,6 +280,18 @@ export function deliveryApplies(path: { stableKey: string }[]): boolean {
   return !(path.length > 0 && NO_DELIVERY_ROOT_KEYS.has(path[0].stableKey));
 }
 
+// Event ads (tickets, festivals, parties): several photos play as a slideshow on the ad page,
+// pages shown whole, so a poster plus programme pages read like a flyer. Any node on the path counts.
+const SLIDESHOW_KEYS = new Set([
+  "tickets",
+  "contacts-messages-grp-feesten-en-evenementen",
+  "miscellaneous-grp-feesten-en-evenementen",
+  "services-trades-grp-feest-uitjes-en-vrije-tijd",
+]);
+export function slideshowApplies(path: { stableKey: string }[]): boolean {
+  return path.some((n) => SLIDESHOW_KEYS.has(n.stableKey));
+}
+
 export async function getCategoryPath(categoryId: string, language?: string) {
   const nodes = await loadCategoryNodes(language);
   const byId = new Map(nodes.map((n) => [n.id, n]));

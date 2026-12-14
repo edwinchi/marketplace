@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { ANCHOR_COUNTRIES } from "@/lib/countries";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
-import { deliveryApplies, getCategoriesAndAttributes, getCategoryPath } from "@/lib/categories";
+import { deliveryApplies, getCategoriesAndAttributes, getCategoryPath, slideshowApplies } from "@/lib/categories";
 import { createListing } from "@/app/listings/actions";
 import { getAiUsageStatus } from "@/app/listings/new/analyze-photo-action";
 import { getNumericSetting } from "@/lib/numeric-settings";
@@ -49,6 +49,7 @@ export default async function NewListingDetailsPage({
         categoryId={category}
         categoryPath={categoryPath.map((n) => n.name)}
         showDelivery={deliveryApplies(categoryPath)}
+        slideshow={slideshowApplies(categoryPath)}
         title={title}
         defaultCountry={defaultCountry}
         attributes={attributesByCategory[category] ?? []}
