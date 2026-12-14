@@ -19,6 +19,7 @@ type Listing = {
   boost_rank?: number | null;
   // Optional: a 2-line snippet and seller tags (Verified, Business) when the query selects them.
   description?: string | null;
+  condition_code?: string | null;
   profiles_public?: SellerTags | SellerTags[] | null;
 };
 
@@ -76,6 +77,7 @@ export function ListingGrid({
             description={l.description ?? null}
             verified={!!seller?.email_verified}
             business={seller?.account_type === "business"}
+            condition={l.condition_code ?? null}
           />
         );
       })}

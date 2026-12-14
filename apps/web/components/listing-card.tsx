@@ -29,7 +29,11 @@ type Props = {
   description?: string | null;
   verified?: boolean;
   business?: boolean;
+  condition?: string | null;
 };
+
+// listings.condition_code values the card can name (lib/departments search filter uses the same).
+const CONDITION_KEYS = ["new", "as_new", "good", "fair", "for_parts"] as const;
 
 // "Today" / "Yesterday" / "3 Nov" in the visitor's language and Amsterdam time, like Marktplaats'
 // cards. City + age is what a local buyer scans for first.
@@ -59,6 +63,7 @@ export async function ListingCard({
   description,
   verified,
   business,
+  condition,
 }: Props) {
   const displayCurrency = await getDisplayCurrency();
   const rates = displayCurrency ? await getExchangeRates() : null;
@@ -123,6 +128,11 @@ export async function ListingCard({
         <p className="line-clamp-2 text-xs leading-snug font-medium text-foreground/80 transition-colors group-hover:text-foreground">{title}</p>
         {description && <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">{description.replace(/[#*_>`]/g, "").slice(0, 160)}</p>}
         {meta && <p className="truncate text-[11px] text-muted-foreground">{meta}</p>}
+        {condition && (CONDITION_KEYS as readonly string[]).includes(condition) && (
+          <span className="mt-0.5 w-fit rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground/75">
+            {t(`condition_${condition as (typeof CONDITION_KEYS)[number]}`)}
+          </span>
+        )}
       </div>
     </Link>
   );

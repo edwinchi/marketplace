@@ -329,7 +329,8 @@ const activeCountsByCategory = unstable_cache(
   { revalidate: 300 },
 );
 
-export type CategoryLink = { id: string; name: string; href: string; count: number };
+// activeIds: the categories in this entry's subtree that currently hold ads (for filtering ads by it).
+export type CategoryLink = { id: string; name: string; href: string; count: number; activeIds: string[] };
 export type DepartmentLink = CategoryLink & { icon: string; children: CategoryLink[] };
 export type Department = {
   key: DepartmentKey;
@@ -359,6 +360,7 @@ export async function getDepartments(language?: string): Promise<Department[]> {
   type Node = (typeof nodes)[number];
   const subtree = (id: string): string[] => [id, ...(children.get(id) ?? []).flatMap((c) => subtree(c.id))];
   const total = (id: string) => subtree(id).reduce((sum, x) => sum + (counts[x] ?? 0), 0);
+  const active = (ids: Iterable<string>) => [...ids].filter((id) => counts[id]);
   const href = (node: Node) => {
     const ancestors: { name: string }[] = [];
     for (let p = node.parentId ? byId.get(node.parentId) : undefined; p; p = p.parentId ? byId.get(p.parentId) : undefined) ancestors.unshift({ name: p.name });
@@ -366,9 +368,9 @@ export async function getDepartments(language?: string): Promise<Department[]> {
   };
   const childLinks = (node: Node): (CategoryLink & { key: string })[] =>
     (children.get(node.id) ?? [])
-      .map((c) => ({ id: c.id, name: c.name, href: href(c), count: total(c.id), key: c.stableKey }))
+      .map((c) => ({ id: c.id, name: c.name, href: href(c), count: total(c.id), activeIds: active(subtree(c.id)), key: c.stableKey }))
       .sort((a, b) => Number(CATCH_ALL.test(a.key)) - Number(CATCH_ALL.test(b.key)) || b.count - a.count || a.name.localeCompare(b.name));
-  const strip = (link: CategoryLink & { key: string }): CategoryLink => ({ id: link.id, name: link.name, href: link.href, count: link.count });
+  const strip = (link: CategoryLink & { key: string }): CategoryLink => ({ id: link.id, name: link.name, href: link.href, count: link.count, activeIds: link.activeIds });
 
   return DEPARTMENTS.map((dept: DepartmentDef) => {
     const ids = new Set<string>();
@@ -386,10 +388,10 @@ export async function getDepartments(language?: string): Promise<Department[]> {
       subNodes.forEach(({ subNode }) => subtree(subNode.id).forEach((id) => linkIds.add(id)));
       linkIds.forEach((id) => ids.add(id));
       const children = def.subs
-        ? subNodes.map(({ sub, subNode }) => ({ id: subNode.id, name: departmentLabel(sub.label, locale), href: href(subNode), count: total(subNode.id) }))
+        ? subNodes.map(({ sub, subNode }) => ({ id: subNode.id, name: departmentLabel(sub.label, locale), href: href(subNode), count: total(subNode.id), activeIds: active(subtree(subNode.id)) }))
         : childLinks(node).map(strip);
       const count = [...linkIds].reduce((sum, id) => sum + (counts[id] ?? 0), 0);
-      links.push({ id: node.id, name: departmentLabel(def.label, locale), href: href(node), count, icon: def.icon, children });
+      links.push({ id: node.id, name: departmentLabel(def.label, locale), href: href(node), count, activeIds: active(linkIds), icon: def.icon, children });
     }
     if (links.length === 1 && links[0].children.length > 0) {
       const only = byId.get(links[0].id)!;
