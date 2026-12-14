@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { BadgeCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { getActiveCategoryCounts, departmentCountLabel } from "@/lib/departments";
+import type { BrowseParams } from "@/lib/browse";
+import { BrowseView } from "@/components/search/browse-view";
 import { getTranslations } from "next-intl/server";
 import { getCategoryPath, getCategoryDirectory, getCategoryDescendantIds, getCategoriesAndAttributes } from "@/lib/categories";
-import { getNumericSetting } from "@/lib/numeric-settings";
 import { HERO_BANNER } from "@/lib/hero-banner";
 import { getCategoryCollageImage } from "@/lib/category-collage";
 import { getCarsLandingData, type CarsFilters } from "@/lib/cars-landing";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ListingGrid } from "@/components/listing-grid";
-import { CategoryDirectoryGrid } from "@/components/category-directory-grid";
 import { CategoryHero } from "@/components/category-hero";
 import { CategoryQuickNav } from "@/components/category-quicknav";
-import { CategoryFeedTabs } from "@/components/category-feed-tabs";
 import { CarsLanding } from "@/components/cars-landing";
-import { Badge } from "@/components/ui/badge";
-import { idFromSlugSegments, breadcrumbSlugPath, slugPath } from "@/lib/slug";
+import { idFromSlugSegments, breadcrumbSlugPath } from "@/lib/slug";
 
 const CARS_TYPE_STABLE_KEYS = new Set([
   "cars-passenger-cars",
@@ -28,26 +26,6 @@ const CARS_TYPE_STABLE_KEYS = new Set([
   "cars-suvs-and-crossovers",
   "cars-vans-and-commercial-vehicles",
 ]);
-
-// profiles_public!listings_seller_id_fkey (not just "profiles_public"): favorites also links
-// listings to profiles (many-to-many via profile_id/listing_id), so PostgREST can't tell which
-// relationship "profiles_public(...)" means once both exist — it errors rather than picking one.
-// profiles_public (a view exposing only public-safe columns), not the profiles table directly --
-// see supabase/migrations/20260101006000_profiles_rls_lockdown.sql.
-const LISTING_SELECT =
-  "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, boost_rank, locations(city), profiles_public!listings_seller_id_fkey(display_name, username, account_type, email_verified), listing_media(storage_key, sort_order)";
-// Filtering by an embedded resource's column (locations.city) requires an inner join in
-// PostgREST's embed syntax — a plain left-embed silently ignores that filter (same gotcha
-// app/page.tsx's own city filter already works around).
-// "Verified sellers only" (?verified=1): the same columns, with the seller join made inner so the
-// email_verified filter drops ads from unverified sellers (supabase/migrations/20260101010000).
-const LISTING_SELECT_VERIFIED =
-  "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, boost_rank, locations(city), profiles_public!listings_seller_id_fkey!inner(display_name, username, account_type, email_verified), listing_media(storage_key, sort_order)";
-const LISTING_SELECT_NEAR_YOU_VERIFIED =
-  "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, boost_rank, locations!inner(city), profiles_public!listings_seller_id_fkey!inner(display_name, username, account_type, email_verified), listing_media(storage_key, sort_order)";
-
-const LISTING_SELECT_NEAR_YOU =
-  "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, boost_rank, locations!inner(city), profiles_public!listings_seller_id_fkey(display_name, username, account_type, email_verified), listing_media(storage_key, sort_order)";
 
 // Every category page previously fell through to the root layout's generic "MarketitNow — Buy and
 // sell across African markets" title/description on every one of the ~2,630 category pages --
@@ -113,12 +91,10 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params;
   const id = idFromSlugSegments(slug);
-  const [path, directory, { topLevelCategories }, t, collapsedLimit] = await Promise.all([
+  const [path, directory, { topLevelCategories }] = await Promise.all([
     getCategoryPath(id),
     getCategoryDirectory(id),
     getCategoriesAndAttributes(),
-    getTranslations("Categories"),
-    getNumericSetting("category_group_collapsed_limit"),
   ]);
   if (!directory.self) notFound();
 
@@ -239,201 +215,62 @@ export default async function CategoryPage({
     );
   }
 
-  const supabase = await createClient();
-  const { profile } = await getCurrentUserAndProfileForRender();
-  const descendantIds = await getCategoryDescendantIds(id);
-  const verifiedOnly = (await searchParams).verified === "1";
-
-  // "Near You" has no real geodistance search behind it (nothing in this codebase computes
-  // lat/lng distance for general listings) -- it's a real but coarser proxy: same-city match
-  // against the signed-in user's own profile city. Graceful when there's nothing to match on:
-  // shows the same feed as "For You" plus an honest hint, rather than a fake "near you" result.
-  const [{ data: myCityRow }, { data: forYouListings, error: forYouError }, { data: favorites }] = await Promise.all([
-    profile ? supabase.from("profiles").select("preferred_city").eq("id", profile.id).single() : Promise.resolve({ data: null }),
-    verifiedOnly
-      ? supabase.from("listings").select(LISTING_SELECT_VERIFIED).eq("status", "active").in("category_id", descendantIds).eq("profiles_public.email_verified", true).order("boost_rank", { ascending: false }).order("published_at", { ascending: false }).limit(24)
-      : supabase.from("listings").select(LISTING_SELECT).eq("status", "active").in("category_id", descendantIds).order("boost_rank", { ascending: false }).order("published_at", { ascending: false }).limit(24),
-    profile
-      ? supabase.from("favorites").select("listing_id").eq("profile_id", profile.id)
-      : Promise.resolve({ data: [] as { listing_id: string }[] | null }),
-  ]);
-  // A query error here previously rendered as an indistinguishable "no listings yet" empty state
-  // (see agents.md §12) — logging server-side, not swallowing it, is the cheap fix that would
-  // have surfaced that bug immediately instead of needing a manual repro to find it.
-  if (forYouError) console.error("Category listings query failed:", forYouError);
-  const favoritedIds = new Set((favorites ?? []).map((f) => f.listing_id));
-
-  // ItemList structured data for the default (For You) feed -- tells Google this page is a list of
-  // real product listings, not just a bare category label, which is what backs a search-result
-  // carousel/rich-list treatment rather than a single blue link. Listing pages already carry their
-  // own Product/Offer JSON-LD (app/listings/[...slug]/page.tsx); this is the complementary "this
-  // page indexes these N items" signal for the category/feed page itself.
-  const itemListJsonLd =
-    forYouListings && forYouListings.length > 0
-      ? {
-          "@context": "https://schema.org",
-          "@type": "ItemList",
-          itemListElement: forYouListings.map((listing, i) => ({
-            "@type": "ListItem",
-            position: i + 1,
-            url: `https://marketitnow.net/listings/${slugPath(listing.title, listing.id)}`,
-          })),
-        }
-      : null;
-  const itemListJsonLdScript = itemListJsonLd ? (
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
-  ) : null;
-
-  const myCity = myCityRow?.preferred_city ?? null;
-  const { data: nearYouListings } = myCity
-    ? verifiedOnly
-      ? await supabase
-          .from("listings")
-          .select(LISTING_SELECT_NEAR_YOU_VERIFIED)
-          .eq("status", "active")
-          .in("category_id", descendantIds)
-          .ilike("locations.city", myCity)
-          .eq("profiles_public.email_verified", true)
-          .order("boost_rank", { ascending: false })
-          .order("published_at", { ascending: false })
-          .limit(24)
-      : await supabase
-        .from("listings")
-        .select(LISTING_SELECT_NEAR_YOU)
-        .eq("status", "active")
-        .in("category_id", descendantIds)
-        .ilike("locations.city", myCity)
-        .order("boost_rank", { ascending: false })
-        .order("published_at", { ascending: false })
-        .limit(24)
-    : { data: forYouListings };
-
-  // EU ranking transparency (Omnibus Directive / UCPD Annex I 11a): these feeds put paid
-  // "promoted" listings (boost_rank) first, so say so and name the main ranking factor.
-  // Marktplaats shows the same kind of note under every result list.
-  const rankingNote = <p className="mt-4 text-xs text-muted-foreground">{t("rankingNote")}</p>;
-
-  const verifiedToggle = (
-    <Link
-      href={verifiedOnly ? { query: {} } : { query: { verified: "1" } }}
-      scroll={false}
-      aria-pressed={verifiedOnly}
-      className={`mb-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
-        verifiedOnly ? "border-[#1a7f45] bg-[#1a7f45]/10 text-[#166b3a]" : "text-muted-foreground hover:text-foreground"
-      }`}
-    >
-      <BadgeCheck className="size-4" />
-      {t("verifiedSellersOnly")}
-    </Link>
+  // Every other category: the same search layout as the department pages (components/search/
+  // browse-view.tsx), with this category's place in the tree on the left.
+  const sp = (await searchParams) as unknown as BrowseParams;
+  const [counts, tDept, descendantIds] = await Promise.all([getActiveCategoryCounts(), getTranslations("Departments"), getCategoryDescendantIds(id)]);
+  const countLabel = (n: number) => departmentCountLabel(n, (c) => tDept("adsCount", { count: c }));
+  const childTotals = await Promise.all(
+    directory.children.map(async (child) => (await getCategoryDescendantIds(child.id)).reduce((sum, x) => sum + (counts[x] ?? 0), 0)),
   );
-
-  const feedTabs = (
-    <CategoryFeedTabs
-      forYouContent={
-        <>
-          {verifiedToggle}
-          <ListingGrid listings={forYouListings ?? []} favoritedIds={favoritedIds} signedIn={!!profile} />
-          {!forYouListings?.length && <p className="py-8 text-center text-muted-foreground">{t("noListingsInCategory")}</p>}
-          {rankingNote}
-        </>
-      }
-      nearYouContent={
-        <>
-          {verifiedToggle}
-          {!myCity && (
-            <p className="mb-4 rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-              {t.rich("setCityHint", {
-                preferences: (chunks) => (
-                  <Link href="/my-account/preferences/location" className="underline hover:text-foreground">
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </p>
-          )}
-          <ListingGrid listings={nearYouListings ?? []} favoritedIds={favoritedIds} signedIn={!!profile} />
-          {!nearYouListings?.length && <p className="py-8 text-center text-muted-foreground">{t("noListingsInCategory")}</p>}
-          {rankingNote}
-        </>
-      }
-    />
+  const base = `/categories/${slug.join("/")}`;
+  const parent = path.length > 1 ? path[path.length - 2] : null;
+  const tree = (
+    <nav aria-label={categoryName} className="rounded-xl border bg-card p-3 text-sm">
+      {parent && (
+        <Link
+          href={`/categories/${breadcrumbSlugPath(path.slice(0, -2), parent.name, parent.id)}`}
+          className="mb-1 flex items-center gap-1 text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft className="size-3.5" />
+          {parent.name}
+        </Link>
+      )}
+      <p className="mb-1 px-2 font-semibold text-[#046637]">{categoryName}</p>
+      {directory.children.length > 0 && (
+        <ul className="flex flex-col">
+          {directory.children.map((child, i) => (
+            <li key={child.id}>
+              <Link
+                href={`/categories/${breadcrumbSlugPath(breadcrumbPath, child.name, child.id)}`}
+                className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-foreground/85 hover:bg-brand-green/10"
+              >
+                <span>
+                  {child.name}
+                  {countLabel(childTotals[i]) && <span className="ml-1 text-xs text-muted-foreground">| {childTotals[i]}</span>}
+                </span>
+                {child.children.length > 0 && <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
   );
-
-  if (directory.children.length > 0) {
-    // Every group and leaf link mirrors the full breadcrumb chain down to itself -- groups sit one
-    // level under the current page (breadcrumbPath), their leaves one level further under the group.
-    const groups = directory.children.map((group) => ({
-      id: group.id,
-      name: group.name,
-      href: `/categories/${breadcrumbSlugPath(breadcrumbPath, group.name, group.id)}`,
-      children: group.children.map((leaf) => ({
-        id: leaf.id,
-        name: leaf.name,
-        href: `/categories/${breadcrumbSlugPath([...breadcrumbPath, { id: group.id, name: group.name }], leaf.name, leaf.id)}`,
-      })),
-    }));
-
-    return (
-      <>
-        {breadcrumbJsonLdScript}
-        {itemListJsonLdScript}
-        {/* The category's blended photo background, shown whole (components/category-hero.tsx). */}
-        <CategoryHero src={heroBanner}>
-          <h1 className="hero-text-halo text-primary-ink text-balance text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {t("heroHeadingPrefix")}
-            <br />
-            {t("heroHeadingLine2", { name: categoryName })}
-          </h1>
-          <p className="hero-text-halo mt-1 text-sm font-medium text-[#046637] sm:text-base">{t("heroSubtext")}</p>
-        </CategoryHero>
-        <div className="relative mx-auto w-full max-w-[1600px] px-4 pt-5 pb-8 sm:px-6 lg:px-8">
-          <Breadcrumbs path={breadcrumbPath} />
-          <CategoryQuickNav categories={topLevelCategories} activeId={topLevelActiveId} className="mt-4 mb-6" />
-          <CategoryDirectoryGrid groups={groups} collapsedLimit={collapsedLimit} />
-
-          <div className="my-10 border-t" />
-          {feedTabs}
-        </div>
-      </>
-    );
-  }
-
-  // Removable filter chips, one per breadcrumb level — × on a chip goes up to its parent
-  // category (or Home for the top-level chip), approximating "remove this filter".
-  const chips = breadcrumbPath.map((crumb, i) => ({
-    ...crumb,
-    removeHref: i === 0 ? "/" : `/categories/${breadcrumbSlugPath(breadcrumbPath.slice(0, i - 1), breadcrumbPath[i - 1].name, breadcrumbPath[i - 1].id)}`,
-  }));
 
   return (
     <>
       {breadcrumbJsonLdScript}
-      {itemListJsonLdScript}
-      {/* The category's blended photo background, shown whole (components/category-hero.tsx). */}
-      <CategoryHero src={heroBanner}>
-        <h1 className="hero-text-halo text-primary-ink text-balance text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {t("heroHeadingPrefix")}
-          <br />
-          {t("heroHeadingLine2", { name: categoryName })}
-        </h1>
-        <p className="hero-text-halo mt-1 text-sm font-medium text-[#046637] sm:text-base">{t("heroSubtext")}</p>
-      </CategoryHero>
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 pt-5 pb-8 sm:px-6 lg:px-8">
-      <Breadcrumbs path={breadcrumbPath} />
-      <CategoryQuickNav categories={topLevelCategories} activeId={topLevelActiveId} className="mt-4 mb-6" />
-
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        {chips.map((chip) => (
-          <Link key={chip.id} href={chip.removeHref} className="transition-transform duration-150 hover:-translate-y-0.5">
-            <Badge variant="secondary" className="gap-1">
-              {chip.name} ×
-            </Badge>
-          </Link>
-        ))}
-      </div>
-
-      {feedTabs}
-      </div>
+      <BrowseView
+        basePath={base}
+        sp={sp}
+        heading={categoryName}
+        breadcrumb={<Breadcrumbs path={breadcrumbPath} />}
+        tree={tree}
+        scopeIds={descendantIds.filter((x) => counts[x])}
+        countryScopeIds={descendantIds.filter((x) => counts[x])}
+        hiddenFields={{}}
+      />
     </>
   );
 }

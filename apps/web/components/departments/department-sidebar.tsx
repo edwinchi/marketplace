@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
@@ -37,6 +37,34 @@ export function DepartmentSidebar({ departments, heading }: { departments: Sideb
   const switchTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
   const active = departments.find((d) => d.key === open) ?? null;
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef(new Map<string, HTMLLIElement>());
+  const [panelPos, setPanelPos] = useState<{ top: number; maxHeight: number | undefined }>({ top: 0, maxHeight: undefined });
+
+  // Open the panel level with the hovered row. If its entries don't fit below that, a long list
+  // scrolls inside the panel (still level with the row) as long as there is reasonable room; only
+  // for a row right at the bottom of the screen does the panel move up, just enough to fit, and
+  // never under the sticky header (76px).
+  useLayoutEffect(() => {
+    if (!open) return;
+    const row = rowRefs.current.get(open);
+    const wrapper = wrapperRef.current;
+    const panel = panelRef.current;
+    if (!row || !wrapper) return;
+    const HEADER = 76;
+    const MIN_ROOM = 320;
+    const wrapperTop = wrapper.getBoundingClientRect().top;
+    const rowTop = row.offsetTop;
+    const height = panel?.scrollHeight ?? 0;
+    const room = window.innerHeight - 12 - (wrapperTop + rowTop);
+    if (height <= room) setPanelPos({ top: rowTop, maxHeight: undefined });
+    else if (room >= MIN_ROOM) setPanelPos({ top: rowTop, maxHeight: room });
+    else {
+      const wanted = Math.min(height, window.innerHeight - 12 - HEADER);
+      setPanelPos({ top: Math.max(rowTop - (wanted - room), HEADER - wrapperTop), maxHeight: wanted });
+    }
+  }, [open]);
 
   const clear = (timer: React.RefObject<number | null>) => {
     if (timer.current !== null) window.clearTimeout(timer.current);
@@ -69,10 +97,17 @@ export function DepartmentSidebar({ departments, heading }: { departments: Sideb
   return (
     <nav aria-label={heading} onMouseLeave={leaveMenu} onMouseEnter={() => clear(closeTimer)}>
       <h2 className="mb-2 px-2 text-sm font-semibold">{heading}</h2>
-      <div className="relative">
+      <div className="relative" ref={wrapperRef}>
         <ul className="overflow-hidden rounded-xl border bg-card shadow-sm">
           {departments.map((d) => (
-            <li key={d.key} className="border-b last:border-b-0">
+            <li
+              key={d.key}
+              ref={(el) => {
+                if (el) rowRefs.current.set(d.key, el);
+                else rowRefs.current.delete(d.key);
+              }}
+              className="border-b last:border-b-0"
+            >
               <Link
                 href={d.href}
                 onMouseEnter={() => hoverRow(d.key)}
@@ -97,12 +132,9 @@ export function DepartmentSidebar({ departments, heading }: { departments: Sideb
         </ul>
 
         {active && active.links.length > 0 && (
-          // Flush against the list (no gap to cross) and as tall as it, so every row has a straight
-          // path sideways into it. The visible box inside is sticky: it starts at the list's top but
-          // stays on screen when the page is scrolled down to the last departments, instead of
-          // opening above the viewport where nobody sees it.
-          <div className="absolute inset-y-0 left-full z-30 hidden w-72 lg:block" onMouseEnter={enterPanel}>
-            <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-xl border bg-card shadow-xl">
+          // Flush against the list (no gap to cross), level with the hovered row (panelPos above).
+          <div className="absolute left-full z-30 hidden w-72 lg:block" style={{ top: panelPos.top }} onMouseEnter={enterPanel}>
+            <div ref={panelRef} style={{ maxHeight: panelPos.maxHeight }} className="overflow-y-auto rounded-xl border bg-card shadow-xl">
               <ul>
                 {active.links.map((l) => (
                   <li key={l.href} className="border-b last:border-b-0">

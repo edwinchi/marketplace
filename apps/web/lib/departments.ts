@@ -412,3 +412,8 @@ export const COUNT_DISPLAY_MIN = 10;
 export function departmentCountLabel(count: number, format: (n: number) => string): string | null {
   return count >= COUNT_DISPLAY_MIN ? format(count) : null;
 }
+
+// Active ads per category id (same cached data as the departments), for category pages.
+export async function getActiveCategoryCounts(): Promise<Record<string, number>> {
+  return activeCountsByCategory();
+}
