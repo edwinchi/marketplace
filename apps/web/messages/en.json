@@ -699,6 +699,10 @@
     "condition_fair": "Fair",
     "condition_for_parts": "For parts",
     "type": "Type",
-    "typeAll": "Show all"
+    "typeAll": "Show all",
+    "brand": "Brand",
+    "brandAll": "All brands",
+    "showAllBrands": "Show all {count} brands",
+    "chipBedrooms": "{count, plural, one {# bedroom} other {# bedrooms}}"
   }
 }

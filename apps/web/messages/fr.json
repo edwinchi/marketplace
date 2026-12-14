@@ -699,6 +699,10 @@
     "condition_fair": "État correct",
     "condition_for_parts": "Pour pièces",
     "type": "Type",
-    "typeAll": "Tout afficher"
+    "typeAll": "Tout afficher",
+    "brand": "Marque",
+    "brandAll": "Toutes les marques",
+    "showAllBrands": "Voir les {count} marques",
+    "chipBedrooms": "{count, plural, one {# chambre} other {# chambres}}"
   }
 }

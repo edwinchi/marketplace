@@ -20,6 +20,7 @@ type Listing = {
   // Optional: a 2-line snippet and seller tags (Verified, Business) when the query selects them.
   description?: string | null;
   condition_code?: string | null;
+  chips?: string[];
   profiles_public?: SellerTags | SellerTags[] | null;
 };
 
@@ -78,6 +79,7 @@ export function ListingGrid({
             verified={!!seller?.email_verified}
             business={seller?.account_type === "business"}
             condition={l.condition_code ?? null}
+            chips={l.chips}
           />
         );
       })}

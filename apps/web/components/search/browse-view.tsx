@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { departmentCountLabel } from "@/lib/departments";
 import { ANCHOR_COUNTRIES, getCountryName } from "@/lib/countries";
 import { BROWSE_CONDITIONS, browseHref, type BrowseParams } from "@/lib/browse";
+import { getBrandOptions, getListingChips } from "@/lib/listing-chips";
 import { ListingGrid } from "@/components/listing-grid";
 import { ListingList } from "@/components/listing-list";
 import { ParamSelect } from "@/components/param-select";
@@ -52,7 +53,7 @@ export async function BrowseView({
   selectedTypeId?: string;
   aboveLayout?: ReactNode;
 }) {
-  const [t, tCat, { profile }] = await Promise.all([getTranslations("Departments"), getTranslations("Categories"), getCurrentUserAndProfileForRender()]);
+  const [t, tCat, { profile }, locale] = await Promise.all([getTranslations("Departments"), getTranslations("Categories"), getCurrentUserAndProfileForRender(), getLocale()]);
   const countLabel = (n: number) => departmentCountLabel(n, (c) => t("adsCount", { count: c }));
 
   const sort = (SORTS as readonly string[]).includes(sp.sort ?? "") ? (sp.sort as (typeof SORTS)[number]) : "newest";
@@ -67,6 +68,12 @@ export async function BrowseView({
   const priceMax = Number(sp.priceMax);
 
   const supabase = await createClient();
+  // Brands in the current selection (before the other filters), and the ads of the chosen one.
+  const brands = await getBrandOptions(supabase, scopeIds, locale);
+  const brandKey = (sp.brand ?? "").trim().toLowerCase();
+  const chosenBrand = brands.find((b) => b.key === brandKey);
+  const brand = chosenBrand?.key ?? "";
+  const brandListingIds = brandKey ? (chosenBrand?.listingIds ?? []) : null;
   const locationJoin = country || city ? "locations!inner(city, country_code)" : "locations(city, country_code)";
   const sellerJoin = verifiedOnly
     ? "profiles_public!listings_seller_id_fkey!inner(display_name, username, account_type, email_verified)"
@@ -83,6 +90,7 @@ export async function BrowseView({
   if (city) query = query.ilike("locations.city", `%${city.replaceAll("%", "")}%`);
   if (verifiedOnly) query = query.eq("profiles_public.email_verified", true);
   if (condition) query = query.eq("condition_code", condition);
+  if (brandListingIds) query = query.in("id", brandListingIds.length ? brandListingIds : [NO_MATCH_ID]);
   if (Number.isFinite(priceMin) && priceMin > 0) query = query.gte("price_minor", Math.round(priceMin * 100));
   if (Number.isFinite(priceMax) && priceMax > 0) query = query.lte("price_minor", Math.round(priceMax * 100));
   // An async Server Component renders once per request, so reading the clock here can't give
@@ -95,7 +103,7 @@ export async function BrowseView({
       : query.order("price_minor", { ascending: sort === "price_asc", nullsFirst: false });
   query = query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
-  const [{ data: listings, count, error }, { data: favorites }, { data: countryRows }] = await Promise.all([
+  const [{ data: rawListings, count, error }, { data: favorites }, { data: countryRows }] = await Promise.all([
     query,
     profile ? supabase.from("favorites").select("listing_id").eq("profile_id", profile.id) : Promise.resolve({ data: [] as { listing_id: string }[] }),
     countryScopeIds.length
@@ -103,6 +111,9 @@ export async function BrowseView({
       : Promise.resolve({ data: [] as { locations: { country_code: string } | null }[] }),
   ]);
   if (error) console.error("Search listings query failed:", error);
+  // Detail chips on each card ("120 m²", "3 bedrooms", brand, year...), like the reference cards.
+  const chips = await getListingChips(supabase, (rawListings ?? []).map((l) => l.id), locale, (n) => t("chipBedrooms", { count: n }));
+  const listings = (rawListings ?? []).map((l) => ({ ...l, chips: chips.get(l.id) ?? [] }));
   const favoritedIds = new Set((favorites ?? []).map((f) => f.listing_id));
   const countries = [
     ...new Set(
@@ -116,7 +127,15 @@ export async function BrowseView({
   const href = (changes: Parameters<typeof browseHref>[2]) => browseHref(basePath, sp, changes);
 
   const title = country ? t("inCountry", { name: heading, country: getCountryName(country) }) : heading;
-  const filtersActive = !!(country || city || verifiedOnly || condition || sp.priceMin || sp.priceMax);
+  const filtersActive = !!(country || city || verifiedOnly || condition || brandKey || sp.priceMin || sp.priceMax);
+  const BRANDS_SHOWN = 8;
+  const brandRadio = (b: { key: string; label: string; count: number }) => (
+    <label key={b.key} className="flex items-center gap-2">
+      <input type="radio" name="brand" value={b.key} defaultChecked={brand === b.key} className="accent-[#1a7f45]" />
+      <span className="truncate">{b.label}</span>
+      {countLabel(b.count) && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{b.count}</span>}
+    </label>
+  );
   const selectedType = types?.find((ty) => ty.id === selectedTypeId);
 
   const filters = (
@@ -156,6 +175,25 @@ export async function BrowseView({
         <p className="mt-1.5 text-xs text-muted-foreground">{t("priceNote")}</p>
       </section>
 
+      {brands.length > 0 && (
+        <section className="rounded-xl border bg-card p-3">
+          <h3 className="mb-2 text-sm font-semibold">{t("brand")}</h3>
+          <div className="flex flex-col gap-1.5 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="radio" name="brand" value="" defaultChecked={!brand} className="accent-[#1a7f45]" />
+              {t("brandAll")}
+            </label>
+            {brands.slice(0, BRANDS_SHOWN).map(brandRadio)}
+            {brands.length > BRANDS_SHOWN && (
+              <details>
+                <summary className="cursor-pointer text-sm font-medium text-primary-ink">{t("showAllBrands", { count: brands.length })}</summary>
+                <div className="mt-1.5 flex flex-col gap-1.5">{brands.slice(BRANDS_SHOWN).map(brandRadio)}</div>
+              </details>
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="rounded-xl border bg-card p-3">
         <h3 className="mb-2 text-sm font-semibold">{t("verifiedSellers")}</h3>
         <label className="flex items-center gap-2 text-sm">
@@ -185,7 +223,7 @@ export async function BrowseView({
           {t("applyFilters")}
         </Button>
         {filtersActive && (
-          <Link href={href({ country: null, city: null, priceMin: null, priceMax: null, verified: null, condition: null })} className="text-sm text-muted-foreground underline">
+          <Link href={href({ country: null, city: null, priceMin: null, priceMax: null, verified: null, condition: null, brand: null })} className="text-sm text-muted-foreground underline">
             {t("clearFilters")}
           </Link>
         )}
@@ -279,7 +317,7 @@ export async function BrowseView({
             </div>
           </details>
 
-          {listings && listings.length > 0 ? (
+          {listings.length > 0 ? (
             view === "list" ? (
               <ListingList listings={listings} favoritedIds={favoritedIds} signedIn={!!profile} />
             ) : (

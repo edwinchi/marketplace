@@ -699,6 +699,10 @@
     "condition_fair": "مقبول",
     "condition_for_parts": "لقطع الغيار",
     "type": "النوع",
-    "typeAll": "عرض الكل"
+    "typeAll": "عرض الكل",
+    "brand": "العلامة التجارية",
+    "brandAll": "كل العلامات",
+    "showAllBrands": "عرض كل العلامات ({count})",
+    "chipBedrooms": "{count, plural, one {غرفة نوم واحدة} two {غرفتا نوم} few {# غرف نوم} many {# غرفة نوم} other {# غرفة نوم}}"
   }
 }

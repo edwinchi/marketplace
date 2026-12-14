@@ -699,6 +699,10 @@
     "condition_fair": "Redelijk",
     "condition_for_parts": "Voor onderdelen",
     "type": "Type",
-    "typeAll": "Alles tonen"
+    "typeAll": "Alles tonen",
+    "brand": "Merk",
+    "brandAll": "Alle merken",
+    "showAllBrands": "Alle {count} merken tonen",
+    "chipBedrooms": "{count, plural, one {# slaapkamer} other {# slaapkamers}}"
   }
 }

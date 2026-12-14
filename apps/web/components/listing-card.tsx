@@ -30,6 +30,8 @@ type Props = {
   verified?: boolean;
   business?: boolean;
   condition?: string | null;
+  // Short details from the ad's attributes ("120 m²", "3 bedrooms", brand, year).
+  chips?: string[];
 };
 
 // listings.condition_code values the card can name (lib/departments search filter uses the same).
@@ -64,6 +66,7 @@ export async function ListingCard({
   verified,
   business,
   condition,
+  chips,
 }: Props) {
   const displayCurrency = await getDisplayCurrency();
   const rates = displayCurrency ? await getExchangeRates() : null;
@@ -128,10 +131,19 @@ export async function ListingCard({
         <p className="line-clamp-2 text-xs leading-snug font-medium text-foreground/80 transition-colors group-hover:text-foreground">{title}</p>
         {description && <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">{description.replace(/[#*_>`]/g, "").slice(0, 160)}</p>}
         {meta && <p className="truncate text-[11px] text-muted-foreground">{meta}</p>}
-        {condition && (CONDITION_KEYS as readonly string[]).includes(condition) && (
-          <span className="mt-0.5 w-fit rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground/75">
-            {t(`condition_${condition as (typeof CONDITION_KEYS)[number]}`)}
-          </span>
+        {((condition && (CONDITION_KEYS as readonly string[]).includes(condition)) || (chips && chips.length > 0)) && (
+          <div className="mt-0.5 flex flex-wrap gap-1">
+            {condition && (CONDITION_KEYS as readonly string[]).includes(condition) && (
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground/75">
+                {t(`condition_${condition as (typeof CONDITION_KEYS)[number]}`)}
+              </span>
+            )}
+            {chips?.map((chip) => (
+              <span key={chip} className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground/75">
+                {chip}
+              </span>
+            ))}
+          </div>
         )}
       </div>
     </Link>

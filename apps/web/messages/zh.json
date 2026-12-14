@@ -699,6 +699,10 @@
     "condition_fair": "一般",
     "condition_for_parts": "仅供拆件",
     "type": "类型",
-    "typeAll": "显示全部"
+    "typeAll": "显示全部",
+    "brand": "品牌",
+    "brandAll": "全部品牌",
+    "showAllBrands": "显示全部 {count} 个品牌",
+    "chipBedrooms": "{count} 间卧室"
   }
 }

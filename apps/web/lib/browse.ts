@@ -10,6 +10,7 @@ export type BrowseParams = {
   priceMax?: string;
   verified?: string;
   condition?: string;
+  brand?: string;
   sort?: string;
   time?: string;
   view?: string;
