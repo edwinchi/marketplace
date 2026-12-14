@@ -7,7 +7,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { getCategoriesAndAttributes } from "@/lib/categories";
 import { isAdminEmail } from "@/lib/admin";
 import { parseJsonResponse } from "@/lib/ai-text";
-import { buildProviderAttempts, type ProviderAttempt } from "@/lib/ai-providers";
+import { CHINESE_PREFERRED_MODELS, buildProviderAttempts, preferModels, type ProviderAttempt } from "@/lib/ai-providers";
 import { rankCategories } from "@/lib/ai-category-pick";
 import { buildAttributeGuessPrompt, resolveAttributeGuesses } from "@/lib/ai-attribute-guess";
 import { MAX_ANALYSIS_PHOTOS, aiWritingLanguage } from "@/lib/ai-photo-analysis";
@@ -195,7 +195,9 @@ export async function analyzeListingPhoto(images: { base64: string; mediaType: s
 
   const openRouterModels = process.env.OPENROUTER_MODEL ? [process.env.OPENROUTER_MODEL] : OPENROUTER_FREE_MODELS;
   const openRouterPaidModel = process.env.OPENROUTER_MODEL ? null : OPENROUTER_PAID_MODEL;
-  const attempts = buildProviderAttempts(openRouterModels, openRouterPaidModel, true);
+  // Chinese sellers: the models that write the best Chinese go first (lib/ai-providers.ts).
+  const allAttempts = buildProviderAttempts(openRouterModels, openRouterPaidModel, true);
+  const attempts = (await getLocale()).startsWith("zh") ? preferModels(allAttempts, CHINESE_PREFERRED_MODELS) : allAttempts;
   if (attempts.length === 0)
     return { data: null, error: te("notSetUp"), usesLeft: usesLeftBefore, freeLimit: FREE_USE_LIMIT, unlimited };
 

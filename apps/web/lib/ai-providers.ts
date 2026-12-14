@@ -109,3 +109,17 @@ export function buildProviderAttempts(openRouterFreeModels: string[], openRouter
 
   return attempts;
 }
+
+// Chinese photo analysis (owner request 2026-12-14): in a live test google/gemma-4-31b wrote the
+// best Simplified Chinese (correct brand names such as 标致 for Peugeot, natural sentences), while
+// openrouter/free and nvidia/nemotron-3.5-super-vl returned nothing for a Chinese prompt and the
+// default chain once wrote "比办". Text features don't need this: Groq's Qwen, a Chinese model, is
+// already tried first for them.
+export const CHINESE_PREFERRED_MODELS = ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"];
+
+// The same attempts with the given models moved to the front, in the given order; the rest keep
+// their order as backups. Models not in the list (e.g. no OpenRouter key) are simply skipped.
+export function preferModels(attempts: ProviderAttempt[], models: string[]): ProviderAttempt[] {
+  const first = models.flatMap((m) => attempts.filter((a) => a.model === m));
+  return [...first, ...attempts.filter((a) => !first.includes(a))];
+}
