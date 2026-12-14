@@ -44,6 +44,7 @@ import { priceTypeHasAmount, type PriceType } from "@/lib/price-types";
 type Props = {
   categoryId: string;
   categoryPath: string[];
+  showDelivery?: boolean;
   title: string;
   // ISO code the "Country" field starts on (the seller's own country; see the details page).
   defaultCountry: string;
@@ -79,7 +80,7 @@ function SectionHeading({ icon: Icon, children }: { icon: React.ComponentType<{ 
   );
 }
 
-export function NewListingStep2Form({ categoryId, categoryPath, title, defaultCountry, attributes, action, seller, initialUsesLeft, unlimited, plusPriceCents, premiumPriceCents }: Props) {
+export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = true, title, defaultCountry, attributes, action, seller, initialUsesLeft, unlimited, plusPriceCents, premiumPriceCents }: Props) {
   const [state, formAction, pending] = useActionState(action, { error: null } as ListingFormState);
   const titleRef = useRef<HTMLInputElement>(null);
 
@@ -390,7 +391,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, title, defaultCo
         <CharacteristicsSection attributes={attributes} defaultValues={attributeDefaults} groups={isCarCategory ? CAR_ATTRIBUTE_GROUPS : undefined} />
       </div>}
 
-      <section className={card}>
+      {showDelivery && <section className={card}>
         <SectionHeading icon={Truck}>Delivery</SectionHeading>
         <DeliveryOptions currencyCode={currencyCode} />
         {/* Direct Buy (app/listings/payment-actions.ts) is real and live -- a buyer-paid
@@ -406,7 +407,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, title, defaultCo
           See our <Link href="/safety" className="underline">Safety Center</Link> for tips on
           trading safely either way.
         </p>
-      </section>
+      </section>}
 
       <section className={card}>
         <SectionHeading icon={Tag}>Price</SectionHeading>

@@ -273,6 +273,13 @@ const loadCategoryNodesCached = unstable_cache(
 );
 
 // Home > ... > this category, for breadcrumbs. Empty array if the id doesn't exist.
+// Tickets are handed over at the venue or sent digitally, so pickup and shipping don't apply:
+// ticket ads never offer or show them (listing page, post form, createListing).
+const NO_DELIVERY_ROOT_KEYS = new Set(["tickets"]);
+export function deliveryApplies(path: { stableKey: string }[]): boolean {
+  return !(path.length > 0 && NO_DELIVERY_ROOT_KEYS.has(path[0].stableKey));
+}
+
 export async function getCategoryPath(categoryId: string, language?: string) {
   const nodes = await loadCategoryNodes(language);
   const byId = new Map(nodes.map((n) => [n.id, n]));

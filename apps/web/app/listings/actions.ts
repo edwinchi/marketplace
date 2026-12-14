@@ -1,5 +1,6 @@
 "use server";
 
+import { deliveryApplies, getCategoryPath } from "@/lib/categories";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
@@ -432,8 +433,10 @@ export async function createListing(_prevState: ListingFormState, formData: Form
   // else (a dialling code like "+237" was found in production) is dropped rather than stored.
   const postalCodeRaw = String(formData.get("postal_code") ?? "").trim();
   const postalCode = /^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/.test(postalCodeRaw) ? postalCodeRaw : "";
-  const pickupAvailable = formData.get("pickup_available") === "on";
-  const deliveryAvailable = formData.get("delivery_available") === "on";
+  // Ticket ads have no pickup or shipping (lib/categories.ts deliveryApplies), whatever was submitted.
+  const delivers = deliveryApplies(await getCategoryPath(String(formData.get("category_id") ?? "")));
+  const pickupAvailable = delivers && formData.get("pickup_available") === "on";
+  const deliveryAvailable = delivers && formData.get("delivery_available") === "on";
   const offersAllowed = formData.get("offers_allowed") === "on";
   // Only meaningful when shipping is actually offered -- a pickup-only listing has no shipping
   // cost to store, and an empty/zero field means free shipping, not "unset".

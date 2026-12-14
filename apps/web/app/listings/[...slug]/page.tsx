@@ -6,7 +6,7 @@ import { MessageCircle, Globe, Calendar, Fuel, Cog, Gauge, Tag, Phone, Eye, Hear
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
-import { getCategoryPath } from "@/lib/categories";
+import { deliveryApplies, getCategoryPath } from "@/lib/categories";
 import { formatPrice } from "@/lib/money";
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { resolveMediaUrl } from "@/lib/media";
@@ -275,6 +275,7 @@ export default async function ListingPage({
     { key: "fuel_type", icon: Fuel, label: specByKey.get("fuel_type") },
     { key: "transmission", icon: Cog, label: specByKey.get("transmission") },
   ].filter((s): s is { key: string; icon: typeof Tag; label: string } => !!s.label);
+  const showDelivery = deliveryApplies(categoryPath);
   const breadcrumbPath = [...categoryPath.map((n) => ({ id: n.id, name: n.name })), { id: listing.id, name: displayTitle }];
   const listingPath = `/listings/${breadcrumbSlugPath(categoryPath.map((n) => ({ name: n.name })), listing.title, listing.id)}`;
 
@@ -501,8 +502,8 @@ export default async function ListingPage({
           )}
 
           <div className="flex flex-wrap gap-2">
-            {listing.pickup_available && <Badge variant="secondary">{t("pickup")}</Badge>}
-            {listing.delivery_available && (
+            {showDelivery && listing.pickup_available && <Badge variant="secondary">{t("pickup")}</Badge>}
+            {showDelivery && listing.delivery_available && (
               <Badge variant="secondary">
                 {listing.shipping_cost_minor ? t("shippingCostAmount", { amount: formatPrice(listing.shipping_cost_minor, listing.currency_code, locale) }) : t("freeShipping")}
               </Badge>
