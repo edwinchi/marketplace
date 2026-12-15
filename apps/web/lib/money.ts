@@ -64,6 +64,18 @@ export function formatPrice(minorUnits: number, currency: string, locale = "en",
   }).format(minorUnits / 100);
 }
 
+// A converted price is an estimate, so it is rounded to a clean figure instead of showing false
+// precision: under 100 to whole units (€12.37 -> €12), under 1,000 to the nearest 10
+// (€456.78 -> €460), from 1,000 up to three significant figures (FCFA 446,045 -> 446,000;
+// ₦1,234,567 -> ₦1,230,000).
+export function roundConvertedMinor(minorUnits: number): number {
+  const units = minorUnits / 100;
+  if (units < 100) return Math.round(units) * 100;
+  if (units < 1000) return Math.round(units / 10) * 10 * 100;
+  const step = 10 ** (Math.floor(Math.log10(units)) - 2);
+  return Math.round(units / step) * step * 100;
+}
+
 // Converts via USD-based rates from getExchangeRates() -- display-only (a listing's own
 // price_minor/currency_code never changes). Returns null if either currency is missing from the
 // feed, so callers can fall back to showing the native price with no conversion rather than a

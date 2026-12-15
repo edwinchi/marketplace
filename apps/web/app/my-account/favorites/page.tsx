@@ -28,7 +28,10 @@ export default async function FavoritesPage({
     .eq("profile_id", profile.id)
     .order("created_at", { ascending: false });
 
-  const allListings = (favorites ?? []).map((f) => (Array.isArray(f.listings) ? f.listings[0] : f.listings)).filter((l) => !!l);
+  // Only ads that are still live: a saved ad the seller removed, sold or let expire drops out.
+  const allListings = (favorites ?? [])
+    .map((f) => (Array.isArray(f.listings) ? f.listings[0] : f.listings))
+    .filter((l): l is NonNullable<typeof l> => !!l && l.status === "active");
 
   const categoryIds = [...new Set(allListings.map((l) => l.category_id))];
   const locale = await getLocale();

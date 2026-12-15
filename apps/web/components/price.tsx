@@ -1,4 +1,4 @@
-import { formatPrice, convertMinorUnits } from "@/lib/money";
+import { formatPrice, convertMinorUnits, roundConvertedMinor } from "@/lib/money";
 
 type Props = {
   minorUnits: number;
@@ -21,6 +21,6 @@ export function Price({ minorUnits, currency, displayCurrency, rates, locale }: 
   const converted = convertMinorUnits(minorUnits, currency, displayCurrency, rates);
   if (converted == null) return <>{native}</>;
 
-  // A converted price is an estimate, so it stays rounded.
-  return <>{formatPrice(converted, displayCurrency, locale, false)}</>;
+  // A converted price is an estimate: rounded to a clean figure and marked with ≈.
+  return <>≈ {formatPrice(roundConvertedMinor(converted), displayCurrency, locale, false)}</>;
 }

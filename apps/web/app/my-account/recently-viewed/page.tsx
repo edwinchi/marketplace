@@ -15,7 +15,7 @@ export default async function RecentlyViewedPage() {
     supabase
       .from("recently_viewed_listings")
       .select(
-        "listing_id, viewed_at, listings(id, title, price_minor, currency_code, price_type, is_reserved, locations(city), listing_media(storage_key, sort_order))",
+        "listing_id, viewed_at, listings(id, title, price_minor, currency_code, price_type, is_reserved, status, locations(city), listing_media(storage_key, sort_order))",
       )
       .eq("profile_id", profile.id)
       .order("viewed_at", { ascending: false })
@@ -23,7 +23,10 @@ export default async function RecentlyViewedPage() {
     supabase.from("favorites").select("listing_id").eq("profile_id", profile.id),
   ]);
 
-  const listings = (rows ?? []).map((r) => (Array.isArray(r.listings) ? r.listings[0] : r.listings)).filter((l) => !!l);
+  // Only ads that are still live (removed, sold or expired ones drop out).
+  const listings = (rows ?? [])
+    .map((r) => (Array.isArray(r.listings) ? r.listings[0] : r.listings))
+    .filter((l): l is NonNullable<typeof l> => !!l && l.status === "active");
   const favoritedIds = new Set((favorites ?? []).map((f) => f.listing_id));
 
   return (
