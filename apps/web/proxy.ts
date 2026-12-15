@@ -21,6 +21,14 @@ async function requireLoginSetting(supabase: ReturnType<typeof createServerClien
 // Keeps Supabase auth cookies fresh on every request — required because Server Components can't
 // write cookies themselves (see the catch in lib/supabase/server.ts).
 export async function proxy(request: NextRequest) {
+  // A malformed %-escape in the address (e.g. /shop/%E0) made Next.js fail decoding the route
+  // params and answer with a 500 error page. It's a bad request, so say so, cheaply, up front.
+  try {
+    decodeURIComponent(request.nextUrl.pathname);
+  } catch {
+    return new NextResponse("Bad request", { status: 400, headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(
