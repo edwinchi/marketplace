@@ -9,7 +9,7 @@ import { CANONICAL_ORIGIN } from "@/lib/site-url";
 // Always the canonical origin, regardless of which host header a crawler request arrived on.
 const SITE_ORIGIN = CANONICAL_ORIGIN;
 
-const STATIC_ROUTES = ["", "/welcome", "/help", "/terms", "/safety"];
+const STATIC_ROUTES = ["", "/welcome", "/help", "/terms", "/privacy", "/cookies", "/billing", "/candidate-privacy", "/copyright", "/safety"];
 
 // All 36 top-level categories are included unconditionally (they're real, permanent landing
 // pages regardless of current listing count), plus any of the ~2,630 imported subcategories that

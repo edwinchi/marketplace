@@ -27,7 +27,7 @@ export function CookieConsentBanner() {
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Cookie className="size-4 shrink-0 text-primary-ink" />
           {t("text")}{" "}
-          <Link href="/privacy" className="underline hover:text-foreground">{t("learnMore")}</Link>
+          <Link href="/cookies" className="underline hover:text-foreground">{t("learnMore")}</Link>
         </p>
         <div className="flex shrink-0 gap-2">
           <Button

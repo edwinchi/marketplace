@@ -328,7 +328,28 @@
     "beforeMeeting": "avant de rencontrer un acheteur ou un vendeur.",
     "rightsReserved": "Tous droits réservés.",
     "companyLine": "MarketitNow appartient à Atlantean Globals Services, immatriculée sous le numéro KVK {kvk}.",
-    "developedBy": "Site développé par"
+    "developedBy": "Site développé par",
+    "tagline": "Achetez et vendez près de chez vous, dans votre langue, en Afrique et en Europe.",
+    "aboutCol": "MarketitNow",
+    "legalCol": "Mentions légales",
+    "supportCol": "Assistance",
+    "appCol": "Obtenir l'application",
+    "appBody": "Installez MarketitNow sur votre téléphone ou ordinateur en quelques secondes. Aucun magasin d'applications nécessaire.",
+    "installCta": "Installer l'application",
+    "emailUs": "Écrire au support",
+    "cookiePolicy": "Politique relative aux cookies",
+    "billingPolicy": "Politique de facturation",
+    "candidatePrivacy": "Confidentialité des candidats et CV",
+    "copyrightPolicy": "Droits d'auteur et retraits",
+    "sellNow": "Commencer à vendre",
+    "departmentsTitle": "Acheter par rayon",
+    "countriesTitle": "Acheteurs et vendeurs en Afrique et en Europe",
+    "africa": "Afrique",
+    "europe": "Europe",
+    "resourcesCol": "Ressources",
+    "saleAgreement": "Modèle de contrat de vente",
+    "paymentReceipt": "Modèle de reçu de paiement",
+    "buyingChecklist": "Liste de contrôle de l’acheteur"
   },
   "Safety": {
     "title": "Centre de sécurité",
@@ -369,7 +390,7 @@
   "Terms": {
     "title": "Conditions d'utilisation",
     "lastUpdated": "Dernière mise à jour : 11 septembre 2026",
-    "disclaimer": "Ce document s'inspire des pratiques courantes des places de marché et du droit européen (y compris les principes du RGPD) comme point de départ pour un public d'acheteurs et de vendeurs à travers les marchés africains et européens, mais il n'a pas été rédigé ni vérifié par un juriste qualifié dans une juridiction spécifique. Ne considérez pas ce document comme un accord finalisé, exécutoire ou juridiquement conforme.",
+    "disclaimer": "Ces conditions sont rédigées dans un langage simple pour être faciles à suivre. Elles s'appliquent chaque fois que vous utilisez MarketitNow et ne vous retirent jamais les droits dont vous disposez en vertu du droit de la consommation de votre pays. Si quelque chose n'est pas clair, contactez-nous via la page Commentaires ou à getsupport@marketitnow.net.",
     "section1Title": "1. Qui nous sommes",
     "section1Body": "MarketitNow est une place de marché en ligne exploitée par Atlantean Globals Services, une société enregistrée aux Pays-Bas sous le numéro KVK 89423496 (« MarketitNow », « nous »). MarketitNow met en relation acheteurs et vendeurs partout dans le monde, afin qu'ils puissent organiser leurs échanges directement entre eux. Nous fournissons la plateforme — nous ne sommes partie à aucune transaction entre utilisateurs, et nous ne possédons, n'inspectons ni ne prenons possession d'aucun article mis en vente.",
     "section2Title": "2. Qui peut utiliser MarketitNow",
@@ -735,5 +756,121 @@
     "brandAll": "Toutes les marques",
     "showAllBrands": "Voir les {count} marques",
     "chipBedrooms": "{count, plural, one {# chambre} other {# chambres}}"
+  },
+  "Policies": {
+    "common": {
+      "updated": "Dernière mise à jour : 15 décembre 2026",
+      "disclaimer": "Cette politique est rédigée dans un langage simple et décrit le fonctionnement actuel de MarketitNow. Nous la mettons à jour lorsque quelque chose change et indiquons la date en haut de la page. Elle ne vous retire jamais les droits dont vous disposez en vertu de la loi de votre pays.",
+      "contactTitle": "Questions",
+      "contactBody": "MarketitNow est exploité par Atlantean Globals Services, immatriculée aux Pays-Bas auprès de la Chambre de commerce (KVK) sous le numéro 89423496. Pour toute question sur cette politique, utilisez notre page Commentaires ou écrivez à getsupport@marketitnow.net."
+    },
+    "cookies": {
+      "title": "Politique relative aux cookies",
+      "metaDescription": "Les cookies utilisés par MarketitNow, pourquoi, et comment choisir.",
+      "intro": "Les cookies sont de petits fichiers qu'un site enregistre dans votre navigateur. MarketitNow en utilise le moins possible : ceux dont le site a besoin pour fonctionner, et des cookies d'analyse uniquement avec votre accord.",
+      "sections": [
+        {
+          "title": "Cookies nécessaires au site",
+          "body": "Ils sont toujours actifs, car le site ne peut pas fonctionner sans eux :\n\n• Les cookies de connexion (de notre service de connexion, Supabase) vous gardent connecté et protègent votre compte.\n• afrodeals_locale mémorise la langue choisie.\n• display_currency mémorise la devise dans laquelle vous voulez voir les prix.\n• afrodeals_seen_today permet de ne compter une visite qu'une fois par jour. Il ne contient aucune donnée personnelle et expire après 24 heures."
+        },
+        {
+          "title": "Analyse, uniquement avec votre accord",
+          "body": "Si vous choisissez « Tout accepter » dans le bandeau cookies, nous pouvons charger un outil d'analyse (PostHog) qui nous aide à voir quelles pages sont utilisées et ce qui peut être amélioré. Si vous choisissez « Essentiels uniquement », il n'est jamais chargé. Votre choix est enregistré dans votre navigateur, pas dans un cookie ; vous pouvez le modifier en effaçant les données du site marketitnow.net dans votre navigateur."
+        },
+        {
+          "title": "Cookies d'autres entreprises",
+          "body": "Certaines pages utilisent des services d'autres entreprises, qui peuvent déposer leurs propres cookies selon leurs propres règles :\n\n• Google Maps, pour la carte d'une annonce.\n• Stripe, lorsque vous payez sur MarketitNow.\n\nNous n'utilisons ni cookies publicitaires ni cookies de suivi, et nous ne vendons aucune donnée vous concernant."
+        },
+        {
+          "title": "Supprimer les cookies",
+          "body": "Vous pouvez supprimer ou bloquer les cookies dans les réglages de votre navigateur. Si vous bloquez les cookies nécessaires, vous ne pourrez ni vous connecter ni publier d'annonce."
+        }
+      ]
+    },
+    "billing": {
+      "title": "Politique de facturation",
+      "metaDescription": "Ce que vous pouvez payer sur MarketitNow et comment fonctionnent paiement, renouvellement, résiliation et remboursement.",
+      "intro": "Parcourir, publier des annonces et échanger des messages sur MarketitNow est gratuit. Cette politique concerne les options payantes facultatives et les paiements par Achat direct.",
+      "sections": [
+        {
+          "title": "Ce que vous pouvez payer",
+          "body": "• Seller Pro : un abonnement mensuel avec des outils IA illimités après la période gratuite, une remontée quotidienne pour les vendeurs ayant 5 annonces actives ou plus, et plus encore. Le prix actuel figure sur la page Fonctions IA.\n• Recharge IA : un pack ponctuel d'utilisations IA supplémentaires.\n• Mises en avant (Plus, Premium et remontée) : paiements ponctuels qui placent une annonce plus haut pendant une durée donnée.\n• Badge Entreprise : un abonnement mensuel pour les vendeurs professionnels.\n\nTous les outils IA sont gratuits pour tous jusqu'au 31 mai 2027. Ils ne vous seront jamais facturés avant cette date."
+        },
+        {
+          "title": "Prix et paiement",
+          "body": "Le prix, la devise et la TVA éventuelle sont affichés avant le paiement. Les paiements sont traités par Stripe ; MarketitNow ne voit ni ne conserve jamais vos données de carte complètes. Vos factures se trouvent dans Mon compte > Factures."
+        },
+        {
+          "title": "Abonnements : renouvellement et résiliation",
+          "body": "Seller Pro et le badge Entreprise se renouvellent automatiquement chaque mois jusqu'à résiliation. Vous pouvez résilier à tout moment depuis Mon compte (portail de facturation). La résiliation arrête le prochain renouvellement ; vous gardez les avantages jusqu'à la fin de la période déjà payée."
+        },
+        {
+          "title": "Remboursements",
+          "body": "Les mises en avant et recharges IA prennent effet dès le paiement et ne peuvent pas être rendues une fois utilisées. Si vous avez été débité par erreur ou deux fois, ou si un achat n'a pas fonctionné, contactez-nous dans les 30 jours : nous corrigerons la situation, en général par un remboursement sur la même carte. Cela ne limite pas votre droit de rétractation ni vos autres droits de consommateur selon la loi de votre pays."
+        },
+        {
+          "title": "Achat direct",
+          "body": "Lorsque vous achetez par Achat direct, vous payez le prix de l'article plus des frais de protection acheteur, tous deux affichés avant le paiement. Stripe traite le paiement et paie le vendeur. Les questions sur l'article lui-même (livraison, état) se règlent entre acheteur et vendeur ; voir nos Conditions d'utilisation et le Centre de sécurité."
+        },
+        {
+          "title": "Paiements échoués",
+          "body": "Si le paiement d'un abonnement échoue, Stripe réessaie. Si l'échec persiste, l'abonnement prend fin et votre compte revient à l'offre gratuite. Rien de ce que vous avez publié n'est supprimé."
+        }
+      ]
+    },
+    "candidates": {
+      "title": "Confidentialité des candidats & CV",
+      "metaDescription": "Comment MarketitNow traite vos données lorsque vous publiez un CV ou répondez à une offre d'emploi.",
+      "intro": "Cette politique s'adresse aux personnes qui publient un CV dans « Recherche d'emploi – CV » ou répondent à une offre d'emploi. Elle complète notre Politique de confidentialité générale.",
+      "sections": [
+        {
+          "title": "Ce que vous partagez",
+          "body": "Une annonce CV contient ce que vous choisissez d'écrire : en général votre nom, le travail recherché, votre expérience, vos compétences et votre ville. Les messages envoyés à un employeur contiennent ce que vous y écrivez, ainsi que les fichiers ou photos joints."
+        },
+        {
+          "title": "Qui peut le voir",
+          "body": "Une annonce CV est publique, comme toute annonce : tout visiteur peut la lire et les moteurs de recherche peuvent l'afficher. Les employeurs vous contactent via la messagerie MarketitNow. Votre numéro de téléphone n'est visible que des utilisateurs connectés qui cliquent pour l'afficher, et seulement si vous l'avez ajouté à votre profil."
+        },
+        {
+          "title": "À ne pas publier",
+          "body": "Pour vous protéger, n'indiquez pas votre adresse, votre date de naissance, votre numéro de pièce d'identité ou de passeport, vos coordonnées bancaires ni de copies de documents officiels dans une annonce CV publique. Ne les partagez qu'avec un employeur que vous avez vérifié, et ne payez jamais un « employeur » pour obtenir un emploi : c'est une arnaque courante."
+        },
+        {
+          "title": "Durée de conservation",
+          "body": "Votre annonce CV reste en ligne jusqu'à ce que vous la supprimiez ou qu'elle expire. Les messages restent dans votre boîte jusqu'à ce que vous ou l'autre personne supprimiez la conversation. Si vous supprimez votre compte, vos annonces et votre profil sont supprimés comme décrit sur notre page Suppression des données."
+        },
+        {
+          "title": "Vos droits",
+          "body": "Vous pouvez consulter, modifier ou supprimer votre annonce CV à tout moment depuis Mes annonces. Selon le RGPD et les lois similaires, vous pouvez aussi nous demander une copie de vos données, leur correction ou leur suppression, via la page Commentaires ou la page Suppression des données."
+        }
+      ]
+    },
+    "copyright": {
+      "title": "Droits d'auteur & demandes de retrait",
+      "metaDescription": "Comment signaler une annonce qui utilise vos photos, textes, marque ou autre œuvre sans autorisation.",
+      "intro": "Les vendeurs ne peuvent publier que des photos, textes et autres contenus qui leur appartiennent ou qu'ils sont autorisés à utiliser. Si vous pensez qu'une annonce sur MarketitNow utilise votre œuvre, votre marque ou votre création sans autorisation, vous pouvez nous demander de la retirer.",
+      "sections": [
+        {
+          "title": "Comment signaler",
+          "body": "Utilisez le bouton « Signaler » sur l'annonce, notre page Commentaires, ou écrivez à getsupport@marketitnow.net. Indiquez :\n\n• le lien de l'annonce ;\n• votre œuvre (par exemple un lien vers la photo originale ou votre marque déposée) ;\n• votre nom et comment vous joindre ;\n• une déclaration selon laquelle vous estimez de bonne foi que l'utilisation n'est pas autorisée et que vos informations sont exactes."
+        },
+        {
+          "title": "Ce que nous faisons",
+          "body": "Nous examinons chaque signalement complet. S'il est clair que l'annonce porte atteinte à vos droits, nous retirons l'annonce ou le contenu et en expliquons la raison au vendeur, en général sous quelques jours ouvrés."
+        },
+        {
+          "title": "Votre annonce a été retirée ?",
+          "body": "Si vous êtes le vendeur et pensez que votre annonce a été retirée par erreur (par exemple, c'est votre propre photo), répondez à notre message avec vos explications et vos preuves. Si vous montrez que vous avez le droit d'utiliser ce contenu, nous pouvons rétablir l'annonce."
+        },
+        {
+          "title": "Atteintes répétées",
+          "body": "Les comptes qui publient régulièrement le travail d'autrui sans autorisation peuvent être suspendus ou fermés, comme prévu dans nos Conditions d'utilisation."
+        },
+        {
+          "title": "Abus",
+          "body": "Ne signalez que des contenus sur lesquels vous avez des droits. Les signalements sciemment faux, par exemple pour faire retirer les annonces d'un concurrent, peuvent entraîner la suspension de votre propre compte."
+        }
+      ]
+    }
   }
 }

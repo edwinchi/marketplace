@@ -328,7 +328,28 @@
     "beforeMeeting": "before meeting a buyer or seller.",
     "rightsReserved": "All rights reserved.",
     "companyLine": "MarketitNow belongs to Atlantean Globals Services, registered with KVK number {kvk}.",
-    "developedBy": "Site developed by"
+    "developedBy": "Site developed by",
+    "tagline": "Buy and sell locally, in your own language, across Africa and Europe.",
+    "aboutCol": "MarketitNow",
+    "legalCol": "Legal",
+    "supportCol": "Support",
+    "appCol": "Get the app",
+    "appBody": "Install MarketitNow on your phone or computer in a few seconds. No app store needed.",
+    "installCta": "Install the app",
+    "emailUs": "Email support",
+    "cookiePolicy": "Cookie policy",
+    "billingPolicy": "Billing policy",
+    "candidatePrivacy": "Job seeker & CV privacy",
+    "copyrightPolicy": "Copyright & takedowns",
+    "sellNow": "Start selling",
+    "departmentsTitle": "Shop by department",
+    "countriesTitle": "Buyers and sellers across Africa and Europe",
+    "africa": "Africa",
+    "europe": "Europe",
+    "resourcesCol": "Resources",
+    "saleAgreement": "Sale agreement template",
+    "paymentReceipt": "Payment receipt template",
+    "buyingChecklist": "Buying checklist"
   },
   "Safety": {
     "title": "Safety Center",
@@ -369,7 +390,7 @@
   "Terms": {
     "title": "Terms of Use",
     "lastUpdated": "Last updated 11 September 2026",
-    "disclaimer": "It draws on common marketplace and European (including GDPR-informed) practice as a starting point for a buyer/seller audience across African and European markets, but it is not written or checked by a qualified lawyer in any specific jurisdiction. Do not treat this as a finalized, enforceable, or legally compliant agreement.",
+    "disclaimer": "These terms are written in plain language so they are easy to follow. They apply whenever you use MarketitNow, and they never take away rights you have under the consumer law of your own country. If anything is unclear, contact us through the Feedback page or at getsupport@marketitnow.net.",
     "section1Title": "1. Who we are",
     "section1Body": "MarketitNow is an online marketplace operated by Atlantean Globals Services, a company registered in the Netherlands under KVK number 89423496 (\"MarketitNow\", \"we\", \"us\"). MarketitNow connects buyers and sellers around the world so they can arrange trades directly with each other. We provide the platform — we are not a party to any transaction between users, and we do not own, inspect, or take possession of any item listed.",
     "section2Title": "2. Who can use MarketitNow",
@@ -735,5 +756,121 @@
     "brandAll": "All brands",
     "showAllBrands": "Show all {count} brands",
     "chipBedrooms": "{count, plural, one {# bedroom} other {# bedrooms}}"
+  },
+  "Policies": {
+    "common": {
+      "updated": "Last updated: 15 December 2026",
+      "disclaimer": "This policy is written in plain language and describes how MarketitNow works today. We update it when something changes and show the date at the top. It never takes away rights you have under the law of your own country.",
+      "contactTitle": "Questions",
+      "contactBody": "MarketitNow is run by Atlantean Globals Services, registered in the Netherlands with the Chamber of Commerce (KVK) under number 89423496. For questions about this policy, use our Feedback page or write to getsupport@marketitnow.net."
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "metaDescription": "Which cookies MarketitNow uses, why, and how you can choose.",
+      "intro": "Cookies are small files a website stores in your browser. MarketitNow uses as few as possible: the ones the site needs to work, and analytics only if you allow it.",
+      "sections": [
+        {
+          "title": "Cookies the site needs",
+          "body": "These are always on, because the site cannot work without them:\n\n• Sign-in cookies (set by our login provider, Supabase) keep you signed in and protect your account.\n• afrodeals_locale remembers the language you chose.\n• display_currency remembers the currency you want prices shown in.\n• afrodeals_seen_today makes sure a visit is counted only once a day. It holds no personal information and expires after 24 hours."
+        },
+        {
+          "title": "Analytics, only with your permission",
+          "body": "When you choose \"Accept all\" in the cookie banner, we may load an analytics tool (PostHog) that helps us see which pages are used and where the site can be improved. If you choose \"Essential only\", it is never loaded. Your choice is stored in your own browser, not in a cookie, and you can change it at any time by clearing your browser's site data for marketitnow.net."
+        },
+        {
+          "title": "Other companies' cookies",
+          "body": "Some pages include services from other companies, which may set their own cookies under their own policies:\n\n• Google Maps, for the map on an ad's location.\n• Stripe, when you pay for something on MarketitNow.\n\nWe do not use advertising or tracking cookies, and we do not sell information about you."
+        },
+        {
+          "title": "How to remove cookies",
+          "body": "You can delete or block cookies in your browser's settings. If you block the cookies the site needs, you will not be able to sign in or post ads."
+        }
+      ]
+    },
+    "billing": {
+      "title": "Billing policy",
+      "metaDescription": "What you can pay for on MarketitNow, how payment, renewal, cancellation and refunds work.",
+      "intro": "Browsing, posting ads and messaging on MarketitNow are free. This policy covers the optional things you can pay for, and payments made through Direct Buy.",
+      "sections": [
+        {
+          "title": "What you can pay for",
+          "body": "• Seller Pro: a monthly subscription with unlimited AI tools after the free period, a daily boost for sellers with 5 or more active ads, and more. Shown on the AI features page with its current price.\n• AI top-up: a one-time pack of extra AI uses.\n• Ad boosts (Plus, Premium and bump): one-time payments that place an ad higher for a set time.\n• Business badge: a monthly subscription for business sellers.\n\nAll AI tools are free for everyone until 31 May 2027. You will never be charged for them before that date."
+        },
+        {
+          "title": "Prices and payment",
+          "body": "The price, currency and any VAT that applies are shown before you pay. Payments are processed by Stripe; MarketitNow never sees or stores your full card details. Your invoices are available under My account > Invoices."
+        },
+        {
+          "title": "Subscriptions: renewal and cancelling",
+          "body": "Seller Pro and the Business badge renew automatically every month until you cancel. You can cancel at any time from My account (billing portal). Cancelling stops the next renewal; you keep the benefits until the end of the period you already paid for."
+        },
+        {
+          "title": "Refunds",
+          "body": "Boosts and AI top-ups start as soon as you pay, so they cannot be returned once used. If you were charged by mistake, charged twice, or something you paid for did not work, contact us within 30 days and we will put it right, normally with a refund to the same card. This does not affect any right of withdrawal or other consumer rights you have under the law of your country."
+        },
+        {
+          "title": "Direct Buy",
+          "body": "When you buy through Direct Buy, you pay the item price plus a buyer protection fee, both shown before you pay. Stripe processes the payment and pays the seller. Questions about the item itself (delivery, condition) are between buyer and seller; see our Terms of Use and the Safety Center."
+        },
+        {
+          "title": "Failed payments",
+          "body": "If a subscription payment fails, Stripe will try again. If it keeps failing, the subscription ends and your account returns to the free plan. Nothing you posted is deleted."
+        }
+      ]
+    },
+    "candidates": {
+      "title": "Job seeker & CV privacy",
+      "metaDescription": "How MarketitNow handles your information when you post a CV or apply for a job.",
+      "intro": "This policy is for people who post a CV in \"Seeking Work – CVs\" or reply to a job ad. It adds to our general Privacy Policy.",
+      "sections": [
+        {
+          "title": "What you share",
+          "body": "A CV ad contains what you choose to write: usually your name, the work you are looking for, your experience and skills, and the city you are in. Messages you send to an employer contain what you write in them, plus any files or photos you attach."
+        },
+        {
+          "title": "Who can see it",
+          "body": "A CV ad is public, like any other ad: anyone visiting MarketitNow can read it, and search engines may show it. Employers can contact you through MarketitNow messages. Your phone number is only shown to signed-in users who click to see it, and only if you added it to your profile."
+        },
+        {
+          "title": "Please don't post",
+          "body": "To protect yourself, do not put your home address, date of birth, ID or passport number, bank details or copies of official documents in a public CV ad. Share those only with an employer you have checked, and never pay an \"employer\" to get a job: that is a common scam."
+        },
+        {
+          "title": "How long we keep it",
+          "body": "Your CV ad stays online until you remove it or it expires. Messages stay in your inbox until you or the other person delete the conversation. When you delete your account, your ads and profile are removed as described on our Data deletion page."
+        },
+        {
+          "title": "Your rights",
+          "body": "You can view, change or remove your CV ad at any time from My listings. Under the GDPR and similar laws you can also ask us for a copy of your data, or to correct or delete it, through the Feedback page or the Data deletion page."
+        }
+      ]
+    },
+    "copyright": {
+      "title": "Copyright & takedown policy",
+      "metaDescription": "How to report an ad that uses your photos, text, brand or other work without permission.",
+      "intro": "Sellers may only post photos, text and other material they own or have permission to use. If you believe an ad on MarketitNow uses your work, brand or design without permission, you can ask us to remove it.",
+      "sections": [
+        {
+          "title": "How to report",
+          "body": "Use the \"Report\" button on the ad, or our Feedback page, or write to getsupport@marketitnow.net. Please include:\n\n• the link to the ad;\n• what your work is (for example a link to the original photo or your registered trademark);\n• your name and how we can reach you;\n• a statement that you believe in good faith the use is not allowed, and that the information you give is correct."
+        },
+        {
+          "title": "What we do",
+          "body": "We review every complete report. If it is clear the ad infringes your rights, we remove the ad or the material and tell the seller why. We normally act within a few working days."
+        },
+        {
+          "title": "If your ad was removed",
+          "body": "If you are the seller and believe your ad was removed by mistake (for example, it is your own photo), reply to our message with your explanation and any proof. If you show you have the right to use the material, we can restore the ad."
+        },
+        {
+          "title": "Repeat infringement",
+          "body": "Accounts that keep posting other people's work without permission may be suspended or closed, as set out in our Terms of Use."
+        },
+        {
+          "title": "Misuse",
+          "body": "Please only report material you have the rights to. Knowingly false reports, for example to remove a competitor's ads, can lead to your own account being suspended."
+        }
+      ]
+    }
   }
 }

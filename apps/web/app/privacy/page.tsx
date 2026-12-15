@@ -1,18 +1,16 @@
 export const metadata = { title: "Privacy Policy" };
 
-// English only for now, unlike /terms's full 4-language i18n -- a legal document is exactly the
-// kind of text where a wrong or careless translation carries more risk than shipping it in one
-// language first (matching /terms's own explicit "not written or checked by a qualified lawyer"
-// disclaimer below). Add translations later with real review, not as a quick pass.
+// English only for now, unlike /terms's full i18n. Add translations with care; a careless
+// translation of a legal document carries more risk than shipping it in one language first.
 export default function PrivacyPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
       <h1 className="mb-2 text-2xl font-semibold">Privacy Policy</h1>
       <p className="mb-1 text-xs text-muted-foreground">Last updated 11 September 2026</p>
       <p className="mb-8 rounded-md border border-dashed p-3 text-sm text-muted-foreground">
-        This describes what MarketitNow actually collects and does today, in plain language. It draws on GDPR and common
-        marketplace practice as a starting point, but it is not written or checked by a qualified lawyer in any specific
-        jurisdiction — do not treat it as a finalized, enforceable, or legally compliant document.
+        This describes, in plain language, what MarketitNow collects and what we do with it today. It is written with
+        the GDPR in mind, and it never takes away rights you have under the privacy law of your own country. We update it when something
+        changes and show the date above.
       </p>
 
       <div className="flex flex-col gap-8 text-sm text-muted-foreground">

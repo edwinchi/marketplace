@@ -328,7 +328,28 @@
     "beforeMeeting": "voordat je een koper of verkoper ontmoet.",
     "rightsReserved": "Alle rechten voorbehouden.",
     "companyLine": "MarketitNow is onderdeel van Atlantean Globals Services, geregistreerd bij de KVK onder nummer {kvk}.",
-    "developedBy": "Website ontwikkeld door"
+    "developedBy": "Website ontwikkeld door",
+    "tagline": "Lokaal kopen en verkopen, in je eigen taal, in Afrika en Europa.",
+    "aboutCol": "MarketitNow",
+    "legalCol": "Juridisch",
+    "supportCol": "Hulp",
+    "appCol": "Download de app",
+    "appBody": "Installeer MarketitNow in een paar seconden op je telefoon of computer. Geen app store nodig.",
+    "installCta": "App installeren",
+    "emailUs": "Mail de support",
+    "cookiePolicy": "Cookiebeleid",
+    "billingPolicy": "Betalingsbeleid",
+    "candidatePrivacy": "Privacy voor werkzoekenden & cv's",
+    "copyrightPolicy": "Auteursrecht & verwijderingen",
+    "sellNow": "Begin met verkopen",
+    "departmentsTitle": "Winkel per afdeling",
+    "countriesTitle": "Kopers en verkopers in Afrika en Europa",
+    "africa": "Afrika",
+    "europe": "Europa",
+    "resourcesCol": "Hulpmiddelen",
+    "saleAgreement": "Sjabloon koopovereenkomst",
+    "paymentReceipt": "Sjabloon betalingsbewijs",
+    "buyingChecklist": "Checklist voor kopers"
   },
   "Safety": {
     "title": "Veiligheidscentrum",
@@ -369,7 +390,7 @@
   "Terms": {
     "title": "Gebruiksvoorwaarden",
     "lastUpdated": "Laatst bijgewerkt op 11 september 2026",
-    "disclaimer": "Dit is gebaseerd op gangbare marktplaats- en Europese (mede door de AVG geïnformeerde) praktijken als uitgangspunt voor een koper/verkoper-publiek in Afrikaanse en Europese markten, maar is niet opgesteld of gecontroleerd door een gekwalificeerde jurist in een specifiek rechtsgebied. Beschouw dit niet als een definitieve, afdwingbare of juridisch conforme overeenkomst.",
+    "disclaimer": "Deze voorwaarden zijn in gewone taal geschreven, zodat ze makkelijk te volgen zijn. Ze gelden telkens wanneer je MarketitNow gebruikt en nemen nooit rechten weg die je hebt onder het consumentenrecht van je eigen land. Is iets onduidelijk? Neem contact op via de Feedbackpagina of via getsupport@marketitnow.net.",
     "section1Title": "1. Wie wij zijn",
     "section1Body": "MarketitNow is een online marktplaats die wordt beheerd door Atlantean Globals Services, een in Nederland geregistreerd bedrijf onder KVK-nummer 89423496 (\"MarketitNow\", \"wij\", \"ons\"). MarketitNow verbindt kopers en verkopers overal ter wereld, zodat zij rechtstreeks met elkaar kunnen handelen. Wij bieden het platform — wij zijn geen partij bij enige transactie tussen gebruikers en wij bezitten, inspecteren of nemen geen bezit van enig aangeboden artikel.",
     "section2Title": "2. Wie MarketitNow mag gebruiken",
@@ -735,5 +756,121 @@
     "brandAll": "Alle merken",
     "showAllBrands": "Alle {count} merken tonen",
     "chipBedrooms": "{count, plural, one {# slaapkamer} other {# slaapkamers}}"
+  },
+  "Policies": {
+    "common": {
+      "updated": "Laatst bijgewerkt: 15 december 2026",
+      "disclaimer": "Dit beleid is in gewone taal geschreven en beschrijft hoe MarketitNow vandaag werkt. We werken het bij als er iets verandert en zetten de datum bovenaan. Het neemt nooit rechten weg die je hebt onder de wet van je eigen land.",
+      "contactTitle": "Vragen",
+      "contactBody": "MarketitNow wordt beheerd door Atlantean Globals Services, ingeschreven bij de Kamer van Koophandel onder nummer 89423496. Vragen over dit beleid? Gebruik onze Feedbackpagina of mail naar getsupport@marketitnow.net."
+    },
+    "cookies": {
+      "title": "Cookiebeleid",
+      "metaDescription": "Welke cookies MarketitNow gebruikt, waarom, en hoe je zelf kiest.",
+      "intro": "Cookies zijn kleine bestanden die een website in je browser opslaat. MarketitNow gebruikt er zo weinig mogelijk: alleen de cookies die de site nodig heeft, en analysecookies alleen als je daar toestemming voor geeft.",
+      "sections": [
+        {
+          "title": "Cookies die de site nodig heeft",
+          "body": "Deze staan altijd aan, omdat de site zonder niet werkt:\n\n• Inlogcookies (van onze inlogdienst Supabase) houden je ingelogd en beschermen je account.\n• afrodeals_locale onthoudt de taal die je kiest.\n• display_currency onthoudt in welke valuta je prijzen wilt zien.\n• afrodeals_seen_today zorgt dat een bezoek maar één keer per dag wordt geteld. Bevat geen persoonsgegevens en verloopt na 24 uur."
+        },
+        {
+          "title": "Analyse, alleen met je toestemming",
+          "body": "Kies je in de cookiemelding voor \"Alles accepteren\", dan kunnen we een analysetool (PostHog) laden die laat zien welke pagina's worden gebruikt en wat beter kan. Kies je \"Alleen noodzakelijk\", dan wordt die nooit geladen. Je keuze wordt in je eigen browser bewaard, niet in een cookie. Je wijzigt hem door de sitegegevens van marketitnow.net in je browser te wissen."
+        },
+        {
+          "title": "Cookies van andere bedrijven",
+          "body": "Sommige pagina's gebruiken diensten van andere bedrijven, die volgens hun eigen beleid cookies kunnen plaatsen:\n\n• Google Maps, voor de kaart bij een advertentie.\n• Stripe, als je iets betaalt op MarketitNow.\n\nWe gebruiken geen advertentie- of trackingcookies en verkopen geen gegevens over jou."
+        },
+        {
+          "title": "Cookies verwijderen",
+          "body": "Je kunt cookies verwijderen of blokkeren in de instellingen van je browser. Blokkeer je de cookies die de site nodig heeft, dan kun je niet inloggen of adverteren."
+        }
+      ]
+    },
+    "billing": {
+      "title": "Betalingsbeleid",
+      "metaDescription": "Waarvoor je kunt betalen op MarketitNow en hoe betaling, verlenging, opzeggen en terugbetaling werken.",
+      "intro": "Rondkijken, adverteren en berichten sturen op MarketitNow is gratis. Dit beleid gaat over de optionele dingen waarvoor je kunt betalen, en over betalingen via Direct kopen.",
+      "sections": [
+        {
+          "title": "Waarvoor je kunt betalen",
+          "body": "• Seller Pro: een maandabonnement met onbeperkt AI-hulp na de gratis periode, een dagelijkse boost voor verkopers met 5 of meer actieve advertenties, en meer. De actuele prijs staat op de pagina AI-functies.\n• AI-aanvulling: een eenmalig pakket extra AI-gebruik.\n• Advertentieboosts (Plus, Premium en omhoogplaatsen): eenmalige betalingen waarmee een advertentie een tijd hoger komt te staan.\n• Bedrijfsbadge: een maandabonnement voor zakelijke verkopers.\n\nAlle AI-functies zijn tot 31 mei 2027 gratis voor iedereen. Daarvoor betaal je vóór die datum nooit."
+        },
+        {
+          "title": "Prijzen en betaling",
+          "body": "De prijs, valuta en eventuele btw zie je voordat je betaalt. Betalingen lopen via Stripe; MarketitNow ziet en bewaart nooit je volledige kaartgegevens. Je facturen vind je onder Mijn account > Facturen."
+        },
+        {
+          "title": "Abonnementen: verlengen en opzeggen",
+          "body": "Seller Pro en de Bedrijfsbadge worden elke maand automatisch verlengd tot je opzegt. Opzeggen kan altijd via Mijn account (betaalportaal). Opzeggen stopt de volgende verlenging; je houdt de voordelen tot het einde van de periode die je al betaald hebt."
+        },
+        {
+          "title": "Terugbetaling",
+          "body": "Boosts en AI-aanvullingen gaan direct na betaling in en kunnen na gebruik niet worden teruggegeven. Ben je per vergissing of dubbel belast, of werkte iets waarvoor je betaalde niet, neem dan binnen 30 dagen contact op; we lossen het op, meestal met terugbetaling op dezelfde kaart. Dit doet niets af aan je herroepingsrecht of andere consumentenrechten volgens de wet van je land."
+        },
+        {
+          "title": "Direct kopen",
+          "body": "Koop je via Direct kopen, dan betaal je de prijs van het artikel plus een kopersbeschermingsvergoeding, beide zichtbaar voordat je betaalt. Stripe verwerkt de betaling en betaalt de verkoper uit. Vragen over het artikel zelf (verzending, staat) regelen koper en verkoper samen; zie onze Gebruiksvoorwaarden en het Veiligheidscentrum."
+        },
+        {
+          "title": "Mislukte betalingen",
+          "body": "Mislukt een abonnementsbetaling, dan probeert Stripe het opnieuw. Blijft het mislukken, dan stopt het abonnement en val je terug op het gratis account. Niets wat je geplaatst hebt wordt verwijderd."
+        }
+      ]
+    },
+    "candidates": {
+      "title": "Privacy voor werkzoekenden & cv's",
+      "metaDescription": "Hoe MarketitNow met je gegevens omgaat als je een cv plaatst of op een vacature reageert.",
+      "intro": "Dit beleid is voor wie een cv plaatst in \"Werk gezocht – cv's\" of reageert op een vacature. Het vult ons algemene Privacybeleid aan.",
+      "sections": [
+        {
+          "title": "Wat je deelt",
+          "body": "Een cv-advertentie bevat wat je zelf schrijft: meestal je naam, het werk dat je zoekt, je ervaring en vaardigheden, en je woonplaats. Berichten aan een werkgever bevatten wat je erin schrijft, plus eventuele bestanden of foto's."
+        },
+        {
+          "title": "Wie het kan zien",
+          "body": "Een cv-advertentie is openbaar, net als elke andere advertentie: iedere bezoeker kan hem lezen en zoekmachines kunnen hem tonen. Werkgevers nemen contact met je op via MarketitNow-berichten. Je telefoonnummer is alleen zichtbaar voor ingelogde gebruikers die erop klikken, en alleen als je het in je profiel hebt gezet."
+        },
+        {
+          "title": "Zet dit er liever niet in",
+          "body": "Bescherm jezelf: zet geen huisadres, geboortedatum, BSN- of paspoortnummer, bankgegevens of kopieën van officiële documenten in een openbare cv-advertentie. Deel die alleen met een werkgever die je hebt gecontroleerd, en betaal nooit een \"werkgever\" om een baan te krijgen: dat is een bekende oplichtingstruc."
+        },
+        {
+          "title": "Hoe lang we het bewaren",
+          "body": "Je cv-advertentie blijft online tot je hem verwijdert of hij verloopt. Berichten blijven in je inbox tot jij of de ander het gesprek verwijdert. Verwijder je je account, dan worden je advertenties en profiel verwijderd zoals beschreven op onze pagina Gegevens verwijderen."
+        },
+        {
+          "title": "Je rechten",
+          "body": "Je kunt je cv-advertentie altijd bekijken, wijzigen of verwijderen via Mijn advertenties. Volgens de AVG kun je ons ook vragen om een kopie van je gegevens, of om ze te corrigeren of te verwijderen, via de Feedbackpagina of de pagina Gegevens verwijderen."
+        }
+      ]
+    },
+    "copyright": {
+      "title": "Auteursrecht & verwijderverzoeken",
+      "metaDescription": "Zo meld je een advertentie die zonder toestemming jouw foto's, tekst, merk of ander werk gebruikt.",
+      "intro": "Verkopers mogen alleen foto's, teksten en ander materiaal plaatsen dat van hen is of waarvoor ze toestemming hebben. Gebruikt een advertentie op MarketitNow volgens jou zonder toestemming jouw werk, merk of ontwerp, dan kun je ons vragen die te verwijderen.",
+      "sections": [
+        {
+          "title": "Zo meld je het",
+          "body": "Gebruik de knop \"Melden\" bij de advertentie, onze Feedbackpagina, of mail naar getsupport@marketitnow.net. Vermeld:\n\n• de link naar de advertentie;\n• wat jouw werk is (bijvoorbeeld een link naar de originele foto of je geregistreerde merk);\n• je naam en hoe we je kunnen bereiken;\n• een verklaring dat je te goeder trouw denkt dat het gebruik niet is toegestaan, en dat je gegevens kloppen."
+        },
+        {
+          "title": "Wat wij doen",
+          "body": "We bekijken elke volledige melding. Is het duidelijk dat de advertentie inbreuk maakt op je rechten, dan verwijderen we de advertentie of het materiaal en laten we de verkoper weten waarom. Meestal binnen enkele werkdagen."
+        },
+        {
+          "title": "Is jouw advertentie verwijderd?",
+          "body": "Ben je de verkoper en denk je dat je advertentie ten onrechte is verwijderd (het is bijvoorbeeld je eigen foto), reageer dan op ons bericht met je uitleg en eventueel bewijs. Laat je zien dat je het materiaal mag gebruiken, dan kunnen we de advertentie terugzetten."
+        },
+        {
+          "title": "Herhaalde inbreuk",
+          "body": "Accounts die steeds werk van anderen zonder toestemming plaatsen, kunnen worden geschorst of gesloten, zoals beschreven in onze Gebruiksvoorwaarden."
+        },
+        {
+          "title": "Misbruik",
+          "body": "Meld alleen materiaal waarop jij de rechten hebt. Bewust valse meldingen, bijvoorbeeld om advertenties van een concurrent weg te krijgen, kunnen leiden tot schorsing van je eigen account."
+        }
+      ]
+    }
   }
 }
