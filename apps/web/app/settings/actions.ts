@@ -12,7 +12,7 @@ import { safeImageExt } from "@/lib/upload-safety";
 
 const MAX_DELIVERY_OPTIONS = 20;
 
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const MAX_AVATAR_BYTES = 10 * 1024 * 1024;
 
 function text(formData: FormData, name: string, max: number): string {
   return String(formData.get(name) ?? "").trim().slice(0, max);

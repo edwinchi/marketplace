@@ -913,7 +913,7 @@
       "failed": "Dat lukte niet. Probeer het opnieuw.",
       "missing": "Vul de verplichte velden in.",
       "invalid": "Controleer wat je hebt ingevuld.",
-      "photo": "De foto kon niet worden opgeslagen. Gebruik een JPG-, PNG- of WEBP-afbeelding kleiner dan 5 MB.",
+      "photo": "De foto kon niet worden opgeslagen. Gebruik een JPG-, PNG- of WEBP-afbeelding kleiner dan 10 MB.",
       "short": "Je nieuwe wachtwoord moet minstens 8 tekens hebben.",
       "mismatch": "De twee nieuwe wachtwoorden komen niet overeen.",
       "wrong": "Je huidige wachtwoord klopt niet.",
@@ -938,7 +938,7 @@
       "save": "Opslaan",
       "changePhoto": "Foto wijzigen",
       "removePhoto": "Foto verwijderen",
-      "photoHint": "JPG, PNG of WEBP, maximaal 5 MB. Zichtbaar bij je advertenties en je winkel.",
+      "photoHint": "JPG, PNG of WEBP, maximaal 10 MB. Zichtbaar bij je advertenties en je winkel.",
       "locationHint": "Je land en plaats staan op je winkelpagina."
     },
     "phone": {
