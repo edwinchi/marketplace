@@ -1,11 +1,6 @@
-import { redirect } from "next/navigation";
-import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { DocumentPage, Section, Field } from "@/components/documents/document-page";
 
-export default async function CarSaleReceiptPage() {
-  const { user } = await getCurrentUserAndProfileForRender();
-  if (!user) redirect("/login");
-
+export default function CarSaleReceiptPage() {
   return (
     <DocumentPage
       title="Payment Receipt"

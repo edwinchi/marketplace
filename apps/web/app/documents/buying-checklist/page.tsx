@@ -1,11 +1,6 @@
-import { redirect } from "next/navigation";
-import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { DocumentPage, Section, CheckItem } from "@/components/documents/document-page";
 
-export default async function BuyingChecklistPage() {
-  const { user } = await getCurrentUserAndProfileForRender();
-  if (!user) redirect("/login");
-
+export default function BuyingChecklistPage() {
   return (
     <DocumentPage
       title="Checklist Before You Buy a Car"

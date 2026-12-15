@@ -1,11 +1,6 @@
-import { redirect } from "next/navigation";
-import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { DocumentPage, Section, Field } from "@/components/documents/document-page";
 
-export default async function CarSaleAgreementPage() {
-  const { user } = await getCurrentUserAndProfileForRender();
-  if (!user) redirect("/login");
-
+export default function CarSaleAgreementPage() {
   return (
     <DocumentPage
       title="Car Sale Agreement"
