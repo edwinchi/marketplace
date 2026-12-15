@@ -365,9 +365,9 @@ export function ListingForm({
           </Button>
           {priceSuggestion && (
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Similar active listings: {formatPrice(priceSuggestion.minMinor, priceSuggestion.currencyCode)}–
-              {formatPrice(priceSuggestion.maxMinor, priceSuggestion.currencyCode)} (median{" "}
-              {formatPrice(priceSuggestion.medianMinor, priceSuggestion.currencyCode)}, based on {priceSuggestion.count} listings).
+              Similar active listings: {formatPrice(priceSuggestion.minMinor, priceSuggestion.currencyCode, "en", false)}–
+              {formatPrice(priceSuggestion.maxMinor, priceSuggestion.currencyCode, "en", false)} (median{" "}
+              {formatPrice(priceSuggestion.medianMinor, priceSuggestion.currencyCode, "en", false)}, based on {priceSuggestion.count} listings).
             </p>
           )}
           {suggestError && (

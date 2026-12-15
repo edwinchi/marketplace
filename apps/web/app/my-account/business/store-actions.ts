@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { MAX_STORE_PHOTOS, MAX_STORES, WEEKDAYS, isTime, safeMapsUrl, type OpeningHours } from "@/lib/business-stores";
-import { DOCUMENT_TYPES, safeImageExt } from "@/lib/upload-safety";
+import { DOCUMENT_TYPES, checkImage, isRealDocument } from "@/lib/upload-safety";
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 
@@ -55,15 +55,14 @@ export async function saveStore(formData: FormData) {
   // Photos: keep the ones still ticked, add new uploads up to the limit, delete the rest.
   const keep = formData.getAll("keep_photo").map(String).filter((k) => currentKeys.includes(k));
   const removed = currentKeys.filter((k) => !keep.includes(k));
-  const uploads = formData
-    .getAll("photos")
-    .filter((f): f is File => f instanceof File && safeImageExt(f, MAX_PHOTO_BYTES) !== null)
+  const picked = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
+  const uploads = (await Promise.all(picked.map(async (file) => ({ file, check: await checkImage(file, MAX_PHOTO_BYTES) }))))
+    .flatMap(({ file, check }) => (check ? [{ file, ...check }] : []))
     .slice(0, Math.max(0, MAX_STORE_PHOTOS - keep.length));
   const added: string[] = [];
-  for (const [i, file] of uploads.entries()) {
-    const ext = safeImageExt(file, MAX_PHOTO_BYTES)!;
+  for (const [i, { file, ext, type }] of uploads.entries()) {
     const key = `${user.id}/stores/${storeId}/${Date.now()}-${i}.${ext}`;
-    const { error } = await supabase.storage.from("listings").upload(key, file, { contentType: file.type, upsert: false });
+    const { error } = await supabase.storage.from("listings").upload(key, file, { contentType: type, upsert: false });
     if (!error) added.push(key);
   }
   if (removed.length) await supabase.storage.from("listings").remove(removed);
@@ -96,7 +95,11 @@ export async function saveStore(formData: FormData) {
     if (docShape.test(docKey)) {
       const key = docKey;
       const { data: found } = await supabase.storage.from("business-docs").list(`${user.id}/stores/docs`, { search: docName });
-      if (found?.some((f) => f.name === docName)) {
+      // ...and whose bytes really are a PDF or image; anything else is deleted, not attached.
+      const { data: blob } = found?.some((f) => f.name === docName) ? await supabase.storage.from("business-docs").download(key) : { data: null };
+      const real = blob ? await isRealDocument(blob) : false;
+      if (blob && !real) await supabase.storage.from("business-docs").remove([key]);
+      if (real) {
         const { data: old } = await supabase.from("business_stores").select("registration_doc_path").eq("id", storeId).maybeSingle();
         if (old?.registration_doc_path) await supabase.storage.from("business-docs").remove([old.registration_doc_path]);
         extras.registration_doc_path = key;

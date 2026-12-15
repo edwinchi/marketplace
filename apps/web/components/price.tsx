@@ -21,5 +21,6 @@ export function Price({ minorUnits, currency, displayCurrency, rates, locale }: 
   const converted = convertMinorUnits(minorUnits, currency, displayCurrency, rates);
   if (converted == null) return <>{native}</>;
 
-  return <>{formatPrice(converted, displayCurrency, locale)}</>;
+  // A converted price is an estimate, so it stays rounded.
+  return <>{formatPrice(converted, displayCurrency, locale, false)}</>;
 }

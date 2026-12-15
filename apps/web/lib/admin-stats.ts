@@ -5,12 +5,47 @@ import { convertMinorUnits } from "./money";
 // Every number here comes straight from the live tables via the service-role client (RLS doesn't
 // scope admin reads the way it does normal user queries) -- no placeholder/sample data anywhere.
 // A young, real platform has small real numbers; that's what this shows, not a padded demo.
+type Service = ReturnType<typeof createServiceClient>;
+
+// Every row of a one-column query, page by page (the API returns at most 1000 rows per request).
+async function allIds(fetchPage: (from: number, to: number) => PromiseLike<{ data: Record<string, string>[] | null }>, column: string): Promise<string[]> {
+  const ids: string[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data } = await fetchPage(from, from + 999);
+    ids.push(...(data ?? []).map((r) => r[column]));
+    if (!data || data.length < 1000) return ids;
+  }
+}
+
+// A "user" on the dashboard is someone who has actually used the marketplace: posted an ad, or
+// bought or sold something (an order that was paid -- not one abandoned at checkout). Signing up
+// alone doesn't count, and deleted accounts don't count.
+async function countRealUsers(supabase: Service) {
+  const unpaid = "(pending,cancelled,canceled,expired,failed)";
+  const [posters, buyers, sellers] = await Promise.all([
+    allIds((a, b) => supabase.from("listings").select("seller_id").not("published_at", "is", null).range(a, b), "seller_id"),
+    allIds((a, b) => supabase.from("orders").select("buyer_id").not("status", "in", unpaid).range(a, b), "buyer_id"),
+    allIds((a, b) => supabase.from("orders").select("seller_id").not("status", "in", unpaid).range(a, b), "seller_id"),
+  ]);
+  const ids = [...new Set([...posters, ...buyers, ...sellers])];
+  let total = 0;
+  let business = 0;
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data } = await supabase.from("profiles").select("account_type, status").in("id", ids.slice(i, i + 200));
+    for (const p of data ?? []) {
+      if (p.status === "deleted") continue;
+      total++;
+      if (p.account_type === "business") business++;
+    }
+  }
+  return { total, business };
+}
+
 export async function getAdminStats() {
   const supabase = createServiceClient();
 
   const [
-    { count: totalUsers },
-    { count: businessUsers },
+    realUsers,
     { count: activeListings },
     { count: deletedListings },
     { count: totalMessages },
@@ -25,8 +60,7 @@ export async function getAdminStats() {
     { data: recentListings },
     { data: recentUsers },
   ] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("account_type", "business"),
+    countRealUsers(supabase),
     supabase.from("listings").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("listings").select("id", { count: "exact", head: true }).eq("status", "deleted"),
     supabase.from("messages").select("id", { count: "exact", head: true }),
@@ -96,9 +130,9 @@ export async function getAdminStats() {
   const topCities = [...cityCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
 
   return {
-    totalUsers: totalUsers ?? 0,
-    businessUsers: businessUsers ?? 0,
-    privateUsers: (totalUsers ?? 0) - (businessUsers ?? 0),
+    totalUsers: realUsers.total,
+    businessUsers: realUsers.business,
+    privateUsers: realUsers.total - realUsers.business,
     activeListings: activeListings ?? 0,
     deletedListings: deletedListings ?? 0,
     totalMessages: totalMessages ?? 0,

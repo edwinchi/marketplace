@@ -8,7 +8,7 @@ import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { ANCHOR_COUNTRIES, getCurrencyForCountry } from "@/lib/countries";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES, type Locale } from "@/i18n/request";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { safeImageExt } from "@/lib/upload-safety";
+import { checkImage } from "@/lib/upload-safety";
 
 const MAX_DELIVERY_OPTIONS = 20;
 
@@ -56,11 +56,11 @@ export async function savePersonal(formData: FormData) {
   const removeAvatar = formData.get("remove_avatar") === "on";
   let avatarPath: string | null | undefined;
   if (file instanceof File && file.size > 0) {
-    const ext = safeImageExt(file, MAX_AVATAR_BYTES);
-    if (!ext) done("/settings", "photo");
+    const checked = await checkImage(file, MAX_AVATAR_BYTES);
+    if (!checked) done("/settings", "photo");
     if (!(await checkRateLimit(`avatar-upload:${profile.id}`, 10, 3600))) done("/settings", "failed");
-    const key = `${user.id}/avatar/${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage.from("listings").upload(key, file, { contentType: file.type, upsert: false });
+    const key = `${user.id}/avatar/${Date.now()}.${checked.ext}`;
+    const { error: upErr } = await supabase.storage.from("listings").upload(key, file, { contentType: checked.type, upsert: false });
     if (upErr) done("/settings", "photo");
     avatarPath = key;
   } else if (removeAvatar) {

@@ -50,10 +50,12 @@ export function fromStripeAmount(stripeAmount: number, currency: string): number
   return stripeAmount;
 }
 
-// exact: keep the cents when there are any (used for small amounts like delivery fees, where
-// rounding 2,500.50 up to 2,501 would misstate what the buyer pays).
-export function formatPrice(minorUnits: number, currency: string, locale = "en", exact = false) {
-  const cents = exact && minorUnits % 100 !== 0;
+// Shows cents only when there are any: 9.99 stays 9.99 (never rounded up to 10), 10.00 shows as 10.
+// Currencies without minor units in practice (e.g. FCFA) never show decimals. Pass exact = false
+// for approximate amounts -- converted prices, totals, estimates -- which read better rounded.
+export function formatPrice(minorUnits: number, currency: string, locale = "en", exact = true) {
+  const currencyDigits = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  const cents = exact && currencyDigits > 0 && minorUnits % 100 !== 0;
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,

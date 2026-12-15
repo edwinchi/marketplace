@@ -62,7 +62,7 @@ export default async function DeliveryPage({ searchParams }: { searchParams: Pro
                   {o.region}
                   {o.days_from != null && ` · ${t("daysRange", { from: o.days_from, to: o.days_to ?? o.days_from })}`}
                   {" · "}
-                  {o.fee_type === "fixed" && o.fee_minor != null ? formatPrice(o.fee_minor, o.currency_code ?? currency, undefined, true) : t(o.fee_type === "varies" ? "varies" : "free")}
+                  {o.fee_type === "fixed" && o.fee_minor != null ? formatPrice(o.fee_minor, o.currency_code ?? currency) : t(o.fee_type === "varies" ? "varies" : "free")}
                 </span>
               </span>
               <span className="text-xs font-medium text-brand-green">{t("edit")}</span>

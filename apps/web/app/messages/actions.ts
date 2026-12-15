@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { safeImageExt } from "@/lib/upload-safety";
+import { checkImage } from "@/lib/upload-safety";
 
 // Caps against spam and storage abuse (the database also limits message length, 20260101010800).
 const MAX_MESSAGE_CHARS = 5000;
@@ -56,13 +56,13 @@ export async function sendMessagePhoto(conversationId: string, formData: FormDat
 
   const file = formData.get("photo");
   if (!(file instanceof File) || file.size === 0) return { error: "No photo selected." };
-  const ext = safeImageExt(file);
-  if (!ext) return { error: "Send a JPG, PNG, WEBP, GIF or HEIC photo up to 15 MB." };
+  const checked = await checkImage(file);
+  if (!checked) return { error: "Send a JPG, PNG, WEBP, GIF or HEIC photo up to 15 MB." };
   if (!(await checkRateLimit(`send-photo:${profile.id}`, PHOTOS_PER_10_MIN, 600))) return { error: "You're sending photos very quickly — wait a few minutes." };
 
   const supabase = await createClient();
-  const path = `${conversationId}/${Date.now()}-${profile.id}.${ext}`;
-  const { error: uploadError } = await supabase.storage.from("message-media").upload(path, file, { upsert: false, contentType: file.type });
+  const path = `${conversationId}/${Date.now()}-${profile.id}.${checked.ext}`;
+  const { error: uploadError } = await supabase.storage.from("message-media").upload(path, file, { upsert: false, contentType: checked.type });
   if (uploadError) return { error: uploadError.message };
 
   const { error } = await supabase

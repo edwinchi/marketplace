@@ -219,7 +219,7 @@ export default async function AdminDashboardPage() {
         <StatCard
           icon={DollarSign}
           label="Active inventory value"
-          value={formatPrice(stats.totalValueUsd, "USD")}
+          value={formatPrice(stats.totalValueUsd, "USD", "en", false)}
           sublabel={stats.valueConvertedFrom < stats.valueTotalActive ? `${stats.valueTotalActive - stats.valueConvertedFrom} listing(s) not convertible` : "Converted to USD live"}
           accent="bg-[#008848]/10 text-brand-green"
         />
