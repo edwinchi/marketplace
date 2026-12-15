@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Send, ImagePlus, MapPin, X } from "lucide-react";
 import { sendMessage, sendMessagePhoto, sendMessageAddress } from "@/app/messages/actions";
 import { Button } from "@/components/ui/button";
+import { shrinkFile } from "@/lib/shrink-files";
 
 // addressStarter: the sender's own profile city, if they've set one -- not a full address (this
 // project collects no street-address field), just a starting point they edit and confirm before
@@ -34,12 +35,19 @@ export function MessageComposer({ conversationId, addressStarter }: { conversati
     });
   }
 
-  function handlePhotoPicked(file: File | undefined) {
-    if (!file || pending) return;
+  function handlePhotoPicked(picked: File | undefined) {
+    if (!picked || pending) return;
     setError(null);
-    const formData = new FormData();
-    formData.set("photo", file);
     startTransition(async () => {
+      // Shrunk first: the request can't be over ~4.5 MB (see lib/shrink-files.ts).
+      const file = await shrinkFile(picked);
+      if (!file) {
+        setError(t("photoTooLarge"));
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+      const formData = new FormData();
+      formData.set("photo", file);
       const result = await sendMessagePhoto(conversationId, formData);
       if (result.error) setError(result.error);
       router.refresh();

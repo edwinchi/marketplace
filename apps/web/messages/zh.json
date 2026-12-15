@@ -10,7 +10,8 @@
     "sendAddress": "发送地址",
     "cancelShareAddress": "取消分享地址",
     "clearSearch": "清除搜索",
-    "close": "关闭"
+    "close": "关闭",
+    "photoTooLarge": "这张照片太大，无法发送。"
   },
   "Listen": {
     "listen": "朗读",
@@ -398,7 +399,8 @@
     "photosLabel": "附加截图（可选）",
     "photosHint": "最多 3 张图片，每张不超过 5MB — 有助于报告问题。",
     "sending": "发送中…",
-    "send": "发送反馈"
+    "send": "发送反馈",
+    "photosTooLarge": "这些照片太大，无法发送。请减少数量或使用较小的照片。"
   },
   "Terms": {
     "title": "使用条款",
@@ -1019,7 +1021,12 @@
     "registrationOnFile": "文件已收到",
     "save": "保存",
     "add": "添加店铺",
-    "remove": "删除"
+    "remove": "删除",
+    "photoError": "这些照片太大，无法发送。请减少数量或使用较小的照片。",
+    "docUploading": "正在上传…",
+    "docUploaded": "文件已上传。请保存以保留它。",
+    "docInvalid": "请使用不超过 10 MB 的 PDF 或图片。",
+    "docFailed": "上传失败，请重试。"
   },
   "Delivery": {
     "title": "配送",

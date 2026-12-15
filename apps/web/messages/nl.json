@@ -10,7 +10,8 @@
     "sendAddress": "Adres versturen",
     "cancelShareAddress": "Adres delen annuleren",
     "clearSearch": "Zoekopdracht wissen",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "photoTooLarge": "Die foto is te groot om te versturen."
   },
   "Listen": {
     "listen": "Luisteren",
@@ -398,7 +399,8 @@
     "photosLabel": "Voeg screenshots toe (optioneel)",
     "photosHint": "Maximaal 3 afbeeldingen van elk 5 MB — handig bij het melden van bugs.",
     "sending": "Versturen…",
-    "send": "Feedback versturen"
+    "send": "Feedback versturen",
+    "photosTooLarge": "Die foto's zijn te groot om te versturen. Probeer er minder of kleinere."
   },
   "Terms": {
     "title": "Gebruiksvoorwaarden",
@@ -1019,7 +1021,12 @@
     "registrationOnFile": "Document ontvangen",
     "save": "Opslaan",
     "add": "Winkel toevoegen",
-    "remove": "Verwijderen"
+    "remove": "Verwijderen",
+    "photoError": "Die foto's zijn te groot om te versturen. Probeer er minder of kleinere.",
+    "docUploading": "Bezig met uploaden…",
+    "docUploaded": "Document geüpload. Sla op om het te bewaren.",
+    "docInvalid": "Gebruik een pdf of afbeelding van maximaal 10 MB.",
+    "docFailed": "Het uploaden is niet gelukt. Probeer het opnieuw."
   },
   "Delivery": {
     "title": "Bezorging",

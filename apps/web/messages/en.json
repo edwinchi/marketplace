@@ -10,7 +10,8 @@
     "sendAddress": "Send address",
     "cancelShareAddress": "Cancel sharing address",
     "clearSearch": "Clear search",
-    "close": "Close"
+    "close": "Close",
+    "photoTooLarge": "That photo is too big to send."
   },
   "Listen": {
     "listen": "Listen",
@@ -398,7 +399,8 @@
     "photosLabel": "Attach screenshots (optional)",
     "photosHint": "Up to 3 images, 5MB each — helpful for bug reports.",
     "sending": "Sending…",
-    "send": "Send feedback"
+    "send": "Send feedback",
+    "photosTooLarge": "Those photos are too big to send. Try fewer or smaller ones."
   },
   "Terms": {
     "title": "Terms of Use",
@@ -1019,7 +1021,12 @@
     "registrationOnFile": "Document on file",
     "save": "Save",
     "add": "Add store",
-    "remove": "Delete"
+    "remove": "Delete",
+    "photoError": "Those photos are too big to send. Try fewer or smaller photos.",
+    "docUploading": "Uploading…",
+    "docUploaded": "Document uploaded. Save to keep it.",
+    "docInvalid": "Use a PDF or an image of up to 10 MB.",
+    "docFailed": "The upload didn't work. Please try again."
   },
   "Delivery": {
     "title": "Delivery",

@@ -26,7 +26,10 @@ export async function deleteAccount() {
   const publicFiles = [extras?.avatar_path, ...(stores ?? []).flatMap((s) => s.photo_keys ?? [])].filter((k): k is string => !!k);
   const privateFiles = (stores ?? []).map((s) => s.registration_doc_path).filter((k): k is string => !!k);
   if (publicFiles.length) await service.storage.from("listings").remove(publicFiles);
-  if (privateFiles.length) await service.storage.from("business-docs").remove(privateFiles);
+  // Documents are uploaded before the store is saved, so also clear any left in the upload folder.
+  const { data: loose } = await service.storage.from("business-docs").list(`${user.id}/stores/docs`, { limit: 1000 });
+  privateFiles.push(...(loose ?? []).map((f) => `${user.id}/stores/docs/${f.name}`));
+  if (privateFiles.length) await service.storage.from("business-docs").remove([...new Set(privateFiles)]);
 
   await Promise.all([
     service.from("business_stores").delete().eq("profile_id", profile.id),

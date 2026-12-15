@@ -2,13 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, Trash2 } from "lucide-react";
-import { compressImageFile } from "@/lib/image";
+import { shrinkFileInput } from "@/lib/shrink-files";
 
-// The hosting platform refuses request bodies over ~4.5 MB before our code runs, so the photo is
-// shrunk in the browser first (a profile photo shows at 96px; ~300 KB is plenty). A file the
-// browser can't shrink and that is still too big is refused here, with the same message the
+// The photo is shrunk in the browser before the form is sent (see lib/shrink-files.ts). A file
+// the browser can't shrink and that is still too big is refused here, with the same message the
 // server would give, instead of the form silently failing.
-const MAX_SEND_BYTES = 4 * 1024 * 1024;
 
 // Profile photo picker with an instant local preview. Submits with the surrounding form
 // (name="avatar"; "remove_avatar" when the user removes the current photo).
@@ -47,24 +45,13 @@ export function AvatarField({ url, initials, labels }: { url: string | null; ini
         className="sr-only"
         onChange={async (e) => {
           const el = e.currentTarget;
-          const original = el.files?.[0];
-          if (!original) return;
+          if (!el.files?.[0]) return;
           setError(false);
-          // Save stays disabled while the photo shrinks, so the full-size original can't be sent.
-          const submits = el.form ? Array.from(el.form.querySelectorAll<HTMLButtonElement>('button[type="submit"]')) : [];
-          submits.forEach((btn) => (btn.disabled = true));
-          const f = await compressImageFile(original).finally(() => submits.forEach((btn) => (btn.disabled = false)));
-          if (f.size > MAX_SEND_BYTES) {
-            el.value = "";
+          if (!(await shrinkFileInput(el))) {
             setError(true);
             return;
           }
-          if (f !== original) {
-            const dt = new DataTransfer();
-            dt.items.add(f);
-            el.files = dt.files;
-          }
-          setPreview(URL.createObjectURL(f));
+          setPreview(URL.createObjectURL(el.files[0]));
           setRemoved(false);
         }}
       />

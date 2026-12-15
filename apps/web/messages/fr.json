@@ -10,7 +10,8 @@
     "sendAddress": "Envoyer l'adresse",
     "cancelShareAddress": "Annuler le partage de l'adresse",
     "clearSearch": "Effacer la recherche",
-    "close": "Fermer"
+    "close": "Fermer",
+    "photoTooLarge": "Cette photo est trop lourde pour être envoyée."
   },
   "Listen": {
     "listen": "Écouter",
@@ -398,7 +399,8 @@
     "photosLabel": "Joindre des captures d'écran (facultatif)",
     "photosHint": "Jusqu'à 3 images, 5 Mo chacune — utile pour signaler un problème.",
     "sending": "Envoi…",
-    "send": "Envoyer"
+    "send": "Envoyer",
+    "photosTooLarge": "Ces photos sont trop lourdes pour être envoyées. Essayez avec moins de photos ou des photos plus petites."
   },
   "Terms": {
     "title": "Conditions d'utilisation",
@@ -1019,7 +1021,12 @@
     "registrationOnFile": "Document reçu",
     "save": "Enregistrer",
     "add": "Ajouter le magasin",
-    "remove": "Supprimer"
+    "remove": "Supprimer",
+    "photoError": "Ces photos sont trop lourdes pour être envoyées. Essayez avec moins de photos ou des photos plus petites.",
+    "docUploading": "Envoi en cours…",
+    "docUploaded": "Document envoyé. Enregistrez pour le conserver.",
+    "docInvalid": "Utilisez un PDF ou une image de 10 Mo maximum.",
+    "docFailed": "L'envoi n'a pas fonctionné. Veuillez réessayer."
   },
   "Delivery": {
     "title": "Livraison",

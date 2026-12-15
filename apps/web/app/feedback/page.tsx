@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { shrinkFileInput } from "@/lib/shrink-files";
 import { useTranslations } from "next-intl";
 import { submitFeedback, type FeedbackState } from "./actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +16,7 @@ const initialState: FeedbackState = { sent: false, error: null };
 export default function FeedbackPage() {
   const t = useTranslations("Feedback");
   const [state, formAction, pending] = useActionState(submitFeedback, initialState);
+  const [photosError, setPhotosError] = useState(false);
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-16">
@@ -38,7 +40,18 @@ export default function FeedbackPage() {
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="photos">{t("photosLabel")}</Label>
-                <Input id="photos" name="photos" type="file" accept="image/*" multiple />
+                <Input
+                  id="photos"
+                  name="photos"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={async (e) => {
+                    setPhotosError(false);
+                    if (!(await shrinkFileInput(e.currentTarget))) setPhotosError(true);
+                  }}
+                />
+                {photosError && <p role="alert" className="text-xs text-destructive">{t("photosTooLarge")}</p>}
                 <p className="text-xs text-muted-foreground">{t("photosHint")}</p>
               </div>
               {state.error && <p className="text-sm text-destructive">{state.error}</p>}

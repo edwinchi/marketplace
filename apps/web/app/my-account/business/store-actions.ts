@@ -5,10 +5,9 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { MAX_STORE_PHOTOS, MAX_STORES, WEEKDAYS, isTime, safeMapsUrl, type OpeningHours } from "@/lib/business-stores";
-import { safeDocumentExt, safeImageExt } from "@/lib/upload-safety";
+import { DOCUMENT_TYPES, safeImageExt } from "@/lib/upload-safety";
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
-const MAX_DOC_BYTES = 10 * 1024 * 1024;
 
 // Where to send the seller back to: the Settings page or the Business page.
 function back(formData: FormData, status: string): never {
@@ -88,13 +87,16 @@ export async function saveStore(formData: FormData) {
       name: text(formData, "name", 80) || null,
       maps_url: safeMapsUrl(text(formData, "maps_url", 500)),
     };
-    const doc = formData.get("registration_doc");
-    const docExt = doc instanceof File ? safeDocumentExt(doc, MAX_DOC_BYTES) : null;
-    if (doc instanceof File && docExt) {
-      const ext = docExt;
-      const key = `${user.id}/stores/${storeId}/registration-${Date.now()}.${ext}`;
-      const { error: docErr } = await supabase.storage.from("business-docs").upload(key, doc, { contentType: doc.type, upsert: false });
-      if (!docErr) {
+    // The document was uploaded from the browser (store-form.tsx) into the seller's own folder; only
+    // a path of exactly that shape, in this user's folder, that really exists there, is accepted.
+    const docKey = text(formData, "registration_doc_key", 300);
+    const docName = docKey.split("/").pop() ?? "";
+    const exts = [...new Set(Object.values(DOCUMENT_TYPES))].join("|");
+    const docShape = new RegExp(`^${user.id}/stores/docs/registration-\\d+\\.(${exts})$`);
+    if (docShape.test(docKey)) {
+      const key = docKey;
+      const { data: found } = await supabase.storage.from("business-docs").list(`${user.id}/stores/docs`, { search: docName });
+      if (found?.some((f) => f.name === docName)) {
         const { data: old } = await supabase.from("business_stores").select("registration_doc_path").eq("id", storeId).maybeSingle();
         if (old?.registration_doc_path) await supabase.storage.from("business-docs").remove([old.registration_doc_path]);
         extras.registration_doc_path = key;
