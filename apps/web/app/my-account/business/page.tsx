@@ -7,6 +7,9 @@ import { startBusinessCheckout } from "@/app/my-account/business/checkout-action
 import { openBillingPortal } from "@/app/my-account/ai-features/checkout-action";
 import { getStripe, BUSINESS_PRICE_ID, getPriceDisplay } from "@/lib/stripe";
 import { buttonVariants, Button } from "@/components/ui/button";
+import { StoreForm } from "@/components/business/store-form";
+import { MAX_STORES, normalizeHours, type BusinessStore } from "@/lib/business-stores";
+import { resolveMediaUrl } from "@/lib/media";
 
 // v1 scope, deliberately: a paid, visible "Business" badge for professional sellers (wholesalers,
 // dealerships) layered on the free, self-declared account_type='business' flag that already exists
@@ -23,11 +26,11 @@ const paymentsConfigured = !!BUSINESS_PRICE_ID;
 export default async function BusinessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ checkout?: string; error?: string }>;
+  searchParams: Promise<{ checkout?: string; error?: string; store?: string }>;
 }) {
   const { profile } = await getCurrentUserAndProfileForRender();
   if (!profile) redirect("/login");
-  const { checkout, error } = await searchParams;
+  const { checkout, error, store: storeResult } = await searchParams;
 
   const supabase = await createClient();
   const stripe = getStripe();
@@ -36,6 +39,20 @@ export default async function BusinessPage({
     stripe && BUSINESS_PRICE_ID ? getPriceDisplay(stripe, BUSINESS_PRICE_ID) : Promise.resolve(null),
   ]);
   const isBusinessAccount = row?.account_type === "business";
+  // Store addresses (20260101010600); empty until that migration has run.
+  const { data: storeRows } = isBusinessAccount
+    ? await supabase.from("business_stores").select("id, region, city, address, directions, opening_hours, timezone, photo_keys").eq("profile_id", profile.id).order("sort_order").order("created_at")
+    : { data: null };
+  const stores: BusinessStore[] = (storeRows ?? []).map((r) => ({ ...r, opening_hours: normalizeHours(r.opening_hours) }));
+  const photoUrls = Object.fromEntries(stores.flatMap((st) => st.photo_keys).map((k) => [k, resolveMediaUrl(k, process.env.NEXT_PUBLIC_SUPABASE_URL!)]));
+  const STORE_MESSAGES: Record<string, string> = {
+    saved: "Store saved — it now shows on your ads.",
+    deleted: "Store removed.",
+    missing: "Please fill in the city and the address.",
+    limit: `You can add up to ${MAX_STORES} stores.`,
+    "not-business": "Store addresses are for business accounts. Switch your seller type to Business in your profile first.",
+    failed: "Saving didn't work — please try again.",
+  };
   const isSubscribed = row?.business_subscription_status === "active";
 
   return (
@@ -134,6 +151,40 @@ export default async function BusinessPage({
       {isBusinessAccount && !paymentsConfigured && (
         <p className="text-sm text-muted-foreground">The Business subscription is coming soon — check back here.</p>
       )}
+
+      <section id="store-address" className="scroll-mt-24 rounded-2xl border p-5">
+        <h2 className="text-lg font-semibold">Store address</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Show buyers where to find you: your address, directions, opening hours and photos of your shop appear on every ad
+          you post, with &ldquo;Open now&rdquo; when you&apos;re open.
+        </p>
+        {storeResult && STORE_MESSAGES[storeResult] && (
+          <p className={`mt-3 rounded-lg px-3 py-2 text-sm ${storeResult === "saved" || storeResult === "deleted" ? "bg-[#008848]/10 text-[#046637]" : "bg-destructive/10 text-destructive"}`}>
+            {STORE_MESSAGES[storeResult]}
+          </p>
+        )}
+        {isBusinessAccount ? (
+          <div className="mt-4 flex flex-col gap-4">
+            {stores.map((st) => (
+              <StoreForm key={st.id} store={st} photoUrls={photoUrls} />
+            ))}
+            {stores.length < MAX_STORES && (
+              <div>
+                <p className="mb-2 text-sm font-medium">{stores.length ? "Add another store" : "Add your store"}</p>
+                <StoreForm />
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="mt-3 text-sm">
+            Store addresses are for business sellers.{" "}
+            <Link href="/my-account/profile/edit" className="underline">
+              Set your seller type to Business
+            </Link>{" "}
+            to add yours.
+          </p>
+        )}
+      </section>
 
       <Link href="/my-account/profile" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
         Back to profile

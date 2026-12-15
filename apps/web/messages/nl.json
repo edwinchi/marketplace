@@ -237,7 +237,11 @@
     "shareEmail": "E-mail",
     "mapTitle": "Kaart van {place}",
     "photoMore": "nog {count} foto's",
-    "photoMoreLabel": "foto's"
+    "photoMoreLabel": "foto's",
+    "storeAddress": "Winkeladres",
+    "openNow": "Nu open",
+    "closedNow": "Nu gesloten",
+    "viewOnMap": "Bekijk op kaart"
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",

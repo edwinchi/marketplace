@@ -39,6 +39,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_stores: {
+        Row: {
+          address: string
+          city: string
+          created_at: string
+          directions: string | null
+          id: string
+          opening_hours: Json
+          photo_keys: string[]
+          profile_id: string
+          region: string | null
+          sort_order: number
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          city: string
+          created_at?: string
+          directions?: string | null
+          id?: string
+          opening_hours?: Json
+          photo_keys?: string[]
+          profile_id: string
+          region?: string | null
+          sort_order?: number
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          created_at?: string
+          directions?: string | null
+          id?: string
+          opening_hours?: Json
+          photo_keys?: string[]
+          profile_id?: string
+          region?: string | null
+          sort_order?: number
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_stores_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           key: string

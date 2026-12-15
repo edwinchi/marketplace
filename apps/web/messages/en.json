@@ -237,7 +237,11 @@
     "shareEmail": "E-mail",
     "mapTitle": "Map of {place}",
     "photoMore": "{count} more photos",
-    "photoMoreLabel": "images"
+    "photoMoreLabel": "images",
+    "storeAddress": "Store address",
+    "openNow": "Open now",
+    "closedNow": "Closed now",
+    "viewOnMap": "View on map"
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",

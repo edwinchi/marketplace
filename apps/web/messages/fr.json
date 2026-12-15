@@ -237,7 +237,11 @@
     "shareEmail": "E-mail",
     "mapTitle": "Carte de {place}",
     "photoMore": "{count} photos de plus",
-    "photoMoreLabel": "photos"
+    "photoMoreLabel": "photos",
+    "storeAddress": "Adresse du magasin",
+    "openNow": "Ouvert",
+    "closedNow": "Fermé",
+    "viewOnMap": "Voir sur la carte"
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",

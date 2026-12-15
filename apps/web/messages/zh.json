@@ -237,7 +237,11 @@
     "shareEmail": "邮件",
     "mapTitle": "{place}地图",
     "photoMore": "还有 {count} 张照片",
-    "photoMoreLabel": "张照片"
+    "photoMoreLabel": "张照片",
+    "storeAddress": "店铺地址",
+    "openNow": "营业中",
+    "closedNow": "已打烊",
+    "viewOnMap": "在地图上查看"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",

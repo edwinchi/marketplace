@@ -46,6 +46,8 @@ import { getPriceCheck } from "@/lib/price-check";
 import { getListingChips } from "@/lib/listing-chips";
 import { WhatsAppButton } from "@/components/listings/whatsapp-button";
 import { RequestCallbackButton } from "@/components/listings/request-callback-button";
+import { StoreAddressBlock } from "@/components/business/store-address-block";
+import { normalizeHours, type BusinessStore } from "@/lib/business-stores";
 import { LISTING_TRANSLATION_TARGETS, type ListingTranslationTarget } from "@/lib/listing-translations";
 
 // Drives the rich preview card WhatsApp/Facebook/X/iMessage/Slack generate when someone shares a
@@ -418,7 +420,8 @@ export default async function ListingPage({
   // server, so reading the clock can't give results that differ between renders.
   const postedAt = new Date(listing.published_at ?? listing.created_at);
   // eslint-disable-next-line react-hooks/purity
-  const minutesAgo = Math.max(1, Math.round((Date.now() - postedAt.getTime()) / 60_000));
+  const postedNow = new Date(Date.now());
+  const minutesAgo = Math.max(1, Math.round((postedNow.getTime() - postedAt.getTime()) / 60_000));
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const postedAgo =
     minutesAgo < 60
@@ -432,6 +435,11 @@ export default async function ListingPage({
   const shareUrl = `https://marketitnow.net${listingPath}`;
   const negotiable = listing.offers_allowed || listing.price_type === "bidding";
   const isBusinessSeller = seller?.account_type === "business" || seller?.business_subscription_status === "active";
+  // A business seller's store addresses (20260101010600); none until the seller adds them.
+  const { data: storeRows } = isBusinessSeller
+    ? await supabase.from("business_stores").select("id, region, city, address, directions, opening_hours, timezone, photo_keys").eq("profile_id", listing.seller_id).order("sort_order").order("created_at")
+    : { data: null };
+  const stores: BusinessStore[] = (storeRows ?? []).map((r) => ({ ...r, opening_hours: normalizeHours(r.opening_hours) }));
   const chip = "inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/75";
 
   return (
@@ -494,6 +502,8 @@ export default async function ListingPage({
                   ))}
                 </dl>
               )}
+
+              <StoreAddressBlock stores={stores} now={postedNow} />
 
               {placeLabel && (
                 <div className="border-t pt-4">

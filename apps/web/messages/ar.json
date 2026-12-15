@@ -237,7 +237,11 @@
     "shareEmail": "البريد",
     "mapTitle": "خريطة {place}",
     "photoMore": "{count} صور إضافية",
-    "photoMoreLabel": "صور"
+    "photoMoreLabel": "صور",
+    "storeAddress": "عنوان المتجر",
+    "openNow": "مفتوح الآن",
+    "closedNow": "مغلق الآن",
+    "viewOnMap": "عرض على الخريطة"
   },
   "Home": {
     "metaTitle": "بيع وشراء السيارات والإلكترونيات والأثاث والمزيد",
