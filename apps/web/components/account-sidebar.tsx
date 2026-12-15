@@ -3,23 +3,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { User, Heart, Handshake, List, LogOut, Search, UserCheck, Eye, Receipt, Sparkles, BarChart3 } from "lucide-react";
+import { User, Heart, Handshake, List, LogOut, Search, UserCheck, Eye, Receipt, Sparkles, BarChart3, Store, MessageSquareHeart, Users, LineChart, Settings, CircleHelp, Coins } from "lucide-react";
 import { signOut } from "@/app/auth/signout/actions";
 import { Button } from "@/components/ui/button";
 
 const NAV_GROUPS = [
   {
-    groupKey: "account" as const,
-    items: [
-      { href: "/my-account/profile", key: "profile" as const, icon: User },
-      { href: "/my-account/ai-features", key: "aiFeatures" as const, icon: Sparkles },
-    ],
-  },
-  {
     groupKey: "selling" as const,
     items: [
       { href: "/my-account/my-listings", key: "myListings" as const, icon: List },
+      { href: "/my-account/performance", key: "performance" as const, icon: LineChart },
+      { href: "/my-account/feedback", key: "feedback" as const, icon: MessageSquareHeart },
+      { href: "/my-account/followers", key: "followers" as const, icon: Users },
       { href: "/my-account/seller-insights", key: "sellerInsights" as const, icon: BarChart3 },
+      { href: "/my-account/business", key: "business" as const, icon: Store },
+    ],
+  },
+  {
+    groupKey: "account" as const,
+    items: [
+      { href: "/my-account/profile", key: "profile" as const, icon: User },
+      { href: "/settings", key: "settings" as const, icon: Settings },
+      { href: "/my-account/referrals", key: "makeMoney" as const, icon: Coins },
+      { href: "/my-account/ai-features", key: "aiFeatures" as const, icon: Sparkles },
+      { href: "/help", key: "faq" as const, icon: CircleHelp },
     ],
   },
   {
@@ -37,12 +44,13 @@ const NAV_GROUPS = [
 
 // Client Component specifically so usePathname() can drive the active-state highlight — the
 // layout itself stays a Server Component for the auth check.
-export function AccountSidebar() {
+export function AccountSidebar({ card }: { card?: React.ReactNode }) {
   const pathname = usePathname();
   const t = useTranslations("AccountSidebar");
 
   return (
     <>
+      {card}
       <nav className="flex flex-col gap-5">
         {NAV_GROUPS.map((group) => (
           <div key={group.groupKey}>

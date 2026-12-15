@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronRight, Clock, MapPin, Store } from "lucide-react";
-import { isOpenNow, summarizeHours, type BusinessStore } from "@/lib/business-stores";
+import { isOpenNow, safeMapsUrl, summarizeHours, type BusinessStore } from "@/lib/business-stores";
 import { resolveMediaUrl } from "@/lib/media";
 
 const PHOTOS_SHOWN = 3;
@@ -38,6 +38,7 @@ export async function StoreAddressBlock({ stores, now }: { stores: BusinessStore
                   ))}
                 </div>
               )}
+              {store.name && <p className="text-base font-semibold">{store.name}</p>}
               {place && (
                 <p className="flex items-center gap-1.5 font-medium">
                   <MapPin className="size-4 shrink-0" />
@@ -54,7 +55,7 @@ export async function StoreAddressBlock({ stores, now }: { stores: BusinessStore
                 </p>
               )}
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
+                href={safeMapsUrl(store.maps_url) ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-fit items-center gap-1 font-medium text-[#008200] hover:underline"

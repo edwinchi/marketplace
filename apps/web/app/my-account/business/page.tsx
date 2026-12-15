@@ -8,7 +8,9 @@ import { openBillingPortal } from "@/app/my-account/ai-features/checkout-action"
 import { getStripe, BUSINESS_PRICE_ID, getPriceDisplay } from "@/lib/stripe";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { StoreForm } from "@/components/business/store-form";
-import { MAX_STORES, normalizeHours, type BusinessStore } from "@/lib/business-stores";
+import { MAX_STORES, type BusinessStore } from "@/lib/business-stores";
+import { loadStores } from "@/lib/load-stores";
+import { getLabels } from "@/lib/labels";
 import { resolveMediaUrl } from "@/lib/media";
 
 // v1 scope, deliberately: a paid, visible "Business" badge for professional sellers (wholesalers,
@@ -40,10 +42,8 @@ export default async function BusinessPage({
   ]);
   const isBusinessAccount = row?.account_type === "business";
   // Store addresses (20260101010600); empty until that migration has run.
-  const { data: storeRows } = isBusinessAccount
-    ? await supabase.from("business_stores").select("id, region, city, address, directions, opening_hours, timezone, photo_keys").eq("profile_id", profile.id).order("sort_order").order("created_at")
-    : { data: null };
-  const stores: BusinessStore[] = (storeRows ?? []).map((r) => ({ ...r, opening_hours: normalizeHours(r.opening_hours) }));
+  const stores: BusinessStore[] = isBusinessAccount ? await loadStores(supabase, profile.id) : [];
+  const storeLabels = await getLabels("Stores");
   const photoUrls = Object.fromEntries(stores.flatMap((st) => st.photo_keys).map((k) => [k, resolveMediaUrl(k, process.env.NEXT_PUBLIC_SUPABASE_URL!)]));
   const STORE_MESSAGES: Record<string, string> = {
     saved: "Store saved — it now shows on your ads.",
@@ -99,7 +99,7 @@ export default async function BusinessPage({
               The Business badge is for accounts marked as a business — free to switch, no commitment.
             </p>
           </div>
-          <Link href="/my-account/profile/edit" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <Link href="/settings" className={buttonVariants({ variant: "outline", size: "sm" })}>
             Edit account type
           </Link>
         </div>
@@ -166,19 +166,19 @@ export default async function BusinessPage({
         {isBusinessAccount ? (
           <div className="mt-4 flex flex-col gap-4">
             {stores.map((st) => (
-              <StoreForm key={st.id} store={st} photoUrls={photoUrls} />
+              <StoreForm key={st.id} store={st} photoUrls={photoUrls} labels={storeLabels} />
             ))}
             {stores.length < MAX_STORES && (
               <div>
                 <p className="mb-2 text-sm font-medium">{stores.length ? "Add another store" : "Add your store"}</p>
-                <StoreForm />
+                <StoreForm labels={storeLabels} />
               </div>
             )}
           </div>
         ) : (
           <p className="mt-3 text-sm">
             Store addresses are for business sellers.{" "}
-            <Link href="/my-account/profile/edit" className="underline">
+            <Link href="/settings" className="underline">
               Set your seller type to Business
             </Link>{" "}
             to add yours.

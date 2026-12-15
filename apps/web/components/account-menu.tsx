@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronDown, User, List, Heart, Handshake, Search, UserCheck, Eye, Star, LogOut } from "lucide-react";
+import { ChevronDown, User, List, Heart, Handshake, Search, UserCheck, Eye, LogOut, Store, MessageSquareHeart, LineChart, Settings } from "lucide-react";
 import { signOut } from "@/app/auth/signout/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 const MENU_ITEMS = [
+  { href: "/my-account/feedback", key: "feedback" as const, icon: MessageSquareHeart },
+  { href: "/my-account/performance", key: "performance" as const, icon: LineChart },
+  { href: "/settings", key: "settings" as const, icon: Settings },
   { href: "/my-account/profile", key: "profile" as const, icon: User },
   { href: "/my-account/my-listings", key: "myListings" as const, icon: List },
   { href: "/my-account/favorites", key: "favorites" as const, icon: Heart },
@@ -15,10 +18,9 @@ const MENU_ITEMS = [
   { href: "/my-account/saved-searches", key: "savedSearches" as const, icon: Search },
   { href: "/my-account/favorite-sellers", key: "preferredSellers" as const, icon: UserCheck },
   { href: "/my-account/recently-viewed", key: "recentlyViewed" as const, icon: Eye },
-  { href: "/experiences/my-reviews", key: "myExperiences" as const, icon: Star },
 ];
 
-export function AccountMenu({ name }: { name: string }) {
+export function AccountMenu({ name, username }: { name: string; username?: string }) {
   const t = useTranslations("AccountMenu");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -55,6 +57,18 @@ export function AccountMenu({ name }: { name: string }) {
       {open && (
         <div className="absolute top-full right-0 z-20 mt-2 w-56 rounded-xl border bg-background p-1.5 shadow-lg">
           <ul className="flex flex-col">
+            {username && (
+              <li>
+                <Link
+                  href={`/shop/${username}`}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-[#008848]/10 hover:text-brand-green"
+                >
+                  <Store className="size-4 text-brand-green" />
+                  {t("myShop")}
+                </Link>
+              </li>
+            )}
             {MENU_ITEMS.map((item) => (
               <li key={item.href}>
                 <Link

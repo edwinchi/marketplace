@@ -50,7 +50,11 @@
     "preferredSellers": "常用卖家",
     "recentlyViewed": "最近浏览",
     "myExperiences": "我的评价",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "myShop": "我的店铺",
+    "feedback": "评价",
+    "performance": "表现",
+    "settings": "设置"
   },
   "AccountSidebar": {
     "account": "账户",
@@ -66,7 +70,14 @@
     "preferredSellers": "常用卖家",
     "recentlyViewed": "最近浏览",
     "transactions": "交易记录",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "performance": "表现",
+    "feedback": "评价",
+    "followers": "关注者",
+    "business": "商家",
+    "settings": "设置",
+    "makeMoney": "赚钱",
+    "faq": "常见问题"
   },
   "Auth": {
     "logIn": "登录",
@@ -241,7 +252,8 @@
     "storeAddress": "店铺地址",
     "openNow": "营业中",
     "closedNow": "已打烊",
-    "viewOnMap": "在地图上查看"
+    "viewOnMap": "在地图上查看",
+    "chatsOff": "该卖家已关闭聊天。"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",
@@ -873,5 +885,252 @@
         }
       ]
     }
+  },
+  "Settings": {
+    "copy": "复制",
+    "copied": "已复制",
+    "copyFallback": "复制此链接：",
+    "nav": {
+      "title": "设置",
+      "personal": "个人资料",
+      "business": "商家信息",
+      "company": "公司名称、简介和链接",
+      "stores": "店铺地址和营业时间",
+      "delivery": "我的配送",
+      "phone": "电话号码",
+      "email": "更改邮箱",
+      "language": "更改语言",
+      "chats": "关闭聊天",
+      "feedback": "关闭评价",
+      "notifications": "管理通知",
+      "password": "更改密码",
+      "delete": "永久删除我的账户",
+      "logout": "退出登录"
+    },
+    "status": {
+      "saved": "已保存",
+      "deleted": "已删除",
+      "failed": "操作未成功，请重试。",
+      "missing": "请填写必填项。",
+      "invalid": "请检查您输入的内容。",
+      "photo": "照片无法保存。请使用小于 5 MB 的 JPG、PNG 或 WEBP 图片。",
+      "short": "新密码至少需要 8 个字符。",
+      "mismatch": "两次输入的新密码不一致。",
+      "wrong": "当前密码不正确。",
+      "fee": "请以数字填写配送费。",
+      "limit": "您已达到店铺数量上限。",
+      "not-business": "店铺地址仅适用于商家账户。请先将卖家类型改为商家。"
+    },
+    "personal": {
+      "title": "个人资料",
+      "name": "姓名",
+      "nameHint": "显示在您的广告、店铺和消息中。",
+      "country": "国家",
+      "countryPlaceholder": "选择您的国家",
+      "city": "城市或地区",
+      "sellerType": "卖家类型",
+      "private": "个人卖家",
+      "privateHint": "您偶尔出售自己的物品。",
+      "businessType": "商家卖家",
+      "businessHint": "您以公司或职业身份销售。",
+      "sellerTypeNote": "买家有权知道自己是否从商家购买。一旦选择商家，就不能再改回个人。",
+      "save": "保存",
+      "changePhoto": "更换照片",
+      "removePhoto": "删除照片",
+      "photoHint": "JPG、PNG 或 WEBP，最大 5 MB。显示在您的广告和店铺中。"
+    },
+    "phone": {
+      "title": "电话号码",
+      "intro": "已登录的买家可以在您的广告上点击查看您的号码。未登录的访客永远看不到。",
+      "label": "电话号码",
+      "hint": "请包含国家代码，例如 +234 或 +31。",
+      "whatsapp": "在我的广告上显示 WhatsApp 按钮",
+      "whatsappHint": "已登录的买家可以与您打开 WhatsApp 聊天。页面上不会显示您的号码。",
+      "save": "保存"
+    },
+    "company": {
+      "title": "公司名称、简介和链接",
+      "name": "商家名称",
+      "about": "公司简介",
+      "aboutPlaceholder": "您卖什么、经营多久、有什么不同……",
+      "website": "网站",
+      "shopLink": "您的店铺链接",
+      "shopLinkHint": "分享到社交媒体、WhatsApp 状态或名片上。",
+      "save": "保存"
+    },
+    "language": {
+      "title": "更改语言",
+      "intro": "MarketitNow、您的邮件和通知将使用此语言。",
+      "save": "保存"
+    },
+    "chats": {
+      "title": "关闭聊天",
+      "label": "关闭聊天",
+      "hint": "买家无法与您发起新的聊天。如果您添加了号码，他们仍可以给您打电话或使用 WhatsApp。已有的聊天保持开放。",
+      "save": "保存"
+    },
+    "feedback": {
+      "title": "关闭评价",
+      "label": "关闭评价",
+      "hint": "任何人都无法在您的资料上留下新评价。已有评价仍然可见。",
+      "save": "保存"
+    },
+    "password": {
+      "title": "更改密码",
+      "current": "当前密码",
+      "new": "新密码",
+      "confirm": "再次输入新密码",
+      "hint": "至少 8 个字符。请使用在其他地方未使用过的密码。",
+      "save": "更改密码",
+      "forgot": "忘记当前密码？"
+    },
+    "delete": {
+      "title": "永久删除我的账户",
+      "intro": "您可以先下载一份数据副本。删除账户会让您退出登录、删除您的资料并停止您的广告。此操作无法撤销。"
+    }
+  },
+  "Stores": {
+    "title": "店铺地址和营业时间",
+    "intro": "告诉买家在哪里找到您。您的店铺会显示在您发布的每条广告和店铺页面上，营业时显示“营业中”。",
+    "businessOnly": "店铺地址仅适用于商家卖家。",
+    "switchToBusiness": "将卖家类型设为商家",
+    "addStore": "添加店铺",
+    "photos": "添加照片（最多 {max} 张）",
+    "keep": "保留",
+    "addPhotos": "添加照片",
+    "photosHint": "第一张照片为封面。JPG、PNG、HEIC 或 WEBP，每张最大 8 MB。",
+    "name": "店铺名称",
+    "namePlaceholder": "店铺 1",
+    "region": "州 / 地区",
+    "city": "城市或地区",
+    "address": "地址",
+    "directions": "如何找到您的提示",
+    "directionsPlaceholder": "从中央市场过来，在药店后右转",
+    "mapsLink": "Google 地图链接",
+    "mapsHint": "在 Google 地图中找到您的店铺，点击“分享”，然后把链接粘贴到这里。",
+    "hours": "营业时间",
+    "workingDays": "营业日",
+    "opens": "{day}开门时间",
+    "closes": "{day}关门时间",
+    "registration": "商业登记文件",
+    "registrationHint": "例如您的 CAC 证书或商会（KVK）登记摘录。仅您和 MarketitNow 团队可见。PDF 或图片，最大 10 MB。",
+    "registrationOnFile": "文件已收到",
+    "save": "保存",
+    "add": "添加店铺",
+    "remove": "删除"
+  },
+  "Delivery": {
+    "title": "配送",
+    "intro": "告诉买家您配送到哪里、需要多久以及费用。您的配送选项会显示在店铺页面上。",
+    "name": "配送选项名称",
+    "namePlaceholder": "我的所有商品",
+    "region": "地区",
+    "regionPlaceholder": "拉各斯州，或尼日利亚全境",
+    "days": "配送需要几天？",
+    "from": "从",
+    "to": "到",
+    "daysRange": "{from, plural, =0 {当天} other {{from}–{to} 天}}",
+    "fee": "您收取配送费吗？",
+    "free": "免费配送",
+    "fixed": "固定费用",
+    "varies": "视订单而定",
+    "amount": "费用",
+    "save": "保存",
+    "edit": "编辑",
+    "delete": "删除",
+    "add": "添加配送选项"
+  },
+  "AccountCard": {
+    "settings": "设置",
+    "newHere": "MarketitNow 新用户",
+    "memberSince": "{date}加入",
+    "addPhone": "添加电话号码",
+    "myShop": "我的店铺"
+  },
+  "FeedbackPage": {
+    "title": "评价",
+    "average": "{avg} / 5，共 {count} 条评价",
+    "received": "收到的 ({count})",
+    "sent": "给出的 ({count})",
+    "disabledNote": "评价已关闭：任何人都无法给您留下新评价。",
+    "disabledLink": "更改",
+    "emptySent": "您还没有给出任何评价。",
+    "emptyReceived": "还没有评价。",
+    "askCustomers": "请您的客户为您留下评价。复制您的链接并发送给他们。",
+    "copyLink": "复制我的链接",
+    "linkNote": "只有与您聊过天或从您这里购买过的人才能留下评价。",
+    "stars": "{count} / 5 星"
+  },
+  "Followers": {
+    "title": "关注者",
+    "followers": "关注您的人",
+    "recent": "{count, plural, =0 {最近 30 天没有新关注者} other {最近 30 天新增 # 位}}",
+    "following": "您关注的卖家",
+    "seeFollowing": "查看您关注的人",
+    "privacy": "在 MarketitNow 上关注卖家是私密的，因此您只能看到有多少人关注您，而不是具体是谁。",
+    "howToGrow": "关注者会收到您新广告的通知。分享您的店铺链接并保持广告更新，以获得更多关注者。"
+  },
+  "Performance": {
+    "title": "表现",
+    "period": "时间段",
+    "daily": "按天",
+    "weekly": "按周",
+    "monthly": "按月",
+    "metrics": {
+      "views": "浏览量",
+      "visitors": "访客",
+      "phoneViews": "号码查看",
+      "chats": "新聊天",
+      "saves": "收藏",
+      "offers": "出价"
+    },
+    "per": {
+      "daily": "（每天）",
+      "weekly": "（每周）",
+      "monthly": "（每月）"
+    },
+    "chartTitle": "{metric}{period}",
+    "help": {
+      "views": "您的广告被打开的次数（不计您自己的访问）。",
+      "visitors": "打开您广告的不同访客人数。",
+      "phoneViews": "已登录买家查看您电话号码的次数。",
+      "chats": "买家就您的广告发起的新对话。",
+      "saves": "买家收藏您广告的次数。",
+      "offers": "买家对您的广告提出的报价。"
+    },
+    "trackedFrom": "自 {date} 开始按天统计。",
+    "table": "以表格显示",
+    "date": "日期",
+    "openChats": "打开我的聊天",
+    "insights": "更快售出的建议"
+  },
+  "Shop": {
+    "metaTitle": "{name} - MarketitNow",
+    "metaDescription": "{name} 在 MarketitNow 上的广告、店铺和评价。",
+    "newHere": "MarketitNow 新用户",
+    "memberSince": "{date}加入",
+    "business": "商家",
+    "lastSeen": {
+      "today": "今天活跃",
+      "week": "本周活跃",
+      "month": "本月活跃"
+    },
+    "followers": "{count, plural, =0 {还没有关注者} other {# 位关注者}}",
+    "rating": "{avg} / 5（{count} 条评价）",
+    "noFeedback": "还没有评价",
+    "editShop": "编辑我的店铺",
+    "follow": "关注",
+    "following": "已关注",
+    "chatsOff": "该卖家已关闭聊天",
+    "about": "简介",
+    "delivery": "配送",
+    "days": "{from, plural, =0 {当天} other {{from}–{to} 天}}",
+    "free": "免费",
+    "feeVaries": "费用视订单而定",
+    "ads": "广告 ({count})",
+    "noAds": "该卖家目前没有广告。",
+    "feedback": "评价",
+    "leaveFeedback": "留下评价",
+    "allFeedback": "查看所有评价"
   }
 }

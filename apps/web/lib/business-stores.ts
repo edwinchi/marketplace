@@ -15,7 +15,30 @@ export type BusinessStore = {
   opening_hours: OpeningHours;
   timezone: string;
   photo_keys: string[];
+  // From 20260101010700 (read best-effort with storeExtras below).
+  name?: string | null;
+  maps_url?: string | null;
+  has_registration_doc?: boolean;
 };
+
+// Google Maps share links only (maps.app.goo.gl, goo.gl/maps, google.<tld>/maps): anything else
+// is dropped, so a store can't link buyers to an arbitrary site from the ad page.
+export function safeMapsUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const u = new URL(raw.trim());
+    if (u.protocol !== "https:") return null;
+    const host = u.hostname.toLowerCase();
+    const ok =
+      host === "maps.app.goo.gl" ||
+      (host === "goo.gl" && u.pathname.startsWith("/maps")) ||
+      (/^(www\.)?google\.[a-z.]{2,6}$/.test(host) && u.pathname.startsWith("/maps")) ||
+      /^maps\.google\.[a-z.]{2,6}$/.test(host);
+    return ok ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 export const MAX_STORES = 3;
 export const MAX_STORE_PHOTOS = 4;

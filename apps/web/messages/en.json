@@ -50,7 +50,11 @@
     "preferredSellers": "Preferred sellers",
     "recentlyViewed": "Recently viewed",
     "myExperiences": "My experiences",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "myShop": "My shop",
+    "feedback": "Feedback",
+    "performance": "Performance",
+    "settings": "Settings"
   },
   "AccountSidebar": {
     "account": "Account",
@@ -66,7 +70,14 @@
     "preferredSellers": "Preferred sellers",
     "recentlyViewed": "Recently viewed",
     "transactions": "Transactions",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "performance": "Performance",
+    "feedback": "Feedback",
+    "followers": "Followers",
+    "business": "Business",
+    "settings": "Settings",
+    "makeMoney": "Make money",
+    "faq": "Frequently asked questions"
   },
   "Auth": {
     "logIn": "Log in",
@@ -241,7 +252,8 @@
     "storeAddress": "Store address",
     "openNow": "Open now",
     "closedNow": "Closed now",
-    "viewOnMap": "View on map"
+    "viewOnMap": "View on map",
+    "chatsOff": "This seller has turned off chats."
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",
@@ -873,5 +885,252 @@
         }
       ]
     }
+  },
+  "Settings": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFallback": "Copy this link:",
+    "nav": {
+      "title": "Settings",
+      "personal": "Personal details",
+      "business": "Business details",
+      "company": "Company name, description & links",
+      "stores": "Store address and business hours",
+      "delivery": "My delivery",
+      "phone": "Phone number",
+      "email": "Change email",
+      "language": "Change language",
+      "chats": "Disable chats",
+      "feedback": "Disable feedback",
+      "notifications": "Manage notifications",
+      "password": "Change password",
+      "delete": "Delete my account permanently",
+      "logout": "Log out"
+    },
+    "status": {
+      "saved": "Saved",
+      "deleted": "Deleted",
+      "failed": "That didn't work. Please try again.",
+      "missing": "Please fill in the required fields.",
+      "invalid": "Please check what you entered.",
+      "photo": "The photo couldn't be saved. Use a JPG, PNG or WEBP image under 5 MB.",
+      "short": "Your new password needs at least 8 characters.",
+      "mismatch": "The two new passwords don't match.",
+      "wrong": "Your current password isn't right.",
+      "fee": "Enter the delivery fee as a number.",
+      "limit": "You've reached the maximum number of stores.",
+      "not-business": "Store addresses are for business accounts. Switch your seller type to Business first."
+    },
+    "personal": {
+      "title": "Personal details",
+      "name": "Name",
+      "nameHint": "Shown on your ads, your shop and your messages.",
+      "country": "Country",
+      "countryPlaceholder": "Choose your country",
+      "city": "City or area",
+      "sellerType": "Seller type",
+      "private": "Private seller",
+      "privateHint": "You sell your own things now and then.",
+      "businessType": "Business seller",
+      "businessHint": "You sell as a company or as your trade.",
+      "sellerTypeNote": "Buyers have the right to know whether they buy from a business. Once you choose Business, you can't switch back to Private.",
+      "save": "Save",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "photoHint": "JPG, PNG or WEBP, up to 5 MB. Shown on your ads and your shop."
+    },
+    "phone": {
+      "title": "Phone number",
+      "intro": "Buyers who are signed in can tap to see your number on your ads. It is never shown to visitors who aren't signed in.",
+      "label": "Phone number",
+      "hint": "Include your country code, for example +234 or +31.",
+      "whatsapp": "Show a WhatsApp button on my ads",
+      "whatsappHint": "Signed-in buyers can open a WhatsApp chat with you. Your number itself isn't shown on the page.",
+      "save": "Save"
+    },
+    "company": {
+      "title": "Company name, description & links",
+      "name": "Business name",
+      "about": "About your company",
+      "aboutPlaceholder": "What you sell, since when, what makes you different…",
+      "website": "Website",
+      "shopLink": "Your shop link",
+      "shopLinkHint": "Share it on social media, in your WhatsApp status or on your business card.",
+      "save": "Save"
+    },
+    "language": {
+      "title": "Change language",
+      "intro": "MarketitNow, your emails and your notifications use this language.",
+      "save": "Save"
+    },
+    "chats": {
+      "title": "Disable chats",
+      "label": "Turn off chats",
+      "hint": "Buyers can't start new chats with you. They can still call you or use WhatsApp if you've added your number. Chats that already exist stay open.",
+      "save": "Save"
+    },
+    "feedback": {
+      "title": "Disable feedback",
+      "label": "Turn off feedback",
+      "hint": "Nobody can leave new feedback on your profile. Feedback you already have stays visible.",
+      "save": "Save"
+    },
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Repeat new password",
+      "hint": "At least 8 characters. Use a password you don't use anywhere else.",
+      "save": "Change password",
+      "forgot": "Forgot your current password?"
+    },
+    "delete": {
+      "title": "Delete my account permanently",
+      "intro": "You can download a copy of your data first. Deleting your account signs you out, removes your profile and stops your ads. This can't be undone."
+    }
+  },
+  "Stores": {
+    "title": "Store address and business hours",
+    "intro": "Show buyers where to find you. Your stores appear on every ad you post and on your shop page, with \"Open now\" when you're open.",
+    "businessOnly": "Store addresses are for business sellers.",
+    "switchToBusiness": "Set your seller type to Business",
+    "addStore": "Add store",
+    "photos": "Add photos (up to {max})",
+    "keep": "Keep",
+    "addPhotos": "Add photos",
+    "photosHint": "The first photo is the title picture. JPG, PNG, HEIC or WEBP, up to 8 MB each.",
+    "name": "Store name",
+    "namePlaceholder": "Store 1",
+    "region": "State / region",
+    "city": "City or area",
+    "address": "Address",
+    "directions": "Tips on how to find you",
+    "directionsPlaceholder": "Coming from Oshodi, stop at Yanitire and ask for Block 1",
+    "mapsLink": "Google Maps link",
+    "mapsHint": "In Google Maps, find your shop, tap Share and paste the link here.",
+    "hours": "Business hours",
+    "workingDays": "Working days",
+    "opens": "{day} opens",
+    "closes": "{day} closes",
+    "registration": "Business registration document",
+    "registrationHint": "For example your CAC certificate or Chamber of Commerce (KVK) extract. Kept private: only you and the MarketitNow team can see it. PDF or image, up to 10 MB.",
+    "registrationOnFile": "Document on file",
+    "save": "Save",
+    "add": "Add store",
+    "remove": "Delete"
+  },
+  "Delivery": {
+    "title": "Delivery",
+    "intro": "Tell buyers where you deliver, how long it takes and what it costs. Your delivery options show on your shop page.",
+    "name": "Name this delivery",
+    "namePlaceholder": "All my products",
+    "region": "Region",
+    "regionPlaceholder": "Lagos State, or All of Nigeria",
+    "days": "How many days does delivery take?",
+    "from": "From",
+    "to": "To",
+    "daysRange": "{from, plural, =0 {same day} other {{from}–{to} days}}",
+    "fee": "Do you charge a delivery fee?",
+    "free": "Free delivery",
+    "fixed": "Fixed fee",
+    "varies": "Depends on the order",
+    "amount": "Fee",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "add": "Add delivery option"
+  },
+  "AccountCard": {
+    "settings": "Settings",
+    "newHere": "New on MarketitNow",
+    "memberSince": "Member since {date}",
+    "addPhone": "Add phone number",
+    "myShop": "My shop"
+  },
+  "FeedbackPage": {
+    "title": "Feedback",
+    "average": "{avg} out of 5 from {count, plural, one {# review} other {# reviews}}",
+    "received": "Received ({count})",
+    "sent": "Sent ({count})",
+    "disabledNote": "Feedback is turned off: nobody can leave new feedback for you.",
+    "disabledLink": "Change",
+    "emptySent": "You haven't left any feedback yet.",
+    "emptyReceived": "There's no feedback yet.",
+    "askCustomers": "Ask your customers to leave feedback about you. Copy your link and send it to them.",
+    "copyLink": "Copy my link",
+    "linkNote": "Only people you've chatted with or sold to can leave feedback.",
+    "stars": "{count} out of 5 stars"
+  },
+  "Followers": {
+    "title": "Followers",
+    "followers": "People following you",
+    "recent": "{count, plural, =0 {No new followers in the last 30 days} one {# new in the last 30 days} other {# new in the last 30 days}}",
+    "following": "Sellers you follow",
+    "seeFollowing": "See who you follow",
+    "privacy": "Following a seller is private on MarketitNow, so you see how many people follow you, not who.",
+    "howToGrow": "Followers hear about your new ads. Share your shop link and keep your ads fresh to grow your following."
+  },
+  "Performance": {
+    "title": "Performance",
+    "period": "Period",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "metrics": {
+      "views": "Views",
+      "visitors": "Visitors",
+      "phoneViews": "Phone views",
+      "chats": "New chats",
+      "saves": "Saves",
+      "offers": "Offers"
+    },
+    "per": {
+      "daily": "per day",
+      "weekly": "per week",
+      "monthly": "per month"
+    },
+    "chartTitle": "{metric} {period}",
+    "help": {
+      "views": "How often your ads were opened (your own visits aren't counted).",
+      "visitors": "How many different people opened your ads.",
+      "phoneViews": "How often signed-in buyers revealed your phone number.",
+      "chats": "New conversations buyers started about your ads.",
+      "saves": "How often buyers saved one of your ads.",
+      "offers": "Price offers buyers made on your ads."
+    },
+    "trackedFrom": "Counted from {date}, when per-day tracking started.",
+    "table": "Show as a table",
+    "date": "Date",
+    "openChats": "Open my chats",
+    "insights": "Tips to sell faster"
+  },
+  "Shop": {
+    "metaTitle": "{name} on MarketitNow",
+    "metaDescription": "Ads, store and feedback of {name} on MarketitNow.",
+    "newHere": "New on MarketitNow",
+    "memberSince": "Member since {date}",
+    "business": "Business",
+    "lastSeen": {
+      "today": "Active today",
+      "week": "Active this week",
+      "month": "Active this month"
+    },
+    "followers": "{count, plural, =0 {No followers yet} one {# follower} other {# followers}}",
+    "rating": "{avg} out of 5 ({count, plural, one {# review} other {# reviews}})",
+    "noFeedback": "No feedback yet",
+    "editShop": "Edit my shop",
+    "follow": "Follow",
+    "following": "Following",
+    "chatsOff": "This seller has turned off chats",
+    "about": "About",
+    "delivery": "Delivery",
+    "days": "{from, plural, =0 {same day} other {{from}–{to} days}}",
+    "free": "free",
+    "feeVaries": "fee depends on the order",
+    "ads": "Ads ({count})",
+    "noAds": "This seller has no ads right now.",
+    "feedback": "Feedback",
+    "leaveFeedback": "Leave feedback",
+    "allFeedback": "See all feedback"
   }
 }

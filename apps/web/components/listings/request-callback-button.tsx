@@ -50,7 +50,7 @@ export function RequestCallbackButton({ listingId, title, signedIn }: { listingI
       {state === "phone" && (
         <p className="text-xs text-destructive">
           {t("callbackNeedPhone")}{" "}
-          <Link href="/my-account/profile/edit" className="underline">
+          <Link href="/settings" className="underline">
             {t("callbackAddPhone")}
           </Link>
         </p>

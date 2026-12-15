@@ -46,10 +46,13 @@ export type Database = {
           created_at: string
           directions: string | null
           id: string
+          maps_url: string | null
+          name: string | null
           opening_hours: Json
           photo_keys: string[]
           profile_id: string
           region: string | null
+          registration_doc_path: string | null
           sort_order: number
           timezone: string
           updated_at: string
@@ -60,10 +63,13 @@ export type Database = {
           created_at?: string
           directions?: string | null
           id?: string
+          maps_url?: string | null
+          name?: string | null
           opening_hours?: Json
           photo_keys?: string[]
           profile_id: string
           region?: string | null
+          registration_doc_path?: string | null
           sort_order?: number
           timezone?: string
           updated_at?: string
@@ -74,10 +80,13 @@ export type Database = {
           created_at?: string
           directions?: string | null
           id?: string
+          maps_url?: string | null
+          name?: string | null
           opening_hours?: Json
           photo_keys?: string[]
           profile_id?: string
           region?: string | null
+          registration_doc_path?: string | null
           sort_order?: number
           timezone?: string
           updated_at?: string
@@ -91,6 +100,75 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      delivery_options: {
+        Row: {
+          created_at: string
+          currency_code: string | null
+          days_from: number | null
+          days_to: number | null
+          fee_minor: number | null
+          fee_type: string
+          id: string
+          name: string
+          profile_id: string
+          region: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency_code?: string | null
+          days_from?: number | null
+          days_to?: number | null
+          fee_minor?: number | null
+          fee_type?: string
+          id?: string
+          name: string
+          profile_id: string
+          region: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency_code?: string | null
+          days_from?: number | null
+          days_to?: number | null
+          fee_minor?: number | null
+          fee_type?: string
+          id?: string
+          name?: string
+          profile_id?: string
+          region?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      listing_events: {
+        Row: {
+          created_at: string
+          id: number
+          kind: string
+          listing_id: string
+          seller_profile_id: string
+          viewer_key: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          kind: string
+          listing_id: string
+          seller_profile_id: string
+          viewer_key?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          kind?: string
+          listing_id?: string
+          seller_profile_id?: string
+          viewer_key?: string | null
+        }
+        Relationships: []
       }
       app_settings: {
         Row: {
@@ -1869,6 +1947,11 @@ export type Database = {
           business_subscription_current_period_end: string | null
           business_subscription_status: string
           auth_user_id: string
+          avatar_path: string | null
+          business_about: string | null
+          business_name: string | null
+          chats_disabled: boolean
+          reviews_disabled: boolean
           country_code: string | null
           created_at: string
           digital_invoice_opt_in: boolean
@@ -1915,6 +1998,11 @@ export type Database = {
           business_subscription_current_period_end?: string | null
           business_subscription_status?: string
           country_code?: string | null
+          avatar_path?: string | null
+          business_about?: string | null
+          business_name?: string | null
+          chats_disabled?: boolean
+          reviews_disabled?: boolean
           auth_user_id: string
           created_at?: string
           digital_invoice_opt_in?: boolean
@@ -1961,6 +2049,11 @@ export type Database = {
           business_subscription_current_period_end?: string | null
           business_subscription_status?: string
           country_code?: string | null
+          avatar_path?: string | null
+          business_about?: string | null
+          business_name?: string | null
+          chats_disabled?: boolean
+          reviews_disabled?: boolean
           auth_user_id?: string
           created_at?: string
           digital_invoice_opt_in?: boolean
@@ -2400,6 +2493,13 @@ export type Database = {
           phone_verified: boolean
           last_seen: string | null
           whatsapp_enabled: boolean
+          avatar_path: string | null
+          business_name: string | null
+          business_about: string | null
+          chats_disabled: boolean
+          reviews_disabled: boolean
+          preferred_city: string | null
+          country_code: string | null
         }
         Relationships: []
       }

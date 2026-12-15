@@ -69,7 +69,7 @@ export default async function MyAccountPage() {
             {identityFields?.postal_code && <p>{identityFields.postal_code}</p>}
             {identityFields?.account_number != null && <p>{t("id", { number: identityFields.account_number })}</p>}
             <Badge variant="outline" className="mt-1 w-fit">{t("accountType", { type: profile.account_type })}</Badge>
-            <Link href="/my-account/profile/edit" className={buttonVariants({ variant: "outline", size: "sm", className: "mt-2 w-fit transition-transform duration-150 hover:-translate-y-0.5" })}>
+            <Link href="/settings" className={buttonVariants({ variant: "outline", size: "sm", className: "mt-2 w-fit transition-transform duration-150 hover:-translate-y-0.5" })}>
               {t("edit")}
             </Link>
           </CardContent>

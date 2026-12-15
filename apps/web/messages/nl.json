@@ -50,7 +50,11 @@
     "preferredSellers": "Favoriete verkopers",
     "recentlyViewed": "Recent bekeken",
     "myExperiences": "Mijn ervaringen",
-    "signOut": "Uitloggen"
+    "signOut": "Uitloggen",
+    "myShop": "Mijn winkel",
+    "feedback": "Beoordelingen",
+    "performance": "Prestaties",
+    "settings": "Instellingen"
   },
   "AccountSidebar": {
     "account": "Account",
@@ -66,7 +70,14 @@
     "preferredSellers": "Favoriete verkopers",
     "recentlyViewed": "Recent bekeken",
     "transactions": "Transacties",
-    "signOut": "Uitloggen"
+    "signOut": "Uitloggen",
+    "performance": "Prestaties",
+    "feedback": "Beoordelingen",
+    "followers": "Volgers",
+    "business": "Zakelijk",
+    "settings": "Instellingen",
+    "makeMoney": "Geld verdienen",
+    "faq": "Veelgestelde vragen"
   },
   "Auth": {
     "logIn": "Inloggen",
@@ -241,7 +252,8 @@
     "storeAddress": "Winkeladres",
     "openNow": "Nu open",
     "closedNow": "Nu gesloten",
-    "viewOnMap": "Bekijk op kaart"
+    "viewOnMap": "Bekijk op kaart",
+    "chatsOff": "Deze verkoper heeft chats uitgezet."
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",
@@ -873,5 +885,252 @@
         }
       ]
     }
+  },
+  "Settings": {
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "copyFallback": "Kopieer deze link:",
+    "nav": {
+      "title": "Instellingen",
+      "personal": "Persoonlijke gegevens",
+      "business": "Bedrijfsgegevens",
+      "company": "Bedrijfsnaam, omschrijving & links",
+      "stores": "Winkeladres en openingstijden",
+      "delivery": "Mijn bezorging",
+      "phone": "Telefoonnummer",
+      "email": "E-mailadres wijzigen",
+      "language": "Taal wijzigen",
+      "chats": "Chats uitschakelen",
+      "feedback": "Beoordelingen uitschakelen",
+      "notifications": "Meldingen beheren",
+      "password": "Wachtwoord wijzigen",
+      "delete": "Mijn account definitief verwijderen",
+      "logout": "Uitloggen"
+    },
+    "status": {
+      "saved": "Opgeslagen",
+      "deleted": "Verwijderd",
+      "failed": "Dat lukte niet. Probeer het opnieuw.",
+      "missing": "Vul de verplichte velden in.",
+      "invalid": "Controleer wat je hebt ingevuld.",
+      "photo": "De foto kon niet worden opgeslagen. Gebruik een JPG-, PNG- of WEBP-afbeelding kleiner dan 5 MB.",
+      "short": "Je nieuwe wachtwoord moet minstens 8 tekens hebben.",
+      "mismatch": "De twee nieuwe wachtwoorden komen niet overeen.",
+      "wrong": "Je huidige wachtwoord klopt niet.",
+      "fee": "Vul de bezorgkosten in als getal.",
+      "limit": "Je hebt het maximale aantal winkels bereikt.",
+      "not-business": "Winkeladressen zijn voor zakelijke accounts. Zet je verkoperstype eerst op Zakelijk."
+    },
+    "personal": {
+      "title": "Persoonlijke gegevens",
+      "name": "Naam",
+      "nameHint": "Zichtbaar bij je advertenties, je winkel en je berichten.",
+      "country": "Land",
+      "countryPlaceholder": "Kies je land",
+      "city": "Plaats of wijk",
+      "sellerType": "Type verkoper",
+      "private": "Particuliere verkoper",
+      "privateHint": "Je verkoopt af en toe je eigen spullen.",
+      "businessType": "Zakelijke verkoper",
+      "businessHint": "Je verkoopt als bedrijf of beroepsmatig.",
+      "sellerTypeNote": "Kopers hebben het recht te weten of ze bij een bedrijf kopen. Kies je eenmaal Zakelijk, dan kun je niet meer terug naar Particulier.",
+      "save": "Opslaan",
+      "changePhoto": "Foto wijzigen",
+      "removePhoto": "Foto verwijderen",
+      "photoHint": "JPG, PNG of WEBP, maximaal 5 MB. Zichtbaar bij je advertenties en je winkel."
+    },
+    "phone": {
+      "title": "Telefoonnummer",
+      "intro": "Ingelogde kopers kunnen bij je advertenties op je nummer tikken om het te zien. Bezoekers die niet zijn ingelogd zien het nooit.",
+      "label": "Telefoonnummer",
+      "hint": "Met landcode, bijvoorbeeld +31 of +234.",
+      "whatsapp": "Toon een WhatsApp-knop bij mijn advertenties",
+      "whatsappHint": "Ingelogde kopers kunnen een WhatsApp-chat met je openen. Je nummer zelf staat niet op de pagina.",
+      "save": "Opslaan"
+    },
+    "company": {
+      "title": "Bedrijfsnaam, omschrijving & links",
+      "name": "Bedrijfsnaam",
+      "about": "Over je bedrijf",
+      "aboutPlaceholder": "Wat je verkoopt, sinds wanneer, wat je anders maakt…",
+      "website": "Website",
+      "shopLink": "Link naar je winkel",
+      "shopLinkHint": "Deel hem op sociale media, in je WhatsApp-status of op je visitekaartje.",
+      "save": "Opslaan"
+    },
+    "language": {
+      "title": "Taal wijzigen",
+      "intro": "MarketitNow, je e-mails en je meldingen gebruiken deze taal.",
+      "save": "Opslaan"
+    },
+    "chats": {
+      "title": "Chats uitschakelen",
+      "label": "Chats uitzetten",
+      "hint": "Kopers kunnen geen nieuwe chats met je beginnen. Ze kunnen je nog wel bellen of WhatsAppen als je je nummer hebt toegevoegd. Bestaande chats blijven open.",
+      "save": "Opslaan"
+    },
+    "feedback": {
+      "title": "Beoordelingen uitschakelen",
+      "label": "Beoordelingen uitzetten",
+      "hint": "Niemand kan nieuwe beoordelingen op je profiel achterlaten. Beoordelingen die je al hebt blijven zichtbaar.",
+      "save": "Opslaan"
+    },
+    "password": {
+      "title": "Wachtwoord wijzigen",
+      "current": "Huidig wachtwoord",
+      "new": "Nieuw wachtwoord",
+      "confirm": "Herhaal nieuw wachtwoord",
+      "hint": "Minstens 8 tekens. Gebruik een wachtwoord dat je nergens anders gebruikt.",
+      "save": "Wachtwoord wijzigen",
+      "forgot": "Huidig wachtwoord vergeten?"
+    },
+    "delete": {
+      "title": "Mijn account definitief verwijderen",
+      "intro": "Je kunt eerst een kopie van je gegevens downloaden. Als je je account verwijdert, word je uitgelogd, wordt je profiel verwijderd en stoppen je advertenties. Dit kan niet ongedaan worden gemaakt."
+    }
+  },
+  "Stores": {
+    "title": "Winkeladres en openingstijden",
+    "intro": "Laat kopers zien waar ze je vinden. Je winkels staan bij elke advertentie en op je winkelpagina, met \"Nu open\" als je open bent.",
+    "businessOnly": "Winkeladressen zijn voor zakelijke verkopers.",
+    "switchToBusiness": "Zet je verkoperstype op Zakelijk",
+    "addStore": "Winkel toevoegen",
+    "photos": "Foto's toevoegen (maximaal {max})",
+    "keep": "Houden",
+    "addPhotos": "Foto's toevoegen",
+    "photosHint": "De eerste foto is de hoofdfoto. JPG, PNG, HEIC of WEBP, maximaal 8 MB per foto.",
+    "name": "Naam van de winkel",
+    "namePlaceholder": "Winkel 1",
+    "region": "Provincie / regio",
+    "city": "Plaats of wijk",
+    "address": "Adres",
+    "directions": "Tips om je te vinden",
+    "directionsPlaceholder": "Vanaf het station de tweede straat links, naast de bakker",
+    "mapsLink": "Google Maps-link",
+    "mapsHint": "Zoek je winkel in Google Maps, tik op Delen en plak de link hier.",
+    "hours": "Openingstijden",
+    "workingDays": "Werkdagen",
+    "opens": "{day} open vanaf",
+    "closes": "{day} open tot",
+    "registration": "Bewijs van bedrijfsregistratie",
+    "registrationHint": "Bijvoorbeeld je KVK-uittreksel of CAC-certificaat. Blijft privé: alleen jij en het MarketitNow-team kunnen het zien. PDF of afbeelding, maximaal 10 MB.",
+    "registrationOnFile": "Document ontvangen",
+    "save": "Opslaan",
+    "add": "Winkel toevoegen",
+    "remove": "Verwijderen"
+  },
+  "Delivery": {
+    "title": "Bezorging",
+    "intro": "Laat kopers weten waar je bezorgt, hoe lang het duurt en wat het kost. Je bezorgopties staan op je winkelpagina.",
+    "name": "Naam van deze bezorgoptie",
+    "namePlaceholder": "Al mijn producten",
+    "region": "Regio",
+    "regionPlaceholder": "Noord-Holland, of heel Nederland",
+    "days": "Hoeveel dagen duurt de bezorging?",
+    "from": "Van",
+    "to": "Tot",
+    "daysRange": "{from, plural, =0 {zelfde dag} other {{from}–{to} dagen}}",
+    "fee": "Reken je bezorgkosten?",
+    "free": "Gratis bezorging",
+    "fixed": "Vast bedrag",
+    "varies": "Hangt af van de bestelling",
+    "amount": "Kosten",
+    "save": "Opslaan",
+    "edit": "Bewerken",
+    "delete": "Verwijderen",
+    "add": "Bezorgoptie toevoegen"
+  },
+  "AccountCard": {
+    "settings": "Instellingen",
+    "newHere": "Nieuw op MarketitNow",
+    "memberSince": "Lid sinds {date}",
+    "addPhone": "Telefoonnummer toevoegen",
+    "myShop": "Mijn winkel"
+  },
+  "FeedbackPage": {
+    "title": "Beoordelingen",
+    "average": "{avg} van 5 uit {count, plural, one {# beoordeling} other {# beoordelingen}}",
+    "received": "Ontvangen ({count})",
+    "sent": "Gegeven ({count})",
+    "disabledNote": "Beoordelingen staan uit: niemand kan nieuwe beoordelingen voor je achterlaten.",
+    "disabledLink": "Wijzigen",
+    "emptySent": "Je hebt nog geen beoordelingen gegeven.",
+    "emptyReceived": "Er zijn nog geen beoordelingen.",
+    "askCustomers": "Vraag je klanten om een beoordeling. Kopieer je link en stuur hem naar ze.",
+    "copyLink": "Mijn link kopiëren",
+    "linkNote": "Alleen mensen met wie je hebt gechat of aan wie je hebt verkocht, kunnen een beoordeling geven.",
+    "stars": "{count} van 5 sterren"
+  },
+  "Followers": {
+    "title": "Volgers",
+    "followers": "Mensen die je volgen",
+    "recent": "{count, plural, =0 {Geen nieuwe volgers in de laatste 30 dagen} one {# nieuw in de laatste 30 dagen} other {# nieuw in de laatste 30 dagen}}",
+    "following": "Verkopers die je volgt",
+    "seeFollowing": "Bekijk wie je volgt",
+    "privacy": "Een verkoper volgen is privé op MarketitNow, dus je ziet hoeveel mensen je volgen, niet wie.",
+    "howToGrow": "Volgers horen het als je nieuwe advertenties plaatst. Deel je winkellink en houd je advertenties actueel om meer volgers te krijgen."
+  },
+  "Performance": {
+    "title": "Prestaties",
+    "period": "Periode",
+    "daily": "Per dag",
+    "weekly": "Per week",
+    "monthly": "Per maand",
+    "metrics": {
+      "views": "Weergaven",
+      "visitors": "Bezoekers",
+      "phoneViews": "Nummer bekeken",
+      "chats": "Nieuwe chats",
+      "saves": "Bewaard",
+      "offers": "Biedingen"
+    },
+    "per": {
+      "daily": "per dag",
+      "weekly": "per week",
+      "monthly": "per maand"
+    },
+    "chartTitle": "{metric} {period}",
+    "help": {
+      "views": "Hoe vaak je advertenties zijn geopend (je eigen bezoeken tellen niet mee).",
+      "visitors": "Hoeveel verschillende mensen je advertenties hebben geopend.",
+      "phoneViews": "Hoe vaak ingelogde kopers je telefoonnummer hebben bekeken.",
+      "chats": "Nieuwe gesprekken die kopers over je advertenties begonnen.",
+      "saves": "Hoe vaak kopers een van je advertenties hebben bewaard.",
+      "offers": "Prijsvoorstellen die kopers op je advertenties deden."
+    },
+    "trackedFrom": "Geteld vanaf {date}, toen we per dag begonnen te tellen.",
+    "table": "Toon als tabel",
+    "date": "Datum",
+    "openChats": "Mijn chats openen",
+    "insights": "Tips om sneller te verkopen"
+  },
+  "Shop": {
+    "metaTitle": "{name} op MarketitNow",
+    "metaDescription": "Advertenties, winkel en beoordelingen van {name} op MarketitNow.",
+    "newHere": "Nieuw op MarketitNow",
+    "memberSince": "Lid sinds {date}",
+    "business": "Zakelijk",
+    "lastSeen": {
+      "today": "Vandaag actief",
+      "week": "Deze week actief",
+      "month": "Deze maand actief"
+    },
+    "followers": "{count, plural, =0 {Nog geen volgers} one {# volger} other {# volgers}}",
+    "rating": "{avg} van 5 ({count, plural, one {# beoordeling} other {# beoordelingen}})",
+    "noFeedback": "Nog geen beoordelingen",
+    "editShop": "Mijn winkel bewerken",
+    "follow": "Volgen",
+    "following": "Volgend",
+    "chatsOff": "Deze verkoper heeft chats uitgezet",
+    "about": "Over",
+    "delivery": "Bezorging",
+    "days": "{from, plural, =0 {zelfde dag} other {{from}–{to} dagen}}",
+    "free": "gratis",
+    "feeVaries": "kosten hangen af van de bestelling",
+    "ads": "Advertenties ({count})",
+    "noAds": "Deze verkoper heeft op dit moment geen advertenties.",
+    "feedback": "Beoordelingen",
+    "leaveFeedback": "Beoordeling geven",
+    "allFeedback": "Alle beoordelingen bekijken"
   }
 }

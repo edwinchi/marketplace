@@ -199,7 +199,7 @@ export async function Nav() {
                 )}
               </NavIconLink>
               {user ? (
-              <AccountMenu name={profile?.username || t("myAccount")} />
+              <AccountMenu name={profile?.username || t("myAccount")} username={profile?.username} />
             ) : (
               <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 {t("signIn")}

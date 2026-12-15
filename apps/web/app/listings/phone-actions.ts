@@ -4,6 +4,7 @@ import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { createServiceClient } from "@/lib/supabase/service";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { whatsappDigits } from "@/lib/seller-trust";
+import { recordListingEvent, viewerKey } from "@/lib/listing-events";
 
 // One seller's number at a time, on an explicit click, for a signed-in user, rate-limited.
 // profiles_public used to return phone_number for EVERY profile to any signed-in session, so one
@@ -29,6 +30,9 @@ export async function revealSellerPhone(listingId: string): Promise<{ phone: str
   const { data: seller } = await supabase.from("profiles").select("phone_number").eq("id", listing.seller_id).maybeSingle();
   if (!seller?.phone_number) return { phone: null, error: "This seller hasn't shared a number." };
 
+  if (listing.seller_id !== profile.id) {
+    recordListingEvent({ listingId, sellerProfileId: listing.seller_id, kind: "phone_reveal", viewerKey: viewerKey({ profileId: profile.id }) });
+  }
   return { phone: seller.phone_number, error: null };
 }
 

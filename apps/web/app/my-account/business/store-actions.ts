@@ -4,9 +4,18 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
-import { MAX_STORE_PHOTOS, MAX_STORES, WEEKDAYS, isTime, type OpeningHours } from "@/lib/business-stores";
+import { MAX_STORE_PHOTOS, MAX_STORES, WEEKDAYS, isTime, safeMapsUrl, type OpeningHours } from "@/lib/business-stores";
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const MAX_DOC_BYTES = 10 * 1024 * 1024;
+const DOC_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic"];
+
+// Where to send the seller back to: the Settings page or the Business page.
+function back(formData: FormData, status: string): never {
+  const to = formData.get("return_to") === "/settings/business/stores" ? "/settings/business/stores" : "/my-account/business";
+  revalidatePath(to);
+  redirect(to === "/my-account/business" ? `${to}?store=${status}#store-address` : `${to}?status=${status}`);
+}
 
 function text(formData: FormData, name: string, max: number): string {
   return String(formData.get(name) ?? "").trim().slice(0, max);
@@ -17,13 +26,13 @@ function text(formData: FormData, name: string, max: number): string {
 export async function saveStore(formData: FormData) {
   const { user, profile } = await getCurrentUserAndProfile();
   if (!user || !profile) redirect("/login");
-  if (profile.account_type !== "business") redirect(`/my-account/business?store=not-business#store-address`);
+  if (profile.account_type !== "business") back(formData, "not-business");
 
   const supabase = await createClient();
   const id = text(formData, "id", 40) || null;
   const city = text(formData, "city", 100);
   const address = text(formData, "address", 300);
-  if (!city || !address) redirect(`/my-account/business?store=missing#store-address`);
+  if (!city || !address) back(formData, "missing");
 
   const opening_hours: OpeningHours = {};
   for (const day of WEEKDAYS) {
@@ -36,11 +45,11 @@ export async function saveStore(formData: FormData) {
   let currentKeys: string[] = [];
   if (storeId) {
     const { data: existing } = await supabase.from("business_stores").select("id, photo_keys").eq("id", storeId).eq("profile_id", profile.id).maybeSingle();
-    if (!existing) redirect(`/my-account/business?store=failed#store-address`);
+    if (!existing) back(formData, "failed");
     currentKeys = existing.photo_keys ?? [];
   } else {
     const { count } = await supabase.from("business_stores").select("id", { count: "exact", head: true }).eq("profile_id", profile.id);
-    if ((count ?? 0) >= MAX_STORES) redirect(`/my-account/business?store=limit#store-address`);
+    if ((count ?? 0) >= MAX_STORES) back(formData, "limit");
     storeId = crypto.randomUUID();
   }
 
@@ -73,8 +82,26 @@ export async function saveStore(formData: FormData) {
   const { error } = id
     ? await supabase.from("business_stores").update(row).eq("id", storeId).eq("profile_id", profile.id)
     : await supabase.from("business_stores").insert({ ...row, id: storeId, profile_id: profile.id });
-  revalidatePath("/my-account/business");
-  redirect(`/my-account/business?store=${error ? "failed" : "saved"}#store-address`);
+  if (!error) {
+    // Name, Google Maps link and registration document (20260101010700), best effort.
+    const extras: { name: string | null; maps_url: string | null; registration_doc_path?: string } = {
+      name: text(formData, "name", 80) || null,
+      maps_url: safeMapsUrl(text(formData, "maps_url", 500)),
+    };
+    const doc = formData.get("registration_doc");
+    if (doc instanceof File && doc.size > 0 && doc.size <= MAX_DOC_BYTES && DOC_TYPES.includes(doc.type)) {
+      const ext = doc.type === "application/pdf" ? "pdf" : (doc.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const key = `${user.id}/stores/${storeId}/registration-${Date.now()}.${ext}`;
+      const { error: docErr } = await supabase.storage.from("business-docs").upload(key, doc, { contentType: doc.type, upsert: false });
+      if (!docErr) {
+        const { data: old } = await supabase.from("business_stores").select("registration_doc_path").eq("id", storeId).maybeSingle();
+        if (old?.registration_doc_path) await supabase.storage.from("business-docs").remove([old.registration_doc_path]);
+        extras.registration_doc_path = key;
+      }
+    }
+    await supabase.from("business_stores").update(extras).eq("id", storeId).eq("profile_id", profile.id);
+  }
+  back(formData, error ? "failed" : "saved");
 }
 
 export async function deleteStore(formData: FormData) {
@@ -85,8 +112,9 @@ export async function deleteStore(formData: FormData) {
   const { data: store } = await supabase.from("business_stores").select("photo_keys").eq("id", id).eq("profile_id", profile.id).maybeSingle();
   if (store) {
     if (store.photo_keys?.length) await supabase.storage.from("listings").remove(store.photo_keys);
+    const { data: doc } = await supabase.from("business_stores").select("registration_doc_path").eq("id", id).eq("profile_id", profile.id).maybeSingle();
+    if (doc?.registration_doc_path) await supabase.storage.from("business-docs").remove([doc.registration_doc_path]);
     await supabase.from("business_stores").delete().eq("id", id).eq("profile_id", profile.id);
   }
-  revalidatePath("/my-account/business");
-  redirect(`/my-account/business?store=deleted#store-address`);
+  back(formData, "deleted");
 }

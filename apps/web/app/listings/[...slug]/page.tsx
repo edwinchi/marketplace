@@ -1,3 +1,7 @@
+import { avatarUrl } from "@/lib/account-profile";
+import { loadStores } from "@/lib/load-stores";
+import { headers } from "next/headers";
+import { recordListingEvent, viewerKey } from "@/lib/listing-events";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -48,7 +52,7 @@ import { WhatsAppButton } from "@/components/listings/whatsapp-button";
 import { RequestCallbackButton } from "@/components/listings/request-callback-button";
 import { StoreAddressBlock } from "@/components/business/store-address-block";
 import { OUTLINE_GREEN } from "@/lib/outline-green";
-import { normalizeHours, type BusinessStore } from "@/lib/business-stores";
+import type { BusinessStore } from "@/lib/business-stores";
 import { LISTING_TRANSLATION_TARGETS, type ListingTranslationTarget } from "@/lib/listing-translations";
 
 // Drives the rich preview card WhatsApp/Facebook/X/iMessage/Slack generate when someone shares a
@@ -262,6 +266,14 @@ export default async function ListingPage({
     createServiceClient().rpc("increment_listing_view_count", { p_listing_id: listing.id }).then(({ error }) => {
       if (error) console.error("Failed to increment listing view count:", error);
     });
+    // Per-day event for the seller's Performance chart (views + unique visitors).
+    const h = await headers();
+    recordListingEvent({
+      listingId: listing.id,
+      sellerProfileId: listing.seller_id,
+      kind: "view",
+      viewerKey: viewerKey({ profileId: profile?.id, ip: h.get("x-forwarded-for")?.split(",")[0]?.trim(), userAgent: h.get("user-agent") }),
+    });
   }
 
   const images = (media ?? []).map((m) => resolveMediaUrl(m.storage_key, process.env.NEXT_PUBLIC_SUPABASE_URL!));
@@ -312,6 +324,16 @@ export default async function ListingPage({
     : null;
   const sellerName = seller?.display_name || seller?.username || t("aSeller");
   const sellerInitial = sellerName.charAt(0).toUpperCase();
+  // Photo and the chat/feedback switches (20260101010700), best effort.
+  const { data: sellerExtra } = await createServiceClient()
+    .from("profiles")
+    .select("avatar_path, chats_disabled, reviews_disabled")
+    .eq("id", listing.seller_id)
+    .maybeSingle();
+  const sellerAvatar = avatarUrl(sellerExtra?.avatar_path);
+  const sellerChatsOff = !!sellerExtra?.chats_disabled;
+  const sellerReviewsOff = !!sellerExtra?.reviews_disabled;
+  const shopHref = seller?.username ? `/shop/${seller.username}` : null;
 
   // Direct Buy only shows once a real Stripe account exists (getStripe() returns non-null, same
   // "no button that doesn't work" rule as everywhere else this project touches Stripe) and the
@@ -437,10 +459,7 @@ export default async function ListingPage({
   const negotiable = listing.offers_allowed || listing.price_type === "bidding";
   const isBusinessSeller = seller?.account_type === "business" || seller?.business_subscription_status === "active";
   // A business seller's store addresses (20260101010600); none until the seller adds them.
-  const { data: storeRows } = isBusinessSeller
-    ? await supabase.from("business_stores").select("id, region, city, address, directions, opening_hours, timezone, photo_keys").eq("profile_id", listing.seller_id).order("sort_order").order("created_at")
-    : { data: null };
-  const stores: BusinessStore[] = (storeRows ?? []).map((r) => ({ ...r, opening_hours: normalizeHours(r.opening_hours) }));
+  const stores: BusinessStore[] = isBusinessSeller ? await loadStores(supabase, listing.seller_id) : [];
   const chip = "inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/75";
 
   return (
@@ -705,9 +724,18 @@ export default async function ListingPage({
             <Card size="sm">
               <CardContent className="flex flex-col gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#082040]/8 text-lg font-semibold text-[#082040]">{sellerInitial}</div>
+                  <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#082040]/8 text-lg font-semibold text-[#082040]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {sellerAvatar ? <img src={sellerAvatar} alt="" className="size-full object-cover" /> : sellerInitial}
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{sellerName}</p>
+                    {shopHref ? (
+                      <Link href={shopHref} className="block truncate font-semibold hover:text-brand-green hover:underline">
+                        {sellerName}
+                      </Link>
+                    ) : (
+                      <p className="truncate font-semibold">{sellerName}</p>
+                    )}
                     <div className="mt-1 flex flex-wrap gap-1">
                       <span className={chip}>{tenureLabel}</span>
                       {verifiedBadge}
@@ -722,9 +750,11 @@ export default async function ListingPage({
                     )}
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {reviewCount ? t("reviewSummary", { rating: reviewAverage ?? "0.0", count: reviewCount }) : t("noReviewsYet")}{" "}
-                      <Link href={`/experiences/${listing.seller_id}`} className="underline hover:text-foreground">
-                        {reviewCount ? t("seeAll") : t("beTheFirstReview")}
-                      </Link>
+                      {(reviewCount || !sellerReviewsOff) && (
+                        <Link href={`/experiences/${listing.seller_id}`} className="underline hover:text-foreground">
+                          {reviewCount ? t("seeAll") : t("beTheFirstReview")}
+                        </Link>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -744,7 +774,9 @@ export default async function ListingPage({
                       {t("signInToViewNumber")}
                     </a>
                   ))}
-                {profile ? (
+                {sellerChatsOff ? (
+                  <p className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{t("chatsOff")}</p>
+                ) : profile ? (
                   <form action={messageSellerAction.bind(null, listing.id)}>
                     <Button type="submit" variant={sellerHasPhone ? "outline" : "default"} className="w-full gap-1.5">
                       <MessageCircle className="size-4" />
