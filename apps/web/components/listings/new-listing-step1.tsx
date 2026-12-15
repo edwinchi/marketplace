@@ -15,6 +15,7 @@ import type { VehicleLookupResult } from "@/lib/rdw";
 import { vehicleLookupTitle } from "@/lib/vehicle-listing-defaults";
 import type { CategoryOption } from "@/lib/categories";
 import { SellCarPlateModal } from "@/components/listings/sell-car-plate-modal";
+import { QUICK_SELL } from "@/lib/quick-sell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,37 +89,27 @@ function ReportAiOutput({ result, extraText }: { result: PhotoAnalysis; extraTex
 }
 
 
-// Shortcut tiles on step 1 (category stable key, icon in /icons/cat, PostAd.* label).
-const QUICK_SELL = [
-  { key: "books-grp-school-studie-en-wetenschap", icon: "books", label: "quickTextbooks" },
-  { key: "telecom-grp-mobiele-telefoons", icon: "mobile_phone", label: "quickPhone" },
-  { key: "computers-software-laptops", icon: "laptop", label: "quickLaptop" },
-  { key: "home-interior", icon: "couch_and_lamp", label: "quickFurniture" },
-  { key: "womens-clothing", icon: "dress", label: "quickFashion" },
-  { key: "houses-rooms", icon: "house_with_garden", label: "quickProperty" },
-  { key: "services-trades", icon: "hammer_and_wrench", label: "quickService" },
-  { key: "food-agriculture", icon: "sheaf_of_rice", label: "quickFood" },
-  { key: "tickets", icon: "admission_tickets", label: "quickTickets" },
-  { key: "jobs", icon: "briefcase", label: "quickJob" },
-  { key: "seeking-work", icon: "page_facing_up", label: "quickCv" },
-] as const;
+
 
 export function NewListingStep1({
   categoryOptions,
   initialUsesLeft,
   freeLimit,
+  initialCategoryId,
 }: {
   categoryOptions: CategoryOption[];
   initialUsesLeft: number;
   freeLimit: number;
+  // From a homepage quick-sell tile (?quick=): the category starts out chosen.
+  initialCategoryId?: string;
 }) {
   const t = useTranslations("Listing");
   const p = useTranslations("PostAd");
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [matches, setMatches] = useState<CategoryMatch[] | null>(null);
-  const [selected, setSelected] = useState<string>("manual");
-  const [manualCategoryId, setManualCategoryId] = useState("");
+  const [selected, setSelected] = useState<string>(initialCategoryId ?? "manual");
+  const [manualCategoryId, setManualCategoryId] = useState(initialCategoryId ?? "");
   const [searching, startSearch] = useTransition();
 
   const [useAi, setUseAi] = useState(true);

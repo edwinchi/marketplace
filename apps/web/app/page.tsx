@@ -16,6 +16,7 @@ import { ListingGrid } from "@/components/listing-grid";
 import { DepartmentQuickNav } from "@/components/departments/department-quicknav";
 import { DepartmentSidebar } from "@/components/departments/department-sidebar";
 import { QuickTiles } from "@/components/departments/quick-tiles";
+import { QuickSellRow } from "@/components/departments/quick-sell-row";
 import { getDepartments, departmentCountLabel, iconSrc } from "@/lib/departments";
 import { BuyerSellerLinks } from "@/components/buyer-seller-links";
 import { SearchQueryInput } from "@/components/search-query-input";
@@ -441,7 +442,12 @@ export default async function HomePage({
 
         {/* Results */}
         <div className="min-w-0 flex-1">
-          {!q && !selectedCategory && <QuickTiles />}
+          {!q && !selectedCategory && (
+            <>
+              <QuickTiles />
+              <QuickSellRow />
+            </>
+          )}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
             <div>
               {/* h2, not h1 -- the hero above already carries the page's one h1 (t("heroHeadline")). */}

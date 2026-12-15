@@ -1,5 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse, after } from "next/server";
 import type { Database } from "./lib/supabase/database.types";
 
 // require_login, remembered per warm server instance for SETTING_TTL_MS so anonymous page views
@@ -46,6 +46,24 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // "Last seen" on this user's ads (lib/seller-trust.ts): page loads only, after the response, at
+  // most once per 10 minutes, best-effort. Done here rather than during rendering: an after() in a
+  // render made every later cookies() call in that render fail ("cookies() inside after()").
+  if (user && request.method === "GET" && request.headers.get("accept")?.includes("text/html")) {
+    const userId = user.id;
+    after(async () => {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!url || !key) return;
+      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      await fetch(`${url}/rest/v1/profiles?auth_user_id=eq.${userId}&or=(last_seen_at.is.null,last_seen_at.lt.${tenMinutesAgo})`, {
+        method: "PATCH",
+        headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ last_seen_at: new Date().toISOString() }),
+      }).catch(() => {});
+    });
+  }
 
   // Whether sign-in is required just to browse (vs. only to post/message/etc.) is a runtime
   // toggle now — flip it from /admin without a deploy. Defaults to locked-down (true) if the
