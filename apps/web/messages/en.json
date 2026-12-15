@@ -913,7 +913,7 @@
       "failed": "That didn't work. Please try again.",
       "missing": "Please fill in the required fields.",
       "invalid": "Please check what you entered.",
-      "photo": "The photo couldn't be saved. Use a JPG, PNG or WEBP image under 10 MB.",
+      "photo": "The photo couldn't be saved. Use a JPG, PNG or WEBP image under 5 MB.",
       "short": "Your new password needs at least 8 characters.",
       "mismatch": "The two new passwords don't match.",
       "wrong": "Your current password isn't right.",
@@ -938,7 +938,7 @@
       "save": "Save",
       "changePhoto": "Change photo",
       "removePhoto": "Remove photo",
-      "photoHint": "JPG, PNG or WEBP, up to 10 MB. Shown on your ads and your shop.",
+      "photoHint": "JPG, PNG or WEBP, up to 5 MB. Shown on your ads and your shop.",
       "locationHint": "Your country and city show on your shop page."
     },
     "phone": {

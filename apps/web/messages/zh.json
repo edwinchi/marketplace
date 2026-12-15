@@ -913,7 +913,7 @@
       "failed": "操作未成功，请重试。",
       "missing": "请填写必填项。",
       "invalid": "请检查您输入的内容。",
-      "photo": "照片无法保存。请使用小于 10 MB 的 JPG、PNG 或 WEBP 图片。",
+      "photo": "照片无法保存。请使用小于 5 MB 的 JPG、PNG 或 WEBP 图片。",
       "short": "新密码至少需要 8 个字符。",
       "mismatch": "两次输入的新密码不一致。",
       "wrong": "当前密码不正确。",
@@ -938,7 +938,7 @@
       "save": "保存",
       "changePhoto": "更换照片",
       "removePhoto": "删除照片",
-      "photoHint": "JPG、PNG 或 WEBP，最大 10 MB。显示在您的广告和店铺中。",
+      "photoHint": "JPG、PNG 或 WEBP，最大 5 MB。显示在您的广告和店铺中。",
       "locationHint": "您的国家和城市会显示在店铺页面上。"
     },
     "phone": {

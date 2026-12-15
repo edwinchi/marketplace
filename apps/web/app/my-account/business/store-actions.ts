@@ -7,7 +7,7 @@ import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { MAX_STORE_PHOTOS, MAX_STORES, WEEKDAYS, isTime, safeMapsUrl, type OpeningHours } from "@/lib/business-stores";
 import { safeDocumentExt, safeImageExt } from "@/lib/upload-safety";
 
-const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const MAX_DOC_BYTES = 10 * 1024 * 1024;
 
 // Where to send the seller back to: the Settings page or the Business page.

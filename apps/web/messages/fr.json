@@ -913,7 +913,7 @@
       "failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
       "missing": "Veuillez remplir les champs obligatoires.",
       "invalid": "Veuillez vérifier ce que vous avez saisi.",
-      "photo": "La photo n'a pas pu être enregistrée. Utilisez une image JPG, PNG ou WEBP de moins de 10 Mo.",
+      "photo": "La photo n'a pas pu être enregistrée. Utilisez une image JPG, PNG ou WEBP de moins de 5 Mo.",
       "short": "Votre nouveau mot de passe doit comporter au moins 8 caractères.",
       "mismatch": "Les deux nouveaux mots de passe ne correspondent pas.",
       "wrong": "Votre mot de passe actuel est incorrect.",
@@ -938,7 +938,7 @@
       "save": "Enregistrer",
       "changePhoto": "Changer la photo",
       "removePhoto": "Supprimer la photo",
-      "photoHint": "JPG, PNG ou WEBP, 10 Mo maximum. Affichée sur vos annonces et votre boutique.",
+      "photoHint": "JPG, PNG ou WEBP, 5 Mo maximum. Affichée sur vos annonces et votre boutique.",
       "locationHint": "Votre pays et votre ville apparaissent sur votre page boutique."
     },
     "phone": {
