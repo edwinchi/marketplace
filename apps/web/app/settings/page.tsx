@@ -15,6 +15,7 @@ export default async function PersonalDetailsPage({ searchParams }: { searchPara
   const { profile: me } = await getCurrentUserAndProfileForRender();
   if (!me) redirect("/login?next=/settings");
   const [{ status }, p, t, locale] = await Promise.all([searchParams, getAccountProfile({ id: me.id }), getTranslations("Settings.personal"), getLocale()]);
+  const ts = await getTranslations("Settings.status");
   if (!p) redirect("/login");
   const names = new Intl.DisplayNames([locale], { type: "region" });
   const countries = ANCHOR_COUNTRIES.map((c) => ({ value: c.code, label: names.of(c.code) ?? c.name })).sort((a, b) => a.label.localeCompare(b.label, locale));
@@ -24,7 +25,7 @@ export default async function PersonalDetailsPage({ searchParams }: { searchPara
     <SettingsPanel title={t("title")} status={status}>
       <form action={savePersonal} encType="multipart/form-data">
         <FormColumn>
-          <AvatarField url={avatarUrl(p.avatarPath)} initials={initials(p.displayName)} labels={{ changePhoto: t("changePhoto"), removePhoto: t("removePhoto"), photoHint: t("photoHint") }} />
+          <AvatarField url={avatarUrl(p.avatarPath)} initials={initials(p.displayName)} labels={{ changePhoto: t("changePhoto"), removePhoto: t("removePhoto"), photoHint: t("photoHint"), photoError: ts("photo") }} />
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="display_name">{t("name")} *</Label>

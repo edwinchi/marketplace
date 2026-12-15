@@ -2,14 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, Trash2 } from "lucide-react";
+import { compressImageFile } from "@/lib/image";
+
+// The hosting platform refuses request bodies over ~4.5 MB before our code runs, so the photo is
+// shrunk in the browser first (a profile photo shows at 96px; ~300 KB is plenty). A file the
+// browser can't shrink and that is still too big is refused here, with the same message the
+// server would give, instead of the form silently failing.
+const MAX_SEND_BYTES = 4 * 1024 * 1024;
 
 // Profile photo picker with an instant local preview. Submits with the surrounding form
 // (name="avatar"; "remove_avatar" when the user removes the current photo).
-export function AvatarField({ url, initials, labels }: { url: string | null; initials: string; labels: { changePhoto: string; removePhoto: string; photoHint: string } }) {
+export function AvatarField({ url, initials, labels }: { url: string | null; initials: string; labels: { changePhoto: string; removePhoto: string; photoHint: string; photoError: string } }) {
   const t = (k: keyof typeof labels) => labels[k];
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(url);
   const [removed, setRemoved] = useState(false);
+  const [error, setError] = useState(false);
 
   useEffect(() => () => {
     if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
@@ -37,12 +45,27 @@ export function AvatarField({ url, initials, labels }: { url: string | null; ini
         name="avatar"
         accept="image/jpeg,image/png,image/webp,image/heic"
         className="sr-only"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) {
-            setPreview(URL.createObjectURL(f));
-            setRemoved(false);
+        onChange={async (e) => {
+          const el = e.currentTarget;
+          const original = el.files?.[0];
+          if (!original) return;
+          setError(false);
+          // Save stays disabled while the photo shrinks, so the full-size original can't be sent.
+          const submits = el.form ? Array.from(el.form.querySelectorAll<HTMLButtonElement>('button[type="submit"]')) : [];
+          submits.forEach((btn) => (btn.disabled = true));
+          const f = await compressImageFile(original).finally(() => submits.forEach((btn) => (btn.disabled = false)));
+          if (f.size > MAX_SEND_BYTES) {
+            el.value = "";
+            setError(true);
+            return;
           }
+          if (f !== original) {
+            const dt = new DataTransfer();
+            dt.items.add(f);
+            el.files = dt.files;
+          }
+          setPreview(URL.createObjectURL(f));
+          setRemoved(false);
         }}
       />
       {removed && <input type="hidden" name="remove_avatar" value="on" />}
@@ -58,6 +81,11 @@ export function AvatarField({ url, initials, labels }: { url: string | null; ini
         >
           <Trash2 className="size-3.5" /> {t("removePhoto")}
         </button>
+      )}
+      {error && (
+        <p role="alert" className="text-center text-xs text-destructive">
+          {t("photoError")}
+        </p>
       )}
       <p className="text-xs text-muted-foreground">{t("photoHint")}</p>
     </div>
