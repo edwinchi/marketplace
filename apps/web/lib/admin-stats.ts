@@ -1,6 +1,8 @@
 import { createServiceClient } from "./supabase/service";
 import { getExchangeRates } from "./exchange-rates";
 import { convertMinorUnits } from "./money";
+import { isInternalEmail } from "./admin";
+import { getPostAdFunnel } from "./post-ad-funnel";
 
 // Every number here comes straight from the live tables via the service-role client (RLS doesn't
 // scope admin reads the way it does normal user queries) -- no placeholder/sample data anywhere.
@@ -20,7 +22,19 @@ async function allIds(fetchPage: (from: number, to: number) => PromiseLike<{ dat
 // A "user" on the dashboard is someone who has actually used the marketplace: posted an ad, or
 // bought or sold something (an order that was paid -- not one abandoned at checkout). Signing up
 // alone doesn't count, and deleted accounts don't count.
-async function countRealUsers(supabase: Service) {
+// Login ids of MarketitNow's own accounts (test account, support), left out of the user count
+// and the sign-ups list.
+async function internalAuthIds(supabase: Service): Promise<Set<string>> {
+  const ids = new Set<string>();
+  for (let page = 1; ; page++) {
+    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error || !data) return ids;
+    for (const u of data.users) if (isInternalEmail(u.email)) ids.add(u.id);
+    if (data.users.length < 1000) return ids;
+  }
+}
+
+async function countRealUsers(supabase: Service, internal: Promise<Set<string>>) {
   const unpaid = "(pending,cancelled,canceled,expired,failed)";
   const [posters, buyers, sellers] = await Promise.all([
     allIds((a, b) => supabase.from("listings").select("seller_id").not("published_at", "is", null).range(a, b), "seller_id"),
@@ -31,9 +45,10 @@ async function countRealUsers(supabase: Service) {
   let total = 0;
   let business = 0;
   for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await supabase.from("profiles").select("account_type, status").in("id", ids.slice(i, i + 200));
+    const { data } = await supabase.from("profiles").select("account_type, status, auth_user_id").in("id", ids.slice(i, i + 200));
+    const skip = await internal;
     for (const p of data ?? []) {
-      if (p.status === "deleted") continue;
+      if (p.status === "deleted" || (p.auth_user_id && skip.has(p.auth_user_id))) continue;
       total++;
       if (p.account_type === "business") business++;
     }
@@ -43,6 +58,7 @@ async function countRealUsers(supabase: Service) {
 
 export async function getAdminStats() {
   const supabase = createServiceClient();
+  const internal = internalAuthIds(supabase);
 
   const [
     realUsers,
@@ -60,7 +76,7 @@ export async function getAdminStats() {
     { data: recentListings },
     { data: recentUsers },
   ] = await Promise.all([
-    countRealUsers(supabase),
+    countRealUsers(supabase, internal),
     supabase.from("listings").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("listings").select("id", { count: "exact", head: true }).eq("status", "deleted"),
     supabase.from("messages").select("id", { count: "exact", head: true }),
@@ -80,8 +96,15 @@ export async function getAdminStats() {
       .select("id, title, price_minor, currency_code, status, published_at, profiles!listings_seller_id_fkey(display_name, username)")
       .order("published_at", { ascending: false, nullsFirst: false })
       .limit(8),
-    supabase.from("profiles").select("id, username, display_name, account_type, created_at").order("created_at", { ascending: false }).limit(8),
+    // Deleted accounts aren't sign-ups any more; internal ones are filtered out below.
+    supabase
+      .from("profiles")
+      .select("id, username, display_name, account_type, created_at, auth_user_id")
+      .or("status.is.null,status.neq.deleted")
+      .order("created_at", { ascending: false })
+      .limit(20),
   ]);
+  const [skipIds, postAdFunnel] = await Promise.all([internal, getPostAdFunnel(14)]);
 
   // Real per-day visitor counts (see app/api/track-visit/route.ts) -- last 14 days, UTC-dated.
   // Today's own count is whatever's landed so far, not a full day's worth yet.
@@ -153,6 +176,10 @@ export async function getAdminStats() {
       const seller = Array.isArray(l.profiles) ? l.profiles[0] : l.profiles;
       return { id: l.id, title: l.title, priceMinor: l.price_minor, currency: l.currency_code, status: l.status, publishedAt: l.published_at, sellerName: seller?.display_name || seller?.username || "Unknown" };
     }),
-    recentUsers: (recentUsers ?? []).map((u) => ({ id: u.id, name: u.display_name || u.username, accountType: u.account_type, createdAt: u.created_at })),
+    postAdFunnel,
+    recentUsers: (recentUsers ?? [])
+      .filter((u) => !(u.auth_user_id && skipIds.has(u.auth_user_id)))
+      .slice(0, 8)
+      .map((u) => ({ id: u.id, name: u.display_name || u.username, accountType: u.account_type, createdAt: u.created_at })),
   };
 }

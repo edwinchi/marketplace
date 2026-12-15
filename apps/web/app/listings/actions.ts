@@ -29,6 +29,7 @@ import { geocodeLocation } from "@/lib/geocode";
 import { checkRateLimit, clientIpFromHeaders } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { checkImage } from "@/lib/upload-safety";
+import { recordPostAdStep } from "@/lib/post-ad-funnel";
 
 type AttributeValueInsert = Database["public"]["Tables"]["listing_attribute_values"]["Insert"];
 type AttributeMultiOptionInsert = Database["public"]["Tables"]["listing_attribute_multi_options"]["Insert"];
@@ -540,6 +541,7 @@ export async function createListing(_prevState: ListingFormState, formData: Form
   enqueueGeocode(location.id, city, postalCode || null, countryCode);
   enqueueNewListingNotifications(listing.id, profile.id, title, countryCode || null);
   after(() => pingIndexNow([`https://marketitnow.net/listings/${slugPath(title, listing.id)}`]));
+  after(() => recordPostAdStep(user, profile.id, "done"));
 
   revalidatePath("/");
   const listingPath = `/listings/${slugPath(title, listing.id)}`;

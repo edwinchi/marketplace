@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { recordPostAdStep } from "@/lib/post-ad-funnel";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { ANCHOR_COUNTRIES } from "@/lib/countries";
@@ -34,6 +36,7 @@ export default async function NewListingDetailsPage({
   ]);
   const chosen = categoryOptions.find((c) => c.id === category);
   if (!chosen) redirect("/listings/new");
+  after(() => recordPostAdStep(user, profile.id, "details"));
 
   // Where the item is: the seller's own country (profile, set under Ad & location preferences),
   // else the country they're browsing from, else the Netherlands. It used to be the first entry

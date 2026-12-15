@@ -6,3 +6,9 @@ export const ADMIN_EMAIL = "apehgongedwin@gmail.com";
 export function isAdminEmail(email: string | null | undefined): boolean {
   return email?.toLowerCase() === ADMIN_EMAIL;
 }
+
+// MarketitNow's own accounts (the test account, support mailboxes): not counted as users or
+// shown as sign-ups on the dashboard.
+export function isInternalEmail(email: string | null | undefined): boolean {
+  return !!email && email.toLowerCase().endsWith("@marketitnow.net");
+}

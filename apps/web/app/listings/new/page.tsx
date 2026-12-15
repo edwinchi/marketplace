@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { recordPostAdStep } from "@/lib/post-ad-funnel";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { getCategoriesAndAttributes } from "@/lib/categories";
@@ -11,9 +13,10 @@ import { isQuickSellKey } from "@/lib/quick-sell";
 export default async function NewListingPage({ searchParams }: { searchParams: Promise<{ quick?: string }> }) {
   const { quick } = await searchParams;
   const quickKey = quick && isQuickSellKey(quick) ? quick : null;
-  const { user } = await getCurrentUserAndProfileForRender();
+  const { user, profile } = await getCurrentUserAndProfileForRender();
   // Signing in first keeps the chosen quick-sell category.
   if (!user) redirect(`/login?next=${encodeURIComponent(quickKey ? `/listings/new?quick=${quickKey}` : "/listings/new")}`);
+  after(() => recordPostAdStep(user, profile?.id, "start"));
 
   const [{ categoryOptions }, aiUsage, t] = await Promise.all([getCategoriesAndAttributes(), getAiUsageStatus(), getTranslations("PostAd")]);
 

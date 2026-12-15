@@ -234,6 +234,34 @@ export default async function AdminDashboardPage() {
         <StatCard icon={Star} label="Reviews" value={stats.totalReviews} accent="bg-muted text-foreground" />
       </div>
 
+      {/* Post-an-ad funnel: where people drop off between "Sell now" and a published ad */}
+      <div className="mt-8 rounded-xl border bg-card p-5 shadow-sm">
+        <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-[#082040]">
+          <Store className="size-4" /> Posting an ad, last 14 days
+        </h2>
+        <p className="mb-4 text-xs text-muted-foreground">Signed-in people at each step, counted once per day. MarketitNow&apos;s own accounts are left out.</p>
+        {stats.postAdFunnel ? (
+          <div className="flex flex-col gap-2.5">
+            {(
+              [
+                ["Opened Sell now", stats.postAdFunnel.start],
+                ["Reached details", stats.postAdFunnel.details],
+                ["Published", stats.postAdFunnel.done],
+              ] as const
+            ).map(([label, count]) => (
+              <BarRow
+                key={label}
+                label={`${label}${stats.postAdFunnel!.start > 0 ? ` (${Math.round((count / stats.postAdFunnel!.start) * 100)}%)` : ""}`}
+                count={count}
+                max={Math.max(1, stats.postAdFunnel!.start)}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Not switched on yet: run migration 20260101010900_post_ad_funnel.sql in Supabase.</p>
+        )}
+      </div>
+
       {stats.visitorsByDay.length > 0 && (
         <div className="mt-8 rounded-xl border bg-card p-5 shadow-sm">
           <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#082040]">

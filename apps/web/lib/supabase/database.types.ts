@@ -143,6 +143,27 @@ export type Database = {
         }
         Relationships: []
       }
+      post_ad_funnel: {
+        Row: {
+          created_at: string
+          day: string
+          step: string
+          viewer_key: string
+        }
+        Insert: {
+          created_at?: string
+          day?: string
+          step: string
+          viewer_key: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          step?: string
+          viewer_key?: string
+        }
+        Relationships: []
+      }
       listing_events: {
         Row: {
           created_at: string
