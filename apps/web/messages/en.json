@@ -919,6 +919,7 @@
       "wrong": "Your current password isn't right.",
       "fee": "Enter the delivery fee as a number.",
       "limit": "You've reached the maximum number of stores.",
+      "delivery-limit": "You can add up to 20 delivery options.",
       "not-business": "Store addresses are for business accounts. Switch your seller type to Business first."
     },
     "personal": {

@@ -919,6 +919,7 @@
       "wrong": "Votre mot de passe actuel est incorrect.",
       "fee": "Indiquez les frais de livraison sous forme de nombre.",
       "limit": "Vous avez atteint le nombre maximum de magasins.",
+      "delivery-limit": "Vous pouvez ajouter jusqu'à 20 options de livraison.",
       "not-business": "Les adresses de magasin sont réservées aux comptes professionnels. Passez d'abord votre type de vendeur à Professionnel."
     },
     "personal": {

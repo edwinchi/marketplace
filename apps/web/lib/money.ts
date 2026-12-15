@@ -50,11 +50,15 @@ export function fromStripeAmount(stripeAmount: number, currency: string): number
   return stripeAmount;
 }
 
-export function formatPrice(minorUnits: number, currency: string, locale = "en") {
+// exact: keep the cents when there are any (used for small amounts like delivery fees, where
+// rounding 2,500.50 up to 2,501 would misstate what the buyer pays).
+export function formatPrice(minorUnits: number, currency: string, locale = "en", exact = false) {
+  const cents = exact && minorUnits % 100 !== 0;
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: cents ? 2 : 0,
+    maximumFractionDigits: cents ? 2 : 0,
   }).format(minorUnits / 100);
 }
 

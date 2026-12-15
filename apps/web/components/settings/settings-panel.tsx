@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ArrowLeft, CheckCircle2, CircleAlert } from "lucide-react";
 
 const OK = new Set(["saved", "deleted"]);
-const KNOWN = new Set(["saved", "deleted", "failed", "missing", "invalid", "photo", "short", "mismatch", "wrong", "fee", "limit", "not-business"]);
+const KNOWN = new Set(["saved", "deleted", "failed", "missing", "invalid", "photo", "short", "mismatch", "wrong", "fee", "limit", "delivery-limit", "not-business"]);
 
 // The white card every settings page sits in: a header with the title (and an optional back link
 // and icon), a one-line result message from ?status=, and the page body.

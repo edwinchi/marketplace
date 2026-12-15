@@ -919,6 +919,7 @@
       "wrong": "Je huidige wachtwoord klopt niet.",
       "fee": "Vul de bezorgkosten in als getal.",
       "limit": "Je hebt het maximale aantal winkels bereikt.",
+      "delivery-limit": "Je kunt maximaal 20 bezorgopties toevoegen.",
       "not-business": "Winkeladressen zijn voor zakelijke accounts. Zet je verkoperstype eerst op Zakelijk."
     },
     "personal": {

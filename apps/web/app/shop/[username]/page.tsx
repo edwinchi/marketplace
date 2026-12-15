@@ -131,13 +131,13 @@ export default async function ShopPage({ params }: { params: Promise<{ username:
             <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold"><Truck className="size-4" /> {t("delivery")}</h2>
             <ul className="flex flex-col gap-2.5 text-sm">
               {delivery!.map((d) => (
-                <li key={d.id}>
+                <li key={d.id} className="min-w-0 wrap-anywhere">
                   <p className="font-medium">{d.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {d.region}
                     {d.days_from != null && ` · ${t("days", { from: d.days_from, to: d.days_to ?? d.days_from })}`}
                     {" · "}
-                    {d.fee_type === "fixed" && d.fee_minor != null && d.currency_code ? formatPrice(d.fee_minor, d.currency_code, locale) : t(d.fee_type === "varies" ? "feeVaries" : "free")}
+                    {d.fee_type === "fixed" && d.fee_minor != null && d.currency_code ? formatPrice(d.fee_minor, d.currency_code, locale, true) : t(d.fee_type === "varies" ? "feeVaries" : "free")}
                   </p>
                 </li>
               ))}

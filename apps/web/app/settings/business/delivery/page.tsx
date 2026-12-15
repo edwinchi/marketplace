@@ -56,13 +56,13 @@ export default async function DeliveryPage({ searchParams }: { searchParams: Pro
         {options.map((o) => (
           <details key={o.id} className="rounded-2xl border">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
-              <span>
+              <span className="min-w-0 wrap-anywhere">
                 <span className="block text-sm font-medium">{o.name}</span>
                 <span className="block text-xs text-muted-foreground">
                   {o.region}
                   {o.days_from != null && ` · ${t("daysRange", { from: o.days_from, to: o.days_to ?? o.days_from })}`}
                   {" · "}
-                  {o.fee_type === "fixed" && o.fee_minor != null ? formatPrice(o.fee_minor, o.currency_code ?? currency) : t(o.fee_type === "varies" ? "varies" : "free")}
+                  {o.fee_type === "fixed" && o.fee_minor != null ? formatPrice(o.fee_minor, o.currency_code ?? currency, undefined, true) : t(o.fee_type === "varies" ? "varies" : "free")}
                 </span>
               </span>
               <span className="text-xs font-medium text-brand-green">{t("edit")}</span>

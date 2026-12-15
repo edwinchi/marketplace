@@ -165,7 +165,7 @@ export async function saveDelivery(formData: FormData) {
 
   if (!id) {
     const { count } = await supabase.from("delivery_options").select("id", { count: "exact", head: true }).eq("profile_id", profile.id);
-    if ((count ?? 0) >= MAX_DELIVERY_OPTIONS) done("/settings/business/delivery", "limit");
+    if ((count ?? 0) >= MAX_DELIVERY_OPTIONS) done("/settings/business/delivery", "delivery-limit");
   }
   const { data: countryRow } = await supabase.from("profiles").select("country_code").eq("id", profile.id).maybeSingle();
   const row = {
