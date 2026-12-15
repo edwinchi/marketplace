@@ -28,6 +28,7 @@ import { parsePriceType, priceMinorFor } from "@/lib/price-types";
 import { geocodeLocation } from "@/lib/geocode";
 import { checkRateLimit, clientIpFromHeaders } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { safeImageExt } from "@/lib/upload-safety";
 
 type AttributeValueInsert = Database["public"]["Tables"]["listing_attribute_values"]["Insert"];
 type AttributeMultiOptionInsert = Database["public"]["Tables"]["listing_attribute_multi_options"]["Insert"];
@@ -258,14 +259,15 @@ async function uploadPhotos(
   listingId: string,
   formData: FormData,
 ) {
-  const files = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
+  // Images only (lib/upload-safety.ts): anything else is skipped, never stored.
+  const files = formData.getAll("photos").filter((f): f is File => f instanceof File && safeImageExt(f) !== null);
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    const ext = file.name.split(".").pop() || "jpg";
+    const ext = safeImageExt(file)!;
     // First path segment must be the uploader's auth.uid() — storage RLS (20260101001900
     // migration) checks exactly this, matching client-writable paths to their owner.
     const path = `${authUserId}/${listingId}/${i}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("listings").upload(path, file, { upsert: true });
+    const { error: uploadError } = await supabase.storage.from("listings").upload(path, file, { upsert: true, contentType: file.type });
     if (uploadError) throw new Error(uploadError.message);
     const { error: mediaError } = await supabase.from("listing_media").insert({ listing_id: listingId, storage_key: path, media_type: "image", sort_order: i });
     if (mediaError) throw new Error(mediaError.message);
@@ -290,7 +292,7 @@ async function updatePhotos(
   if (formData.get("photo_manager_present") !== "1") return;
 
   const order = formData.getAll("photo_order").map(String);
-  const newFiles = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
+  const newFiles = formData.getAll("photos").filter((f): f is File => f instanceof File && safeImageExt(f) !== null);
 
   const { data: currentRows } = await supabase.from("listing_media").select("id, storage_key").eq("listing_id", listingId);
   const keptIds = new Set(order.filter((t) => t.startsWith("existing:")).map((t) => t.slice("existing:".length)));
@@ -309,13 +311,13 @@ async function updatePhotos(
     }
     const file = newFiles[newFileIndex++];
     if (!file) continue;
-    const ext = file.name.split(".").pop() || "jpg";
+    const ext = safeImageExt(file)!;
     // A random filename, not the create-flow's index-based one -- an edit can add new photos
     // alongside survivors that already occupy whatever index-based names they were given at
     // creation, so reusing 0.jpg/1.jpg here risks overwriting one of those instead of adding a
     // new object.
     const path = `${authUserId}/${listingId}/${randomUUID()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("listings").upload(path, file, { upsert: true });
+    const { error: uploadError } = await supabase.storage.from("listings").upload(path, file, { upsert: false, contentType: file.type });
     if (uploadError) throw new Error(uploadError.message);
     await supabase.from("listing_media").insert({ listing_id: listingId, storage_key: path, media_type: "image", sort_order: sortOrder });
   }

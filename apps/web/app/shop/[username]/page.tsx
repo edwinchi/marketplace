@@ -16,11 +16,20 @@ import { ReviewList } from "@/components/account/review-list";
 import { StoreAddressBlock } from "@/components/business/store-address-block";
 import { Button, buttonVariants } from "@/components/ui/button";
 
+// A malformed %-sequence in the address would throw; treat it as "no such shop".
+function safeDecode(v: string): string {
+  try {
+    return decodeURIComponent(v).slice(0, 60);
+  } catch {
+    return "";
+  }
+}
+
 const LISTING_SELECT = "id, title, price_minor, currency_code, price_type, is_reserved, locations(city), listing_media(storage_key, sort_order)";
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
-  const p = await getAccountProfile({ username: decodeURIComponent(username) });
+  const p = await getAccountProfile({ username: safeDecode(username) });
   const t = await getTranslations("Shop");
   if (!p || p.status === "deleted") return { title: "MarketitNow" };
   return { title: t("metaTitle", { name: p.businessName || p.displayName }), description: p.businessAbout?.slice(0, 160) ?? t("metaDescription", { name: p.displayName }) };
@@ -30,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 // they deliver, their active ads and their feedback.
 export default async function ShopPage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
-  const p = await getAccountProfile({ username: decodeURIComponent(username) });
+  const p = await getAccountProfile({ username: safeDecode(username) });
   if (!p || p.status === "deleted") notFound();
 
   const { profile: viewer } = await getCurrentUserAndProfileForRender();

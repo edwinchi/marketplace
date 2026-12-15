@@ -937,7 +937,8 @@
       "save": "保存",
       "changePhoto": "更换照片",
       "removePhoto": "删除照片",
-      "photoHint": "JPG、PNG 或 WEBP，最大 5 MB。显示在您的广告和店铺中。"
+      "photoHint": "JPG、PNG 或 WEBP，最大 5 MB。显示在您的广告和店铺中。",
+      "locationHint": "您的国家和城市会显示在店铺页面上。"
     },
     "phone": {
       "title": "电话号码",

@@ -42,6 +42,7 @@ export default async function PersonalDetailsPage({ searchParams }: { searchPara
               <Input id="city" name="city" maxLength={100} defaultValue={p.city ?? ""} className="h-11" />
             </div>
           </div>
+          <p className="-mt-3 text-xs text-muted-foreground">{t("locationHint")}</p>
 
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-medium">{t("sellerType")}</legend>

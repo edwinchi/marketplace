@@ -118,7 +118,7 @@ export default async function CategoryPage({
       })),
     ],
   };
-  const breadcrumbJsonLdScript = <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />;
+  const breadcrumbJsonLdScript = <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }} />;
 
   // This category's own photos, blended into one background in the homepage banner's style
   // (lib/category-collage.ts, scripts/gen-category-heroes.mjs); the homepage banner if a top-level

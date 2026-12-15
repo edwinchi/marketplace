@@ -1,61 +1,79 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 
-export async function updateProfile(formData: FormData) {
-  const { profile } = await getCurrentUserAndProfile();
-  if (!profile) redirect("/login");
-
-  const displayName = String(formData.get("display_name") || "").trim();
-  const websiteUrlRaw = String(formData.get("website_url") || "").trim();
-  const websiteUrl = websiteUrlRaw ? (websiteUrlRaw.startsWith("http") ? websiteUrlRaw : `https://${websiteUrlRaw}`) : null;
-  const phoneNumber = String(formData.get("phone_number") || "").trim() || null;
-  const postalCode = String(formData.get("postal_code") || "").trim() || null;
-  const accountTypeRaw = String(formData.get("account_type") || "private");
-
-  if (!displayName) return;
-
-  const supabase = await createClient();
-  await supabase.from("profiles").update({ display_name: displayName, website_url: websiteUrl }).eq("id", profile.id);
-
-  // Separate, best-effort update — kept independent so that if phone_number/postal_code don't
-  // exist yet on this database (still pending on production), it fails without rolling back the
-  // display_name/website_url update above. See the matching comment in profile/page.tsx.
-  await supabase.from("profiles").update({ phone_number: phoneNumber, postal_code: postalCode }).eq("id", profile.id);
-  // Best-effort like the above (column from 20260101010000). The ad only shows the button when the
-  // number is international too (profiles_public.whatsapp_enabled).
-  await supabase.from("profiles").update({ whatsapp_enabled: formData.get("whatsapp_enabled") === "on" && !!phoneNumber }).eq("id", profile.id);
-
-  // One-way: private -> business is allowed (matches the reference's transparency-law note that
-  // you can't switch back from business to private once declared), business -> private is not.
-  if (accountTypeRaw === "business" && profile.account_type !== "business") {
-    await supabase.from("profiles").update({ account_type: "business" }).eq("id", profile.id);
-  }
-
-  revalidatePath("/my-account/profile");
-  redirect("/my-account/profile");
-}
+// Profile editing moved to Settings (app/settings/actions.ts). Only account deletion lives here.
 
 export async function deleteAccount() {
   const { user, profile } = await getCurrentUserAndProfile();
   if (!user || !profile) redirect("/login");
 
-  // Soft delete: other tables (listings, messages, offers, ...) reference profiles.id with no
-  // cascade, so a hard delete would fail or orphan real transaction history. Marking the profile
-  // deleted and removing the auth account (so the old credentials stop working) is the safe
-  // equivalent, same pattern as the existing profiles.status column already supports.
-  // Service-role write: `status` isn't in the user-updatable column grant (see
-  // supabase/migrations/20260101008800_lock_down_profiles_and_rpcs.sql).
+  // Soft delete: other tables (listings, messages, offers, orders, ...) reference profiles.id with
+  // no cascade, so a hard delete would fail or orphan real transaction history. What /data-deletion
+  // promises is done here: the login is removed, personal details are cleared, the person's own
+  // extras (photo, company details, stores and their files, delivery options, saved addresses and
+  // searches, follows) are deleted, and their live ads come down. Service role: most of these
+  // columns aren't in the user-updatable grant, and the auth user is deleted at the end.
   const service = createServiceClient();
-  await service.from("profiles").update({ status: "deleted", display_name: null }).eq("id", profile.id);
+
+  const [{ data: extras }, { data: stores }] = await Promise.all([
+    service.from("profiles").select("avatar_path").eq("id", profile.id).maybeSingle(),
+    service.from("business_stores").select("photo_keys, registration_doc_path").eq("profile_id", profile.id),
+  ]);
+  const publicFiles = [extras?.avatar_path, ...(stores ?? []).flatMap((s) => s.photo_keys ?? [])].filter((k): k is string => !!k);
+  const privateFiles = (stores ?? []).map((s) => s.registration_doc_path).filter((k): k is string => !!k);
+  if (publicFiles.length) await service.storage.from("listings").remove(publicFiles);
+  if (privateFiles.length) await service.storage.from("business-docs").remove(privateFiles);
+
+  await Promise.all([
+    service.from("business_stores").delete().eq("profile_id", profile.id),
+    service.from("delivery_options").delete().eq("profile_id", profile.id),
+    service.from("addresses").delete().eq("profile_id", profile.id),
+    service.from("saved_searches").delete().eq("profile_id", profile.id),
+    service.from("favorite_sellers").delete().eq("profile_id", profile.id),
+    service.from("favorite_sellers").delete().eq("seller_profile_id", profile.id),
+    service.from("favorites").delete().eq("profile_id", profile.id),
+    service.from("recently_viewed_listings").delete().eq("profile_id", profile.id),
+    // Ads stop showing; sold/expired history stays for the other side of past deals.
+    service
+      .from("listings")
+      .update({ status: "deleted", deleted_at: new Date().toISOString() })
+      .eq("seller_id", profile.id)
+      .in("status", ["active", "draft", "flagged", "pending_payment"]),
+  ]);
+
+  await service
+    .from("profiles")
+    .update({
+      status: "deleted",
+      display_name: null,
+      phone_number: null,
+      postal_code: null,
+      website_url: null,
+      preferred_city: null,
+      whatsapp_enabled: false,
+      marketing_emails_opt_in: false,
+      marketing_listing_tips_opt_in: false,
+      marketing_news_opt_in: false,
+      marketing_partner_ads_opt_in: false,
+      marketing_promotions_opt_in: false,
+      marketing_surveys_opt_in: false,
+      location_sharing_opt_in: false,
+      digital_invoice_opt_in: false,
+    })
+    .eq("id", profile.id);
+  // Columns from 20260101010700, separately so the rest still clears if that update fails.
+  await service
+    .from("profiles")
+    .update({ avatar_path: null, business_name: null, business_about: null, chats_disabled: true, reviews_disabled: true })
+    .eq("id", profile.id);
+
   await service.auth.admin.deleteUser(user.id);
 
   const supabase = await createClient();
-
   await supabase.auth.signOut();
   redirect("/login");
 }

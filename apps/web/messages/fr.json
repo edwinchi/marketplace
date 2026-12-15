@@ -937,7 +937,8 @@
       "save": "Enregistrer",
       "changePhoto": "Changer la photo",
       "removePhoto": "Supprimer la photo",
-      "photoHint": "JPG, PNG ou WEBP, 5 Mo maximum. Affichée sur vos annonces et votre boutique."
+      "photoHint": "JPG, PNG ou WEBP, 5 Mo maximum. Affichée sur vos annonces et votre boutique.",
+      "locationHint": "Votre pays et votre ville apparaissent sur votre page boutique."
     },
     "phone": {
       "title": "Numéro de téléphone",

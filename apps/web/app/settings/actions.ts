@@ -7,6 +7,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { ANCHOR_COUNTRIES, getCurrencyForCountry } from "@/lib/countries";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES, type Locale } from "@/i18n/request";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { safeImageExt } from "@/lib/upload-safety";
+
+const MAX_DELIVERY_OPTIONS = 20;
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
@@ -52,8 +56,9 @@ export async function savePersonal(formData: FormData) {
   const removeAvatar = formData.get("remove_avatar") === "on";
   let avatarPath: string | null | undefined;
   if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_AVATAR_BYTES || !file.type.startsWith("image/")) done("/settings", "photo");
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const ext = safeImageExt(file, MAX_AVATAR_BYTES);
+    if (!ext) done("/settings", "photo");
+    if (!(await checkRateLimit(`avatar-upload:${profile.id}`, 10, 3600))) done("/settings", "failed");
     const key = `${user.id}/avatar/${Date.now()}.${ext}`;
     const { error: upErr } = await supabase.storage.from("listings").upload(key, file, { contentType: file.type, upsert: false });
     if (upErr) done("/settings", "photo");
@@ -129,6 +134,8 @@ export async function changePassword(formData: FormData) {
   if (next.length < 8) done("/settings/password", "short");
   if (next !== confirm) done("/settings/password", "mismatch");
   if (!user.email) done("/settings/password", "failed");
+  // Stops anyone at an unattended, signed-in browser from guessing the current password.
+  if (!(await checkRateLimit(`change-password:${user.id}`, 5, 900))) done("/settings/password", "failed");
   const { error: signInErr } = await supabase.auth.signInWithPassword({ email: user.email!, password: current });
   if (signInErr) done("/settings/password", "wrong");
   const { error } = await supabase.auth.updateUser({ password: next });
@@ -156,6 +163,10 @@ export async function saveDelivery(formData: FormData) {
   const feeMinor = feeType === "fixed" && Number.isFinite(fee) && fee >= 0 ? Math.round(fee * 100) : null;
   if (feeType === "fixed" && feeMinor == null) done("/settings/business/delivery", "fee");
 
+  if (!id) {
+    const { count } = await supabase.from("delivery_options").select("id", { count: "exact", head: true }).eq("profile_id", profile.id);
+    if ((count ?? 0) >= MAX_DELIVERY_OPTIONS) done("/settings/business/delivery", "limit");
+  }
   const { data: countryRow } = await supabase.from("profiles").select("country_code").eq("id", profile.id).maybeSingle();
   const row = {
     name,

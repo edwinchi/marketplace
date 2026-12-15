@@ -42,7 +42,7 @@ export async function collectUserData(db: ExportDb, profileId: string, authUser:
   };
   const byProfile = (table: string, column: string) => run(table, db.from(table).select("*").eq(column, profileId));
 
-  const [profile, listings, favorites, favoriteSellers, savedSearches, recentlyViewed, notifications, addresses, businesses, offers, ordersAsBuyer, ordersAsSeller, reviewsWritten, reviewsReceived, reportsFiled, participations] =
+  const [profile, listings, favorites, favoriteSellers, savedSearches, recentlyViewed, notifications, addresses, businesses, stores, deliveryOptions, offers, ordersAsBuyer, ordersAsSeller, reviewsWritten, reviewsReceived, reportsFiled, participations] =
     await Promise.all([
       byProfile("profiles", "id"),
       byProfile("listings", "seller_id"),
@@ -53,6 +53,8 @@ export async function collectUserData(db: ExportDb, profileId: string, authUser:
       byProfile("notifications", "profile_id"),
       byProfile("addresses", "profile_id"),
       byProfile("businesses", "owner_profile_id"),
+      byProfile("business_stores", "profile_id"),
+      byProfile("delivery_options", "profile_id"),
       byProfile("offers", "buyer_id"),
       byProfile("orders", "buyer_id"),
       byProfile("orders", "seller_id"),
@@ -97,6 +99,8 @@ export async function collectUserData(db: ExportDb, profileId: string, authUser:
     },
     profile: profile[0] ?? null,
     businesses,
+    stores,
+    delivery_options: deliveryOptions,
     addresses,
     listings: { listings, media: listingMedia, translations: listingTranslations, attributes: listingAttributes, ai_metadata: listingAi },
     favorites: { listings: favorites, sellers: favoriteSellers },

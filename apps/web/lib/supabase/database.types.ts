@@ -2498,8 +2498,6 @@ export type Database = {
           business_about: string | null
           chats_disabled: boolean
           reviews_disabled: boolean
-          preferred_city: string | null
-          country_code: string | null
         }
         Relationships: []
       }

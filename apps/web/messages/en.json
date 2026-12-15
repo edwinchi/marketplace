@@ -937,7 +937,8 @@
       "save": "Save",
       "changePhoto": "Change photo",
       "removePhoto": "Remove photo",
-      "photoHint": "JPG, PNG or WEBP, up to 5 MB. Shown on your ads and your shop."
+      "photoHint": "JPG, PNG or WEBP, up to 5 MB. Shown on your ads and your shop.",
+      "locationHint": "Your country and city show on your shop page."
     },
     "phone": {
       "title": "Phone number",

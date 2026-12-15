@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { MAX_STORE_PHOTOS, MAX_STORES, WEEKDAYS, isTime, safeMapsUrl, type OpeningHours } from "@/lib/business-stores";
+import { safeDocumentExt, safeImageExt } from "@/lib/upload-safety";
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const MAX_DOC_BYTES = 10 * 1024 * 1024;
-const DOC_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic"];
 
 // Where to send the seller back to: the Settings page or the Business page.
 function back(formData: FormData, status: string): never {
@@ -58,11 +58,11 @@ export async function saveStore(formData: FormData) {
   const removed = currentKeys.filter((k) => !keep.includes(k));
   const uploads = formData
     .getAll("photos")
-    .filter((f): f is File => f instanceof File && f.size > 0 && f.size <= MAX_PHOTO_BYTES && f.type.startsWith("image/"))
+    .filter((f): f is File => f instanceof File && safeImageExt(f, MAX_PHOTO_BYTES) !== null)
     .slice(0, Math.max(0, MAX_STORE_PHOTOS - keep.length));
   const added: string[] = [];
   for (const [i, file] of uploads.entries()) {
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const ext = safeImageExt(file, MAX_PHOTO_BYTES)!;
     const key = `${user.id}/stores/${storeId}/${Date.now()}-${i}.${ext}`;
     const { error } = await supabase.storage.from("listings").upload(key, file, { contentType: file.type, upsert: false });
     if (!error) added.push(key);
@@ -89,8 +89,9 @@ export async function saveStore(formData: FormData) {
       maps_url: safeMapsUrl(text(formData, "maps_url", 500)),
     };
     const doc = formData.get("registration_doc");
-    if (doc instanceof File && doc.size > 0 && doc.size <= MAX_DOC_BYTES && DOC_TYPES.includes(doc.type)) {
-      const ext = doc.type === "application/pdf" ? "pdf" : (doc.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const docExt = doc instanceof File ? safeDocumentExt(doc, MAX_DOC_BYTES) : null;
+    if (doc instanceof File && docExt) {
+      const ext = docExt;
       const key = `${user.id}/stores/${storeId}/registration-${Date.now()}.${ext}`;
       const { error: docErr } = await supabase.storage.from("business-docs").upload(key, doc, { contentType: doc.type, upsert: false });
       if (!docErr) {

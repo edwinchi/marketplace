@@ -3,6 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { safeImageExt } from "@/lib/upload-safety";
+
+// Caps against spam and storage abuse (the database also limits message length, 20260101010800).
+const MAX_MESSAGE_CHARS = 5000;
+const MAX_ADDRESS_CHARS = 500;
+const MESSAGES_PER_10_MIN = 120;
+const PHOTOS_PER_10_MIN = 20;
 
 // Finds-or-creates the conversation for this buyer+listing via the start_conversation() DB
 // function (agents.md §12) — that function derives the seller from the listing itself and is the
@@ -23,6 +31,8 @@ export async function sendMessage(conversationId: string, content: string): Prom
   if (!profile) return { error: "Sign in to send messages." };
   const trimmed = content.trim();
   if (!trimmed) return { error: null };
+  if (trimmed.length > MAX_MESSAGE_CHARS) return { error: `Messages can be up to ${MAX_MESSAGE_CHARS} characters.` };
+  if (!(await checkRateLimit(`send-message:${profile.id}`, MESSAGES_PER_10_MIN, 600))) return { error: "You're sending messages very quickly — wait a few minutes." };
 
   const supabase = await createClient();
   const { error } = await supabase.from("messages").insert({ conversation_id: conversationId, sender_id: profile.id, content: trimmed });
@@ -46,12 +56,13 @@ export async function sendMessagePhoto(conversationId: string, formData: FormDat
 
   const file = formData.get("photo");
   if (!(file instanceof File) || file.size === 0) return { error: "No photo selected." };
-  if (!file.type.startsWith("image/")) return { error: "That file isn't an image." };
+  const ext = safeImageExt(file);
+  if (!ext) return { error: "Send a JPG, PNG, WEBP, GIF or HEIC photo up to 15 MB." };
+  if (!(await checkRateLimit(`send-photo:${profile.id}`, PHOTOS_PER_10_MIN, 600))) return { error: "You're sending photos very quickly — wait a few minutes." };
 
   const supabase = await createClient();
-  const ext = file.name.split(".").pop() || "jpg";
   const path = `${conversationId}/${Date.now()}-${profile.id}.${ext}`;
-  const { error: uploadError } = await supabase.storage.from("message-media").upload(path, file, { upsert: true });
+  const { error: uploadError } = await supabase.storage.from("message-media").upload(path, file, { upsert: false, contentType: file.type });
   if (uploadError) return { error: uploadError.message };
 
   const { error } = await supabase
@@ -73,6 +84,8 @@ export async function sendMessageAddress(conversationId: string, addressText: st
   if (!profile) return { error: "Sign in to share an address." };
   const trimmed = addressText.trim();
   if (!trimmed) return { error: "Enter an address to share." };
+  if (trimmed.length > MAX_ADDRESS_CHARS) return { error: "That address is too long." };
+  if (!(await checkRateLimit(`send-message:${profile.id}`, MESSAGES_PER_10_MIN, 600))) return { error: "You're sending messages very quickly — wait a few minutes." };
 
   const supabase = await createClient();
   const { error } = await supabase

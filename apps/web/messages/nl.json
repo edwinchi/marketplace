@@ -937,7 +937,8 @@
       "save": "Opslaan",
       "changePhoto": "Foto wijzigen",
       "removePhoto": "Foto verwijderen",
-      "photoHint": "JPG, PNG of WEBP, maximaal 5 MB. Zichtbaar bij je advertenties en je winkel."
+      "photoHint": "JPG, PNG of WEBP, maximaal 5 MB. Zichtbaar bij je advertenties en je winkel.",
+      "locationHint": "Je land en plaats staan op je winkelpagina."
     },
     "phone": {
       "title": "Telefoonnummer",
