@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { DEPARTMENTS, iconSrc } from "@/lib/departments";
 import { FOOTER_COUNTRIES } from "@/lib/footer-countries";
+import { SOCIAL_LINKS } from "@/lib/social-links";
 import { FooterSkyline } from "@/components/footer-skyline";
 
 // Layout follows the familiar marketplace footer (link columns, a full policy list, a strip of the
@@ -108,10 +109,25 @@ export async function Footer() {
             >
               {t("installCta")}
             </Link>
+            {SOCIAL_LINKS.length > 0 && (
+              <>
+                <h2 className="mt-6 mb-3 text-sm font-semibold tracking-wide uppercase">{t("followUs")}</h2>
+                <ul className="flex flex-col gap-2 text-sm">
+                  {SOCIAL_LINKS.map((l) => (
+                    <li key={l.label}>
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-white/85 transition-colors hover:text-white hover:underline">
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Major economies MarketitNow serves, as outline maps (public/maps, Natural Earth). */}
+        {/* Major economies MarketitNow serves: each outline (Natural Earth) filled with its flag
+            (flag-icons, MIT). Generated files in public/maps. */}
         <div className="border-t border-white/15">
           <div className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8">
             <h2 className="mb-5 text-center text-sm font-semibold">{t("countriesTitle")}</h2>
@@ -122,7 +138,7 @@ export async function Footer() {
                   <ul className="flex flex-wrap justify-center gap-x-2 gap-y-3">
                     {countries.map((c) => (
                       <li key={c.code} className="flex w-20 flex-col items-center gap-1.5 text-center">
-                        <Image src={`/maps/${c.code.toLowerCase()}.svg`} alt="" width={40} height={40} unoptimized className="size-10 opacity-90" />
+                        <Image src={`/maps/${c.code.toLowerCase()}.svg`} alt="" width={40} height={40} unoptimized className="size-10 drop-shadow-sm" />
                         <span className="text-[11px] leading-tight text-white/85">{c.name}</span>
                       </li>
                     ))}
