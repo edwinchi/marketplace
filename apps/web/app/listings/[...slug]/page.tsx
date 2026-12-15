@@ -36,6 +36,7 @@ import { getSimilarListings } from "@/lib/similar-listings";
 import { getSellerResponseBucket } from "@/lib/seller-response";
 import { PhotoGallery } from "@/components/listings/photo-gallery";
 import { OfferBox } from "@/components/listings/offer-box";
+import { respondToOffer } from "@/app/listings/offer-actions";
 import { messageSellerAction } from "@/app/listings/message-seller-action";
 import { followSeller, unfollowSeller } from "@/app/my-account/favorite-sellers/actions";
 import { UserPlus, UserCheck, Truck } from "lucide-react";
@@ -849,10 +850,31 @@ export default async function ListingPage({
                 <ul className="flex flex-col gap-2">
                   {offers.map((o) => {
                     const buyer = Array.isArray(o.profiles_public) ? o.profiles_public[0] : o.profiles_public;
+                    const statusLabel = o.status === "accepted" ? t("offerAccepted") : o.status === "declined" ? t("offerDeclined") : t("offerPending");
                     return (
-                      <li key={o.id} className="flex items-center justify-between rounded-md border p-2 text-sm">
-                        <span className={isOwner ? "" : "text-muted-foreground capitalize"}>{isOwner ? buyer?.display_name || buyer?.username || t("aBuyer") : o.status}</span>
-                        <span className="font-medium">{formatPrice(o.amount_minor, o.currency_code)}</span>
+                      <li key={o.id} className="flex flex-col gap-2 rounded-md border p-2 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={isOwner ? "min-w-0 truncate" : "text-muted-foreground"}>{isOwner ? buyer?.display_name || buyer?.username || t("aBuyer") : statusLabel}</span>
+                          <span className="shrink-0 font-medium">{formatPrice(o.amount_minor, o.currency_code, locale)}</span>
+                        </div>
+                        {isOwner &&
+                          (o.status === "pending" ? (
+                            <div className="flex gap-2">
+                              {(["accepted", "declined"] as const).map((decision) => (
+                                <form key={decision} action={respondToOffer} className="flex-1">
+                                  <input type="hidden" name="offer_id" value={o.id} />
+                                  <input type="hidden" name="decision" value={decision} />
+                                  <Button type="submit" size="sm" variant={decision === "accepted" ? "default" : "outline"} className="w-full">
+                                    {decision === "accepted" ? t("acceptOffer") : t("declineOffer")}
+                                  </Button>
+                                </form>
+                              ))}
+                            </div>
+                          ) : (
+                            <Badge variant={o.status === "accepted" ? "default" : "outline"} className="self-start">
+                              {statusLabel}
+                            </Badge>
+                          ))}
                       </li>
                     );
                   })}

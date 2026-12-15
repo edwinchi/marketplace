@@ -254,7 +254,14 @@
     "openNow": "Ouvert",
     "closedNow": "Fermé",
     "viewOnMap": "Voir sur la carte",
-    "chatsOff": "Ce vendeur a désactivé les discussions."
+    "chatsOff": "Ce vendeur a désactivé les discussions.",
+    "acceptOffer": "Accepter",
+    "declineOffer": "Refuser",
+    "offerPending": "En attente",
+    "offerAccepted": "Acceptée",
+    "offerDeclined": "Refusée",
+    "notifyOfferAccepted": "Votre offre de {amount} pour « {title} » a été acceptée. Écrivez au vendeur pour convenir de la suite.",
+    "notifyOfferDeclined": "Votre offre de {amount} pour « {title} » a été refusée."
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",

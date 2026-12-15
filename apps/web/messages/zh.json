@@ -254,7 +254,14 @@
     "openNow": "营业中",
     "closedNow": "已打烊",
     "viewOnMap": "在地图上查看",
-    "chatsOff": "该卖家已关闭聊天。"
+    "chatsOff": "该卖家已关闭聊天。",
+    "acceptOffer": "接受",
+    "declineOffer": "拒绝",
+    "offerPending": "待处理",
+    "offerAccepted": "已接受",
+    "offerDeclined": "已拒绝",
+    "notifyOfferAccepted": "您对“{title}”出价 {amount} 的报价已被接受。请给卖家发消息商定后续事宜。",
+    "notifyOfferDeclined": "您对“{title}”出价 {amount} 的报价已被拒绝。"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",

@@ -254,7 +254,14 @@
     "openNow": "مفتوح الآن",
     "closedNow": "مغلق الآن",
     "viewOnMap": "عرض على الخريطة",
-    "chatsOff": "أوقف هذا البائع المحادثات."
+    "chatsOff": "أوقف هذا البائع المحادثات.",
+    "acceptOffer": "قبول",
+    "declineOffer": "رفض",
+    "offerPending": "قيد الانتظار",
+    "offerAccepted": "مقبول",
+    "offerDeclined": "مرفوض",
+    "notifyOfferAccepted": "تم قبول عرضك بقيمة {amount} على «{title}». راسل البائع للاتفاق على الخطوات التالية.",
+    "notifyOfferDeclined": "تم رفض عرضك بقيمة {amount} على «{title}»."
   },
   "Home": {
     "metaTitle": "بيع وشراء السيارات والإلكترونيات والأثاث والمزيد",

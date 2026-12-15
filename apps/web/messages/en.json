@@ -254,7 +254,14 @@
     "openNow": "Open now",
     "closedNow": "Closed now",
     "viewOnMap": "View on map",
-    "chatsOff": "This seller has turned off chats."
+    "chatsOff": "This seller has turned off chats.",
+    "acceptOffer": "Accept",
+    "declineOffer": "Decline",
+    "offerPending": "Pending",
+    "offerAccepted": "Accepted",
+    "offerDeclined": "Declined",
+    "notifyOfferAccepted": "Your offer of {amount} for “{title}” was accepted. Message the seller to arrange the next steps.",
+    "notifyOfferDeclined": "Your offer of {amount} for “{title}” was declined."
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",

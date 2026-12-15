@@ -254,7 +254,14 @@
     "openNow": "Nu open",
     "closedNow": "Nu gesloten",
     "viewOnMap": "Bekijk op kaart",
-    "chatsOff": "Deze verkoper heeft chats uitgezet."
+    "chatsOff": "Deze verkoper heeft chats uitgezet.",
+    "acceptOffer": "Accepteren",
+    "declineOffer": "Afwijzen",
+    "offerPending": "In afwachting",
+    "offerAccepted": "Geaccepteerd",
+    "offerDeclined": "Afgewezen",
+    "notifyOfferAccepted": "Je bod van {amount} op “{title}” is geaccepteerd. Stuur de verkoper een bericht om de volgende stappen af te spreken.",
+    "notifyOfferDeclined": "Je bod van {amount} op “{title}” is afgewezen."
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",

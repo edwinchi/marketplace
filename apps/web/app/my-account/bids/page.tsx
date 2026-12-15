@@ -19,11 +19,14 @@ export default async function OffersPage() {
 
   const [t, locale] = await Promise.all([getTranslations("Bids"), getLocale()]);
   const supabase = await createClient();
-  const { data: offers } = await supabase
+  const { data: rows } = await supabase
     .from("offers")
     .select("id, amount_minor, currency_code, status, created_at, listings(id, title, price_minor, currency_code, status)")
     .eq("buyer_id", profile.id)
     .order("created_at", { ascending: false });
+  // An offer whose ad the buyer can no longer see (removed or expired) drops out, so the page falls
+  // back to its "no offers" message instead of rendering blank.
+  const offers = (rows ?? []).filter((o) => (Array.isArray(o.listings) ? o.listings[0] : o.listings));
 
   return (
     <div className="flex flex-col gap-6">
