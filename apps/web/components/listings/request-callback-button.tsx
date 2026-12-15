@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { PhoneIncoming } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { OUTLINE_GREEN } from "@/lib/outline-green";
 import { requestCallback } from "@/app/listings/callback-action";
 
 export function RequestCallbackButton({ listingId, title, signedIn }: { listingId: string; title: string; signedIn: boolean }) {
@@ -15,7 +15,7 @@ export function RequestCallbackButton({ listingId, title, signedIn }: { listingI
 
   if (!signedIn) {
     return (
-      <Link href="/login" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#008200] px-4 text-sm font-medium text-[#008200] hover:bg-[#008200]/5">
+      <Link href="/login" className={OUTLINE_GREEN}>
         <PhoneIncoming className="size-4" />
         {t("requestCallback")}
       </Link>
@@ -24,9 +24,8 @@ export function RequestCallbackButton({ listingId, title, signedIn }: { listingI
 
   return (
     <div className="flex flex-col gap-1">
-      <Button
+      <button
         type="button"
-        variant="outline"
         disabled={pending || state === "sent"}
         onClick={() =>
           startTransition(async () => {
@@ -38,11 +37,11 @@ export function RequestCallbackButton({ listingId, title, signedIn }: { listingI
             } else setState(result.error === "signin" ? "failed" : result.error);
           })
         }
-        className="gap-1.5 border-[#008200] text-[#008200] hover:bg-[#008200]/5"
+        className={`${OUTLINE_GREEN} disabled:opacity-60`}
       >
         <PhoneIncoming className="size-4" />
         {state === "sent" ? t("callbackSent") : t("requestCallback")}
-      </Button>
+      </button>
       {state === "sent" && conversationId && (
         <Link href={`/messages?c=${conversationId}`} className="text-xs text-muted-foreground underline">
           {t("callbackSeeChat")}

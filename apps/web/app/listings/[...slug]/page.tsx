@@ -47,6 +47,7 @@ import { getListingChips } from "@/lib/listing-chips";
 import { WhatsAppButton } from "@/components/listings/whatsapp-button";
 import { RequestCallbackButton } from "@/components/listings/request-callback-button";
 import { StoreAddressBlock } from "@/components/business/store-address-block";
+import { OUTLINE_GREEN } from "@/lib/outline-green";
 import { normalizeHours, type BusinessStore } from "@/lib/business-stores";
 import { LISTING_TRANSLATION_TARGETS, type ListingTranslationTarget } from "@/lib/listing-translations";
 
@@ -546,7 +547,7 @@ export default async function ListingPage({
                       </a>
                     ))}
                   {listing.offers_allowed && !listing.is_reserved && (
-                    <a href="#make-offer" className={buttonVariants({ variant: "outline", className: "gap-1.5 border-[#008200] bg-background text-[#008200] hover:bg-[#008200]/5" })}>
+                    <a href="#make-offer" className={OUTLINE_GREEN}>
                       <HandCoins className="size-4" />
                       {t("makeAnOffer")}
                     </a>
@@ -850,7 +851,7 @@ export default async function ListingPage({
               </Card>
               <Card size="sm">
                 <CardContent>
-                  <Link href="/listings/new" className={buttonVariants({ variant: "outline", className: "w-full border-[#008200] text-[#008200]" })}>
+                  <Link href="/listings/new" className={`${OUTLINE_GREEN} w-full`}>
                     {t("postAdLikeThis")}
                   </Link>
                 </CardContent>
