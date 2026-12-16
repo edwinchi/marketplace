@@ -32,7 +32,7 @@ repo root first — it is the source of truth and wins over generic best practic
 - Supabase: Postgres with RLS as the security boundary, `pg_trgm`, `pgvector`, `PostGIS`,
   outbox pattern (`outbox_events`, `search_documents`); Supabase Auth and Storage. Migrations
   in `supabase/migrations/`.
-- Stripe Connect destination charges — **no held-fund escrow** (deliberate, see AGENTS.md §6).
+- Stripe Connect protected payment — the charge is held in the platform balance and transferred to the seller on buyer confirmation, auto-release or admin settlement (lib/protected-payment.ts, migration 20260101011000; owner decision 2026-12-16, supersedes the old no-escrow rule in AGENTS.md §6).
 - AI via OpenRouter (`lib/ai-providers.ts`), free/cheap models preferred; never fabricate
   capabilities the model can't actually deliver.
 - Deploy: Vercel, triggered by `git push github main`. Installable PWA (AGENTS.md §14).

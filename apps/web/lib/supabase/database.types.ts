@@ -1807,6 +1807,14 @@ export type Database = {
           shipping_minor: number
           shipping_method: string | null
           shipping_address: Json | null
+          stripe_charge_id: string | null
+          release_due_at: string | null
+          released_at: string | null
+          stripe_transfer_id: string | null
+          disputed_at: string | null
+          dispute_reason: string | null
+          resolved_at: string | null
+          resolution: string | null
           status: string
           subtotal_minor: number
           total_minor: number
@@ -1823,6 +1831,14 @@ export type Database = {
           shipping_minor?: number
           shipping_method?: string | null
           shipping_address?: Json | null
+          stripe_charge_id?: string | null
+          release_due_at?: string | null
+          released_at?: string | null
+          stripe_transfer_id?: string | null
+          disputed_at?: string | null
+          dispute_reason?: string | null
+          resolved_at?: string | null
+          resolution?: string | null
           status?: string
           subtotal_minor: number
           total_minor: number
@@ -1839,6 +1855,14 @@ export type Database = {
           shipping_minor?: number
           shipping_method?: string | null
           shipping_address?: Json | null
+          stripe_charge_id?: string | null
+          release_due_at?: string | null
+          released_at?: string | null
+          stripe_transfer_id?: string | null
+          disputed_at?: string | null
+          dispute_reason?: string | null
+          resolved_at?: string | null
+          resolution?: string | null
           status?: string
           subtotal_minor?: number
           total_minor?: number

@@ -261,7 +261,8 @@
     "offerAccepted": "已接受",
     "offerDeclined": "已拒绝",
     "notifyOfferAccepted": "您对“{title}”出价 {amount} 的报价已被接受。请给卖家发消息商定后续事宜。",
-    "notifyOfferDeclined": "您对“{title}”出价 {amount} 的报价已被拒绝。"
+    "notifyOfferDeclined": "您对“{title}”出价 {amount} 的报价已被拒绝。",
+    "protectedPaymentNote": "受保护付款：在您确认收到商品之前，我们会代为保管您的付款。未收到或与描述不符？请报告问题，我们会介入处理。如果卖家 7 天内未发货，您将自动获得退款。"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",
@@ -393,7 +394,7 @@
     "sellingTitle": "在 MarketitNow 上出售",
     "sellingBody": "点击“立即出售”，选择一个分类，并填写买家关心的信息 — 价格、成色和所在地。您可以随时在“我的广告”中编辑或删除您的广告。",
     "directBuyTitle": "Direct Buy 保障",
-    "directBuyBody": "使用 Direct Buy 购买时，卖家需在收到付款后 5 天内发货并标记为已发货 — 一旦发货您会立即收到通知。收藏一个广告，若其价格下降我们也会通知您。",
+    "directBuyBody": "通过 Direct Buy 购买时，您的付款会被安全保管，直到您确认收到商品。卖家有 5 天时间发货或当面交付；如果 7 天内仍未完成，您将自动获得退款。遇到问题？请在放款日期前通过「交易」页面报告问题，我们会介入处理。收藏商品后，价格下降时我们会通知您。",
     "moreHelpTitle": "需要更多帮助？",
     "moreHelpBody": "请查看我们的 <safetyCenter>安全中心</safetyCenter>，获取安全交易的相关建议。"
   },
@@ -433,7 +434,7 @@
     "section5Title": "5. 费用",
     "section5Body": "目前，使用 MarketitNow 浏览、发布广告及与其他用户沟通均为免费。部分可选功能（例如 AI 辅助发布工具）可能设有付费档位，具体信息将在相应功能处说明。在对您当前使用平台所适用的任何费用进行新增或调整前，我们将提前作出合理通知。",
     "section6Title": "6. 用户之间的交易",
-    "section6Body": "MarketitNow 不参与任何买卖交易，也不保证商品交付或交易结果。对于卖家已启用「直接购买」（Direct Buy）功能的商品，您的付款将由我们的支付服务商 Stripe 处理，付款成功后会直接将款项支付给卖家（扣除 MarketitNow 的费用）——我们目前不会在交付确认前扣留资金，也不负责处理交付纠纷。对于在「直接购买」之外安排的任何购买，付款方式、见面地点或运送方式均由您与对方用户自行协商安排，风险自负。我们强烈建议您遵循<safetyCenter>安全中心</safetyCenter>中的安全建议 — 在公共场所见面、付款前检查商品，并切勿分享一次性验证码。",
+    "section6Body": "MarketitNow 不参与任何买卖交易。对于卖家已启用「直接购买」（Direct Buy）功能的商品，您的付款将由我们的支付服务商 Stripe 处理，并由 MarketitNow 保管至交易完成（受保护付款）。当您确认收到商品时，商品价格将支付给卖家；如果您未在此之前报告问题，则在卖家标记当面交付后 2 天、或标记包裹已发货后 7 天自动支付给卖家。如果卖家在付款后 7 天内未发货或交付商品，您将自动获得全额退款。如果您报告问题，我们会继续保管付款，审查双方提供的信息，并决定将款项支付给卖家还是退还给您；这不影响您的法定权利。买家保障费用于支付这项服务。在「直接购买」之外安排的任何购买（付款方式、见面地点或运送方式）均由您与对方用户直接商定，风险自负，不受受保护付款保障。我们强烈建议您遵循<safetyCenter>安全中心</safetyCenter>中的安全建议：在公共场所见面，付款前检查商品，切勿分享一次性验证码。",
     "section7Title": "7. 无担保；责任限制",
     "section7Body": "MarketitNow 按“现状”提供服务。我们不保证任何广告信息的准确性、任何用户的身份或可信度，也不保证任何交易的结果。在法律允许的最大范围内，MarketitNow 及 Atlantean Globals Services 不对因用户之间的交易、互动或商品交换而产生的任何损失、损害或纠纷承担责任。本条款中的任何内容均不排除或限制您所在地法律规定不可排除或限制的责任，包括适用的欧盟消费者保护法。",
     "section8Title": "8. 您的数据",
@@ -515,7 +516,7 @@
     "payShipHeading2": "安全支付，或直接商定",
     "payShipIntro": "当卖家提供 Direct Buy 时，可在应用内安全付款。否则，如何付款、商品如何交接，由双方共同安全地商定。",
     "pay1Title": "Direct Buy，或共同商定",
-    "pay1Body": "当卖家提供 Direct Buy 时，可通过 Stripe 在应用内安全付款 — 卖家会收到通知，并有 5 天时间发货。否则，请共同商定一种双方都认可的付款方式，并在达成一致前保持在平台内沟通。",
+    "pay1Body": "当卖家提供 Direct Buy 时，您可以在应用内安全付款：在您确认收到商品之前，我们会保管您的付款，卖家有 5 天时间发货。否则，请商定一种双方都方便的付款方式，并在达成一致前保持在平台上沟通。",
     "pay2Title": "自提或配送，由卖家决定",
     "pay2Body": "每条广告都会显示卖家提供自提、邮寄还是两者皆可，让您在联系前就了解交易方式。门票在现场使用或以电子方式发送，因此门票广告不适用。",
     "pay3Title": "安全见面",
@@ -832,7 +833,7 @@
         },
         {
           "title": "直接购买",
-          "body": "通过直接购买时，您需支付商品价格和买家保障费，两者均在付款前显示。Stripe 处理付款并向卖家付款。有关商品本身的问题（配送、成色）由买卖双方协商；请参阅我们的使用条款和安全中心。"
+          "body": "通过「直接购买」购买时，您需支付商品价格和买家保障费，两者都会在付款前显示。付款由 Stripe 处理，并由 MarketitNow 保管，直到您确认收到商品（或放款日期已到），然后再将商品价格支付给卖家。如果卖家 7 天内未发货，或我们对您报告的问题作出有利于您的裁决，您将获得包括保障费在内的全额退款。请参阅我们的使用条款和安全中心。"
         },
         {
           "title": "付款失败",
@@ -1148,5 +1149,41 @@
     "feedback": "评价",
     "leaveFeedback": "留下评价",
     "allFeedback": "查看所有评价"
+  },
+  "Orders": {
+    "statusAwaiting": "等待付款",
+    "statusPaid": "已付款",
+    "statusShipped": "已发货",
+    "statusHandedOver": "已交付",
+    "statusCompleted": "已完成",
+    "statusDisputed": "已报告问题",
+    "statusRefunded": "已退款",
+    "heldBuyerPaid": "您的付款已被安全保管。只有在您确认收到商品后，款项才会支付给卖家。",
+    "heldBuyerShipped": "您的付款已被安全保管。请检查商品后确认收货。如果您未报告问题，款项将于 {date} 自动支付给卖家。",
+    "heldSellerPaid": "买家已付款。我们会保管这笔款项，直到买家确认收到商品。",
+    "heldSellerShipped": "我们会保管这笔付款，直到买家确认收货；如果没有人报告问题，最迟于 {date} 放款。",
+    "disputedBuyer": "您已报告问题。在 MarketitNow 处理期间，您的付款将继续被保管。我们会联系双方。",
+    "disputedSeller": "买家已报告问题。在 MarketitNow 处理期间，付款将继续被保管。我们会联系双方。",
+    "releasedSeller": "已于 {date} 向您支付 {amount}。",
+    "releasedBuyer": "已于 {date} 完成。付款已支付给卖家。",
+    "confirmButton": "我已收到",
+    "reportButton": "报告问题",
+    "confirmQuestion": "您是否已收到商品，且商品与描述相符？确认后将向卖家付款，且无法撤销。",
+    "confirmYes": "是的，向卖家付款",
+    "cancel": "取消",
+    "working": "请稍候…",
+    "reportLabel": "出了什么问题？",
+    "reportPlaceholder": "例如：商品一直没有送到，或商品损坏、与广告不符。",
+    "reportSend": "发送报告",
+    "reportTooShort": "请简单描述问题（至少 10 个字符）。",
+    "actionFailed": "操作未成功。请刷新页面后重试。",
+    "confirmedDone": "谢谢！付款正在支付给卖家。",
+    "reportedDone": "谢谢，我们已收到您的报告。在我们处理期间，付款将继续被保管。",
+    "notifyPaidSeller": "已售出！买家为「{title}」支付了 {amount}。请在 5 天内发货或当面交付。买家确认后即会放款。",
+    "notifyReleasedSeller": "「{title}」的 {amount} 已支付给您。",
+    "notifyReleasedBuyer": "您的订单「{title}」已完成，付款已支付给卖家。",
+    "notifyRefundedBuyer": "您已获得「{title}」的退款 {amount}。",
+    "notifyRefundedSeller": "「{title}」的订单已退款给买家（{amount}）。",
+    "notifyDisputeSeller": "买家报告了「{title}」的问题。在 MarketitNow 处理期间，付款将继续被保管。"
   }
 }

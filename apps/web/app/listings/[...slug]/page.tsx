@@ -697,8 +697,9 @@ export default async function ListingPage({
                     <p className="font-medium text-foreground">Direct Buy — pay securely through MarketitNow</p>
                     <p className="mt-0.5">
                       Item price {formatPrice(listing.price_minor ?? 0, listing.currency_code, locale)} + buyer protection fee {formatPrice(buyerFeeMinor, listing.currency_code, locale)} ={" "}
-                      {formatPrice((listing.price_minor ?? 0) + buyerFeeMinor, listing.currency_code, locale)} total. Paid securely via Stripe, which pays the seller once your payment succeeds.
+                      {formatPrice((listing.price_minor ?? 0) + buyerFeeMinor, listing.currency_code, locale)} total.
                     </p>
+                    <p className="mt-1">{t("protectedPaymentNote")}</p>
                   </div>
                 </div>
                 {(!offerPostnl || listing.pickup_available) && (

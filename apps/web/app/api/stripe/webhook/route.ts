@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe, AI_TOPUP_USES, SELLER_PRO_PRICE_ID, BUSINESS_PRICE_ID } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase/service";
-import { fromStripeAmount } from "@/lib/money";
+import { formatPrice, fromStripeAmount } from "@/lib/money";
+import { notifyOrderParty } from "@/lib/protected-payment";
 
 // Two independent subscription products share this one webhook endpoint -- disambiguated by the
 // subscription's own price id (checkout.session.completed's metadata.profile_id tells us WHO, not
@@ -105,10 +106,9 @@ async function handleEvent(event: Stripe.Event, stripe: Stripe, supabase: Return
       if (session.payment_status === "unpaid") break;
 
       // Direct Buy order payment -- distinguished by metadata.type rather than by mode alone,
-      // since it shares mode: "payment" with the AI top-up below. Stripe Connect already paid the
-      // seller directly as part of this same charge (transfer_data.destination in
-      // app/listings/payment-actions.ts) -- no fund hold exists (Terms of Service §6, and see
-      // supabase/migrations/20260101006900's own comment). This just marks the order paid.
+      // since it shares mode: "payment" with the AI top-up below. The money is held in the
+      // platform balance (protected payment, lib/protected-payment.ts): this marks the order paid,
+      // keeps the charge id the later transfer to the seller is made from, and tells the seller.
       if (session.metadata?.type === "order_payment" && session.metadata?.order_id) {
         const orderId = session.metadata.order_id;
         const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
@@ -128,14 +128,6 @@ async function handleEvent(event: Stripe.Event, stripe: Stripe, supabase: Return
               email: session.customer_details?.email ?? null,
             }
           : null;
-        const { data: paidOrder, error: orderError } = await supabase
-          .from("orders")
-          .update({ status: "paid", ...(shippingAddress ? { shipping_address: shippingAddress } : {}) })
-          .eq("id", orderId)
-          .select("listing_id, buyer_id")
-          .single();
-        if (orderError) throw orderError;
-
         const providerPaymentId = paymentIntentId ?? session.id;
         // Upsert, not insert: provider_payment_id is UNIQUE, so if anything after this point throws
         // and Stripe redelivers, a plain insert would fail on the retry and wedge the event forever.
@@ -155,6 +147,19 @@ async function handleEvent(event: Stripe.Event, stripe: Stripe, supabase: Return
         );
         if (paymentError) throw paymentError;
 
+        const chargeId = paymentIntentId ? await latestChargeId(stripe, paymentIntentId) : null;
+        // Only a still-pending order moves to paid: a redelivered event must not undo a later
+        // shipped/completed/refunded state.
+        const { data: paidOrder, error: orderError } = await supabase
+          .from("orders")
+          .update({ status: "paid", stripe_charge_id: chargeId, ...(shippingAddress ? { shipping_address: shippingAddress } : {}) })
+          .eq("id", orderId)
+          .eq("status", "pending_payment")
+          .select("listing_id, buyer_id, seller_id, subtotal_minor, currency_code, listings(title)")
+          .maybeSingle();
+        if (orderError) throw orderError;
+        if (!paidOrder) break;
+
         // Take the (single-quantity) item off the market so startOrderPayment's status check turns
         // away the next buyer. 'expired' counts as still available -- the 60-day sweep can flip a
         // listing mid-checkout without the item having gone anywhere.
@@ -173,8 +178,18 @@ async function handleEvent(event: Stripe.Event, stripe: Stripe, supabase: Return
             // something they can't get, so refund them in full instead of leaving the seller to
             // sort it out.
             await refundUnavailableOrder(stripe, supabase, { orderId, paymentIntentId, providerPaymentId, buyerId: paidOrder.buyer_id, listingId: paidOrder.listing_id });
+            break;
           }
         }
+        const paidListing = Array.isArray(paidOrder.listings) ? paidOrder.listings[0] : paidOrder.listings;
+        await notifyOrderParty(
+          supabase,
+          paidOrder.seller_id,
+          "order_paid",
+          "notifyPaidSeller",
+          { amount: formatPrice(paidOrder.subtotal_minor, paidOrder.currency_code), title: paidListing?.title ?? "" },
+          { order_id: orderId, listing_id: paidOrder.listing_id },
+        );
         break;
       }
 
@@ -284,6 +299,16 @@ async function handleEvent(event: Stripe.Event, stripe: Stripe, supabase: Return
 // The method the buyer actually used (ideal, klarna, multibanco, card, ...), read off the charge --
 // this used to be hard-coded "card" whatever was used. Best-effort: null if it can't be read, never
 // a reason to fail the webhook.
+async function latestChargeId(stripe: Stripe, paymentIntentId: string): Promise<string | null> {
+  try {
+    const intent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    return typeof intent.latest_charge === "string" ? intent.latest_charge : (intent.latest_charge?.id ?? null);
+  } catch (err) {
+    console.error(`Couldn't read the charge for ${paymentIntentId}:`, err);
+    return null;
+  }
+}
+
 async function paymentMethodType(stripe: Stripe, paymentIntentId: string): Promise<string | null> {
   try {
     const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge"] });
@@ -295,9 +320,9 @@ async function paymentMethodType(stripe: Stripe, paymentIntentId: string): Promi
   }
 }
 
-// Full refund for a Direct Buy whose item was no longer available when the payment landed:
-// reverse_transfer pulls the seller's share back from their Connect account and
-// refund_application_fee returns the buyer fee, so everyone ends where they started. The
+// Full refund for a Direct Buy whose item was no longer available when the payment landed. The
+// money is still held in the platform balance (nothing was transferred to the seller yet), so a
+// plain full refund puts everyone back where they started. The
 // idempotency key makes a redelivered event safe. If Stripe refuses (some voucher methods can't
 // be refunded automatically), the order is parked at needs_refund for a manual refund instead of
 // throwing -- a retry can't change Stripe's answer, it would just loop for three days.
@@ -308,7 +333,7 @@ async function refundUnavailableOrder(
 ) {
   try {
     await stripe.refunds.create(
-      { payment_intent: o.paymentIntentId, reverse_transfer: true, refund_application_fee: true },
+      { payment_intent: o.paymentIntentId },
       { idempotencyKey: `refund-unavailable-${o.orderId}` },
     );
   } catch (err) {

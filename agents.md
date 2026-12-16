@@ -217,6 +217,15 @@ before it ships.
 
 ## 6. Direct Buy — actual payment/fulfillment model (supersedes the original escrow design below)
 
+> **Update 2026-12-16 — owner decision: protected payment is now built.** The charge is no longer a
+> destination charge. It stays in the platform's Stripe balance (`transfer_group` = order id) and
+> the item price is transferred to the seller by `lib/protected-payment.ts` when the buyer confirms
+> receipt, when `release_due_at` passes (2 days after a pickup hand-over, 7 after shipping; daily
+> cron `/api/cron/protected-payments`), or when an admin settles a reported problem from /admin.
+> Sellers who don't ship within 7 days are refunded automatically. Statuses: pending_payment → paid
+> → item_shipped → completed, with disputed / refunded branches (migration 20260101011000). The
+> Terms (section6Body) were updated in all five languages. The text below describes the old model.
+
 `data/smart-locker-integration.md`'s held-fund escrow design (buyer pays → platform holds funds →
 release on delivery confirmation) was the original plan, but was **deliberately not built that
 way** — see `supabase/migrations/20260101006900_shipping_sla_and_price_drop_alerts.sql`'s own

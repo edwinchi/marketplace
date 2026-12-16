@@ -33,6 +33,7 @@ import { getLatestHealthCheck } from "@/lib/health-check";
 import { getDisabledLocales } from "@/lib/language-settings";
 import { getNumericSetting } from "@/lib/numeric-settings";
 import { slugPath } from "@/lib/slug";
+import { settleOrder } from "@/app/admin/order-actions";
 
 function AdminLoginScreen() {
   return (
@@ -145,6 +146,14 @@ export default async function AdminDashboardPage() {
   const postnlLabelPriceCents = await getNumericSetting("postnl_label_price_cents");
   const { count: moderationRemaining } = await createServiceClient().from("listings").select("id", { count: "exact", head: true }).eq("moderation_status", "pending").neq("status", "deleted");
   const { count: coordinatesRemaining } = await createServiceClient().from("locations").select("id", { count: "exact", head: true }).is("latitude", null);
+  // Protected payments: money currently held, and orders a buyer reported a problem with.
+  const { data: heldOrders } = await createServiceClient()
+    .from("orders")
+    .select("id, status, subtotal_minor, total_minor, currency_code, created_at, release_due_at, disputed_at, dispute_reason, listings(id, title)")
+    .in("status", ["paid", "item_shipped", "disputed", "releasing", "refunding"])
+    .order("created_at", { ascending: false })
+    .limit(50);
+  const disputedOrders = (heldOrders ?? []).filter((o) => o.status === "disputed");
   const aiFallbackProviderStatus = getAiFallbackProviderStatus();
   const maxCategory = Math.max(1, ...stats.topCategories.map(([, c]) => c));
   const maxCity = Math.max(1, ...stats.topCities.map(([, c]) => c));
@@ -232,6 +241,48 @@ export default async function AdminDashboardPage() {
         <StatCard icon={Handshake} label="Offers made" value={stats.totalOffers} accent="bg-muted text-foreground" />
         <StatCard icon={Heart} label="Favorites" value={stats.totalFavorites} accent="bg-muted text-foreground" />
         <StatCard icon={Star} label="Reviews" value={stats.totalReviews} accent="bg-muted text-foreground" />
+      </div>
+
+      {/* Protected payments: held money and reported problems an admin has to settle */}
+      <div className="mt-8 rounded-xl border bg-card p-5 shadow-sm">
+        <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-[#082040]">
+          <Handshake className="size-4" /> Protected payments
+        </h2>
+        <p className="mb-4 text-xs text-muted-foreground">
+          {heldOrders?.length ?? 0} order{heldOrders?.length === 1 ? "" : "s"} with money held · {disputedOrders.length} problem{disputedOrders.length === 1 ? "" : "s"} reported. Held money is paid to the seller when the buyer confirms, or automatically on the release date; it&apos;s refunded if the seller doesn&apos;t ship within 7 days.
+        </p>
+        {disputedOrders.length ? (
+          <ul className="flex flex-col gap-3">
+            {disputedOrders.map((o) => {
+              const l = Array.isArray(o.listings) ? o.listings[0] : o.listings;
+              return (
+                <li key={o.id} className="flex flex-col gap-2 rounded-md border border-[#e89818]/40 bg-[#e89818]/5 p-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium wrap-anywhere">{l ? <Link href={`/listings/${slugPath(l.title, l.id)}`} className="hover:underline">{l.title}</Link> : "Order"}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {formatPrice(o.total_minor, o.currency_code)} paid · reported {o.disputed_at ? new Date(o.disputed_at).toLocaleDateString("en-GB") : ""}
+                    </span>
+                  </div>
+                  {o.dispute_reason && <p className="whitespace-pre-line text-xs wrap-anywhere">“{o.dispute_reason}”</p>}
+                  <div className="flex flex-wrap gap-2">
+                    <form action={settleOrder.bind(null, o.id, "release")}>
+                      <button type="submit" className="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted">
+                        Pay seller {formatPrice(o.subtotal_minor, o.currency_code)}
+                      </button>
+                    </form>
+                    <form action={settleOrder.bind(null, o.id, "refund")}>
+                      <button type="submit" className="rounded-md border border-destructive/40 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/5">
+                        Refund buyer {formatPrice(o.total_minor, o.currency_code)}
+                      </button>
+                    </form>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground">No problems to settle.</p>
+        )}
       </div>
 
       {/* Post-an-ad funnel: where people drop off between "Sell now" and a published ad */}

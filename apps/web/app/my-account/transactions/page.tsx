@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Receipt, Truck } from "lucide-react";
+import { Receipt, Truck, ShieldCheck } from "lucide-react";
+import { getTranslations, getLocale } from "next-intl/server";
+import { OrderProtectionActions } from "@/components/order-protection-actions";
+import { ORDER_ACTION_LABELS, type OrderActionLabels } from "@/lib/order-action-labels";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { formatPrice } from "@/lib/money";
@@ -36,13 +39,17 @@ export default async function TransactionsPage({
   const query = supabase
     .from("orders")
     .select(
-      "id, total_minor, currency_code, status, created_at, shipping_method, shipping_address, listings(id, title), payments(status, refunded_at, paid_at), shipments(carrier, tracking_number, shipped_at, label_storage_key)",
+      "id, total_minor, subtotal_minor, currency_code, status, created_at, shipping_method, shipping_address, release_due_at, released_at, disputed_at, dispute_reason, resolution, listings(id, title), payments(status, refunded_at, paid_at), shipments(carrier, tracking_number, shipped_at, label_storage_key)",
     )
     .eq(tab === "sold" ? "seller_id" : "buyer_id", profile.id)
     .order("created_at", { ascending: false });
 
   const { data: orders } = await query;
   const now = new Date();
+  const t = await getTranslations("Orders");
+  const locale = await getLocale();
+  const actionLabels = Object.fromEntries(ORDER_ACTION_LABELS.map((k) => [k, t(k)])) as OrderActionLabels;
+  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "");
 
   const filtered = (orders ?? []).filter((o) => {
     if (status === "all") return true;
@@ -118,14 +125,23 @@ export default async function TransactionsPage({
                         {formatPrice(o.total_minor, o.currency_code)} · {new Date(o.created_at).toLocaleDateString()}
                       </p>
                     </div>
-                    <Badge variant={payment?.refunded_at ? "outline" : o.status === "item_shipped" ? "default" : "secondary"} className="shrink-0">
-                      {payment?.refunded_at
-                        ? "Refunded"
-                        : o.status === "item_shipped"
-                          ? "Shipped"
-                          : o.status === "paid"
-                            ? "Paid"
-                            : "Awaiting payment"}
+                    <Badge
+                      variant={payment?.refunded_at || o.status === "disputed" ? "outline" : o.status === "item_shipped" || o.status === "completed" ? "default" : "secondary"}
+                      className="shrink-0"
+                    >
+                      {payment?.refunded_at || o.status === "refunded"
+                        ? t("statusRefunded")
+                        : o.status === "completed"
+                          ? t("statusCompleted")
+                          : o.status === "disputed"
+                            ? t("statusDisputed")
+                            : o.status === "item_shipped"
+                              ? isPickup
+                                ? t("statusHandedOver")
+                                : t("statusShipped")
+                              : o.status === "paid" || o.status === "releasing" || o.status === "refunding"
+                                ? t("statusPaid")
+                                : t("statusAwaiting")}
                     </Badge>
                   </div>
 
@@ -146,7 +162,7 @@ export default async function TransactionsPage({
                     </div>
                   )}
 
-                  {o.status === "item_shipped" && shipment && (
+                  {(o.status === "item_shipped" || o.status === "disputed" || o.status === "completed") && shipment && (
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Truck className="size-3.5" />
                       Shipped {shipment.shipped_at && new Date(shipment.shipped_at).toLocaleDateString()}
@@ -162,6 +178,37 @@ export default async function TransactionsPage({
                           Track parcel
                         </a>
                       )}
+                    </p>
+                  )}
+                  {(o.status === "paid" || o.status === "item_shipped") && (
+                    <div className="flex flex-col gap-2 rounded-md border border-[#008200]/30 bg-[#008200]/5 px-3 py-2">
+                      <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                        <ShieldCheck className="mt-px size-3.5 shrink-0 text-[#008200]" />
+                        <span>
+                          {tab === "bought"
+                            ? o.status === "item_shipped"
+                              ? t("heldBuyerShipped", { date: day(o.release_due_at) })
+                              : t("heldBuyerPaid")
+                            : o.status === "item_shipped"
+                              ? t("heldSellerShipped", { date: day(o.release_due_at) })
+                              : t("heldSellerPaid")}
+                        </span>
+                      </p>
+                      {tab === "bought" && <OrderProtectionActions orderId={o.id} labels={actionLabels} />}
+                    </div>
+                  )}
+                  {o.status === "disputed" && (
+                    <div className="flex flex-col gap-1 rounded-md border border-[#e89818]/40 bg-[#e89818]/10 px-3 py-2 text-xs text-[#8a5700]">
+                      <p className="font-medium">{tab === "bought" ? t("disputedBuyer") : t("disputedSeller")}</p>
+                      {o.dispute_reason && <p className="wrap-anywhere whitespace-pre-line">“{o.dispute_reason}”</p>}
+                    </div>
+                  )}
+                  {o.status === "completed" && (
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <ShieldCheck className="size-3.5 text-[#008200]" />
+                      {tab === "sold"
+                        ? t("releasedSeller", { amount: formatPrice(o.subtotal_minor, o.currency_code, locale), date: day(o.released_at) })
+                        : t("releasedBuyer", { date: day(o.released_at) })}
                     </p>
                   )}
                   {tab === "sold" && shipment?.label_storage_key && (

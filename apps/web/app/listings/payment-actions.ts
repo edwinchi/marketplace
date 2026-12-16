@@ -12,9 +12,10 @@ import { canShipWithPostnl } from "@/lib/postnl";
 import { getNumericSetting } from "@/lib/numeric-settings";
 
 // Direct Buy -- a protected, in-platform payment (the buyer-fee-funded model from
-// supabase/migrations/20260101005100_stripe_connect.sql; the seller is paid directly via
-// transfer_data.destination below as part of the same charge, no fund hold -- Terms of Service
-// §6), not a generic wallet transfer between any two users. Amounts are computed here from the
+// supabase/migrations/20260101005100_stripe_connect.sql). The charge stays in the platform's
+// Stripe balance (no transfer_data) and is only transferred to the seller once the buyer confirms
+// receipt, the release date passes, or an admin settles a problem -- see lib/protected-payment.ts
+// and 20260101011000_protected_payment.sql. Not a generic wallet transfer between any two users. Amounts are computed here from the
 // listing's own stored price, never trusted from
 // the client -- a form field carrying a price would let a buyer pay whatever they typed.
 //
@@ -23,9 +24,9 @@ import { getNumericSetting } from "@/lib/numeric-settings";
 // client-writable row), so this is the one place allowed to create them, after checking the
 // request is a genuinely signed-in buyer itself.
 // method: "pickup" (collect in person, the original Direct Buy) or "postnl" (the buyer pays the
-// platform's fixed PostNL rate, kept by the platform via application_fee_amount since its PostNL
+// platform's fixed PostNL rate, kept by the platform (not transferred to the seller) since its PostNL
 // contract pays for the label; Stripe collects a Dutch delivery address). Fixed per checkout, not
-// chosen inside Stripe, because application_fee_amount has to be known when the session is made.
+// chosen inside Stripe, because the total has to be known when the session is made.
 export async function startOrderPayment(listingId: string, method: "pickup" | "postnl" = "pickup") {
   const { user, profile } = await getCurrentUserAndProfile();
   if (!user || !profile) redirect("/login");
@@ -102,8 +103,6 @@ export async function startOrderPayment(listingId: string, method: "pickup" | "p
   // TND) -- see toStripeAmount. Both amounts converted the same way so the fee stays proportional.
   const stripeItem = toStripeAmount(itemPriceMinor + feeMinor, listing.currency_code);
   const stripeShipping = toStripeAmount(shippingMinor, listing.currency_code);
-  // The platform keeps the buyer fee, plus the shipping charge when it's paying PostNL for the label.
-  const stripeFee = toStripeAmount(feeMinor + shippingMinor, listing.currency_code);
 
   // Caught rather than left to crash the page: Stripe rejects some listing currencies outright (e.g.
   // LYD isn't a supported presentment currency), and the pending order inserted above would
@@ -133,10 +132,9 @@ export async function startOrderPayment(listingId: string, method: "pickup" | "p
           : []),
       ],
       ...(shipWithPostnl ? { shipping_address_collection: { allowed_countries: ["NL" as const] } } : {}),
-      payment_intent_data: {
-        application_fee_amount: stripeFee,
-        transfer_data: { destination: seller.stripe_connect_account_id },
-      },
+      // Held, not paid out: the platform keeps the buyer fee (and the PostNL shipping charge, since
+      // it pays for the label) and transfers only the item price later -- lib/protected-payment.ts.
+      payment_intent_data: { transfer_group: order.id, metadata: { order_id: order.id } },
       // Confirmed live (a real 400 from Stripe, not a guess): "Managed Payments" -- enabled by
       // default on this Stripe account, a newer feature this SDK's own TypeScript types (stripe@22.6)
       // don't know about yet, hence the cast -- requires a product tax_code on every price_data line

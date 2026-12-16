@@ -1,4 +1,13 @@
 {
   "regions": ["dub1"],
-  "crons": [{ "path": "/api/cron/send-emails", "schedule": "0 8 * * *" }]
+  "crons": [
+    {
+      "path": "/api/cron/send-emails",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/protected-payments",
+      "schedule": "0 9 * * *"
+    }
+  ]
 }

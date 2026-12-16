@@ -261,7 +261,8 @@
     "offerAccepted": "Acceptée",
     "offerDeclined": "Refusée",
     "notifyOfferAccepted": "Votre offre de {amount} pour « {title} » a été acceptée. Écrivez au vendeur pour convenir de la suite.",
-    "notifyOfferDeclined": "Votre offre de {amount} pour « {title} » a été refusée."
+    "notifyOfferDeclined": "Votre offre de {amount} pour « {title} » a été refusée.",
+    "protectedPaymentNote": "Paiement protégé : nous conservons votre argent jusqu'à ce que vous confirmiez avoir reçu l'article. Non livré ou non conforme à l'annonce ? Signalez un problème et nous intervenons. Si le vendeur n'expédie pas sous 7 jours, vous êtes remboursé automatiquement."
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",
@@ -393,7 +394,7 @@
     "sellingTitle": "Vendre sur MarketitNow",
     "sellingBody": "Appuyez sur « Vendre maintenant », choisissez une catégorie et renseignez les informations que les acheteurs voudront connaître — prix, état et localisation. Vous pouvez modifier ou supprimer votre annonce à tout moment depuis « Mes annonces ».",
     "directBuyTitle": "Protections Direct Buy",
-    "directBuyBody": "Lorsque vous achetez avec Direct Buy, le vendeur dispose de 5 jours après le paiement pour expédier votre commande et la marquer comme expédiée — vous serez averti dès son envoi. Ajoutez une annonce à vos favoris et nous vous préviendrons si son prix baisse.",
+    "directBuyBody": "Lorsque vous achetez avec Direct Buy, votre argent est conservé en sécurité jusqu'à ce que vous confirmiez avoir reçu l'article. Le vendeur a 5 jours pour expédier ou remettre l'article ; s'il ne l'a pas fait sous 7 jours, vous êtes remboursé automatiquement. Un souci ? Signalez un problème depuis Transactions avant la date de versement et nous intervenons. Ajoutez une annonce à vos favoris et nous vous préviendrons si son prix baisse.",
     "moreHelpTitle": "Besoin d'aide supplémentaire ?",
     "moreHelpBody": "Consultez notre <safetyCenter>Centre de sécurité</safetyCenter> pour des conseils sur la sécurité des transactions."
   },
@@ -433,7 +434,7 @@
     "section5Title": "5. Frais",
     "section5Body": "L'utilisation d'MarketitNow pour parcourir, publier des annonces et échanger avec d'autres utilisateurs est actuellement gratuite. Certaines fonctionnalités optionnelles, comme les outils d'aide à la publication par IA, peuvent proposer des formules payantes, indiquées là où elles sont proposées. Nous vous informerons dans un délai raisonnable avant d'introduire ou de modifier tout frais applicable à votre utilisation existante de la plateforme.",
     "section6Title": "6. Transactions entre utilisateurs",
-    "section6Body": "MarketitNow n'est partie à aucune vente et ne garantit pas la livraison ni l'issue d'une transaction. Pour les annonces où le vendeur a activé l'Achat direct (Direct Buy), votre paiement est traité par notre prestataire de paiement, Stripe, qui verse directement au vendeur (déduction faite des frais d'MarketitNow) une fois le paiement effectué — nous ne retenons pas actuellement les fonds en attendant la confirmation de la livraison et ne réglons pas les litiges liés à la livraison. Pour tout achat organisé hors Achat direct, la manière dont vous payez, vous rencontrez ou expédiez est organisée directement entre vous et l'autre utilisateur, à votre propre discrétion et à vos propres risques. Nous vous encourageons vivement à suivre les pratiques de sécurité de notre <safetyCenter>Centre de sécurité</safetyCenter> — se rencontrer dans des lieux publics, inspecter les articles avant de payer, et ne jamais partager de code de vérification à usage unique.",
+    "section6Body": "MarketitNow n'est partie à aucune vente. Pour les annonces où le vendeur a activé l'Achat direct (Direct Buy), votre paiement est traité par notre prestataire de paiement, Stripe, et conservé par MarketitNow jusqu'à la conclusion de la vente (paiement protégé). Le prix de l'article est versé au vendeur lorsque vous confirmez avoir reçu l'article, ou automatiquement 2 jours après que le vendeur a indiqué une remise en main propre, ou 7 jours après qu'il a indiqué l'expédition d'un colis, sauf si vous signalez un problème avant cette date. Si le vendeur n'expédie pas ou ne remet pas l'article dans les 7 jours suivant le paiement, vous êtes remboursé intégralement et automatiquement. Si vous signalez un problème, nous conservons le paiement, examinons ce que chacun de vous nous indique et décidons s'il est versé au vendeur ou remboursé ; cela n'affecte pas vos droits légaux. Les frais de protection acheteur financent ce service. Tout achat organisé en dehors de l'Achat direct (mode de paiement, rencontre ou expédition) est convenu directement entre vous et l'autre utilisateur, à votre discrétion et à vos risques, et n'est pas couvert par le paiement protégé. Nous vous encourageons vivement à suivre les conseils de notre <safetyCenter>Centre de sécurité</safetyCenter> : rencontrez-vous dans des lieux publics, inspectez les articles avant de payer et ne partagez jamais un code de vérification à usage unique.",
     "section7Title": "7. Absence de garantie ; limitation de responsabilité",
     "section7Body": "MarketitNow est fourni « en l'état ». Nous ne garantissons pas l'exactitude d'une annonce, l'identité ou la fiabilité d'un utilisateur, ni l'issue d'une transaction. Dans toute la mesure permise par la loi, MarketitNow et Atlantean Globals Services ne sont pas responsables des pertes, dommages ou litiges découlant d'une transaction, d'une interaction ou d'un article échangé entre utilisateurs. Rien dans ces conditions n'exclut ni ne limite une responsabilité qui ne peut légalement être exclue ou limitée dans votre pays de résidence, y compris en vertu du droit européen de la protection des consommateurs.",
     "section8Title": "8. Vos données",
@@ -515,7 +516,7 @@
     "payShipHeading2": "sécurisés, ou organisés directement",
     "payShipIntro": "Lorsqu'un vendeur propose Direct Buy, payez en toute sécurité dans l'application. Sinon, la façon dont vous payez et dont l'article change de mains, c'est à vous de le définir ensemble, en toute sécurité.",
     "pay1Title": "Direct Buy, ou convenez-en ensemble",
-    "pay1Body": "Lorsqu'un vendeur propose Direct Buy, payez en toute sécurité dans l'application via Stripe — le vendeur est averti et dispose de 5 jours pour expédier. Sinon, convenez d'un mode de paiement qui vous convient à tous les deux, et gardez la conversation sur la plateforme jusque-là.",
+    "pay1Body": "Quand un vendeur propose Direct Buy, payez en toute sécurité dans l'application : nous conservons votre argent jusqu'à ce que vous confirmiez avoir reçu l'article, et le vendeur a 5 jours pour expédier. Sinon, convenez d'un moyen de paiement qui vous convient à tous les deux et gardez la conversation sur la plateforme jusque-là.",
     "pay2Title": "Retrait ou livraison, au choix du vendeur",
     "pay2Body": "Chaque annonce indique si le vendeur propose le retrait, la livraison ou les deux, pour savoir comment l'échange peut se faire avant de le contacter. Les billets s'utilisent sur place ou s'envoient en numérique : les annonces de billets ne sont donc pas concernées.",
     "pay3Title": "Rencontrez-vous en toute sécurité",
@@ -832,7 +833,7 @@
         },
         {
           "title": "Achat direct",
-          "body": "Lorsque vous achetez par Achat direct, vous payez le prix de l'article plus des frais de protection acheteur, tous deux affichés avant le paiement. Stripe traite le paiement et paie le vendeur. Les questions sur l'article lui-même (livraison, état) se règlent entre acheteur et vendeur ; voir nos Conditions d'utilisation et le Centre de sécurité."
+          "body": "Lorsque vous achetez via l'Achat direct, vous payez le prix de l'article plus des frais de protection acheteur, tous deux affichés avant le paiement. Stripe traite le paiement et MarketitNow le conserve jusqu'à ce que vous confirmiez avoir reçu l'article (ou que la date de versement soit passée), puis verse le prix de l'article au vendeur. Si le vendeur n'expédie pas sous 7 jours, ou si nous tranchons un problème signalé en votre faveur, vous récupérez la totalité du montant, frais compris. Consultez nos Conditions d'utilisation et le Centre de sécurité."
         },
         {
           "title": "Paiements échoués",
@@ -1148,5 +1149,41 @@
     "feedback": "Avis",
     "leaveFeedback": "Laisser un avis",
     "allFeedback": "Voir tous les avis"
+  },
+  "Orders": {
+    "statusAwaiting": "En attente de paiement",
+    "statusPaid": "Payé",
+    "statusShipped": "Expédié",
+    "statusHandedOver": "Remis",
+    "statusCompleted": "Terminé",
+    "statusDisputed": "Problème signalé",
+    "statusRefunded": "Remboursé",
+    "heldBuyerPaid": "Votre paiement est conservé en sécurité. Il n'est versé au vendeur que lorsque vous confirmez avoir reçu l'article.",
+    "heldBuyerShipped": "Votre paiement est conservé en sécurité. Vérifiez l'article, puis confirmez. Sans problème signalé, il sera versé automatiquement au vendeur le {date}.",
+    "heldSellerPaid": "L'acheteur a payé. Nous conservons l'argent jusqu'à ce qu'il confirme avoir reçu l'article.",
+    "heldSellerShipped": "Nous conservons le paiement jusqu'à la confirmation de l'acheteur, ou au plus tard jusqu'au {date} si aucun problème n'est signalé.",
+    "disputedBuyer": "Vous avez signalé un problème. Votre paiement reste bloqué pendant que MarketitNow examine la situation. Nous vous contacterons tous les deux.",
+    "disputedSeller": "L'acheteur a signalé un problème. Le paiement reste bloqué pendant que MarketitNow examine la situation. Nous vous contacterons tous les deux.",
+    "releasedSeller": "{amount} vous ont été versés le {date}.",
+    "releasedBuyer": "Terminé le {date}. Le paiement a été versé au vendeur.",
+    "confirmButton": "Je l'ai reçu",
+    "reportButton": "Signaler un problème",
+    "confirmQuestion": "Avez-vous reçu l'article et est-il conforme à l'annonce ? Confirmer paie le vendeur et ne peut pas être annulé.",
+    "confirmYes": "Oui, payer le vendeur",
+    "cancel": "Annuler",
+    "working": "Un instant…",
+    "reportLabel": "Qu'est-ce qui ne va pas ?",
+    "reportPlaceholder": "Ex. : l'article n'est jamais arrivé, ou il est abîmé ou différent de l'annonce.",
+    "reportSend": "Envoyer le signalement",
+    "reportTooShort": "Décrivez le problème en quelques mots (au moins 10 caractères).",
+    "actionFailed": "Cela n'a pas fonctionné. Actualisez la page et réessayez.",
+    "confirmedDone": "Merci ! Le paiement est en route vers le vendeur.",
+    "reportedDone": "Merci, nous avons reçu votre signalement. Le paiement reste bloqué pendant notre examen.",
+    "notifyPaidSeller": "Vendu ! L'acheteur a payé {amount} pour « {title} ». Expédiez ou remettez l'article sous 5 jours. L'argent est versé dès que l'acheteur confirme.",
+    "notifyReleasedSeller": "{amount} pour « {title} » vous ont été versés.",
+    "notifyReleasedBuyer": "Votre commande « {title} » est terminée et le paiement a été versé au vendeur.",
+    "notifyRefundedBuyer": "Vous avez été remboursé de {amount} pour « {title} ».",
+    "notifyRefundedSeller": "La commande pour « {title} » a été remboursée à l'acheteur ({amount}).",
+    "notifyDisputeSeller": "L'acheteur a signalé un problème avec « {title} ». Le paiement reste bloqué pendant que MarketitNow examine la situation."
   }
 }

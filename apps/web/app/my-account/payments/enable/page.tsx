@@ -63,8 +63,8 @@ export default async function EnablePaymentsPage({
           <CheckCircle2 className="size-10 text-brand-green" />
           <p className="font-medium">Payments enabled</p>
           <p className="max-w-xs text-sm text-muted-foreground">
-            Buyers can pay you directly through MarketitNow — funds go straight to your own bank
-            account via Stripe.
+            Buyers can pay you safely through MarketitNow. We hold each payment until the buyer
+            confirms they received the item, then Stripe sends it to your own bank account.
           </p>
           <form action={openConnectDashboard}>
             <Button type="submit" variant="outline" size="sm" className="gap-1.5">

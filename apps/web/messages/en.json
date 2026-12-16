@@ -261,7 +261,8 @@
     "offerAccepted": "Accepted",
     "offerDeclined": "Declined",
     "notifyOfferAccepted": "Your offer of {amount} for “{title}” was accepted. Message the seller to arrange the next steps.",
-    "notifyOfferDeclined": "Your offer of {amount} for “{title}” was declined."
+    "notifyOfferDeclined": "Your offer of {amount} for “{title}” was declined.",
+    "protectedPaymentNote": "Protected payment: we hold your money until you confirm you received the item. Not delivered or not as described? Report a problem and we'll step in. If the seller doesn't ship within 7 days, you're refunded automatically."
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",
@@ -393,7 +394,7 @@
     "sellingTitle": "Selling on MarketitNow",
     "sellingBody": "Tap \"Sell now\", choose a category, and fill in the details buyers will want to know — price, condition, and location. You can edit or remove your listing at any time from \"My listings\".",
     "directBuyTitle": "Direct Buy protections",
-    "directBuyBody": "When you buy with Direct Buy, the seller has 5 days from payment to ship your order and mark it as shipped — you'll get notified as soon as it's on its way. Favorite a listing and we'll let you know if its price drops.",
+    "directBuyBody": "When you buy with Direct Buy, your money is held safely until you confirm you received the item. The seller has 5 days to ship or hand it over; if they haven't within 7 days, you get your money back automatically. Something wrong? Report a problem from Transactions before the release date and we'll step in. Favorite a listing and we'll let you know if its price drops.",
     "moreHelpTitle": "Need more help?",
     "moreHelpBody": "See our <safetyCenter>Safety Center</safetyCenter> for tips on trading safely."
   },
@@ -433,7 +434,7 @@
     "section5Title": "5. Fees",
     "section5Body": "Using MarketitNow to browse, list, and message other users is currently free. Certain optional features, such as AI-assisted listing tools, may have paid tiers, described where they're offered. We'll give reasonable notice before introducing or changing any fee that applies to your existing use of the platform.",
     "section6Title": "6. Transactions between users",
-    "section6Body": "MarketitNow is not a party to any sale and does not guarantee delivery or the outcome of any trade. For listings where the seller has enabled Direct Buy, your payment is processed by our payment provider, Stripe, which pays the seller directly (minus MarketitNow' fee) once payment succeeds — we do not currently hold funds back pending delivery confirmation or resolve delivery disputes. For any purchase arranged outside Direct Buy, how you pay, meet, or ship is arranged directly between you and the other user, at your own discretion and risk. We strongly encourage following the safety practices in our <safetyCenter>Safety Center</safetyCenter> — meeting in public places, inspecting items before paying, and never sharing a one-time verification code.",
+    "section6Body": "MarketitNow is not a party to any sale. For listings where the seller has enabled Direct Buy, your payment is processed by our payment provider, Stripe, and held by MarketitNow until the deal is done (protected payment). The item price is paid to the seller when you confirm you received the item, or automatically 2 days after the seller marks a pickup as handed over or 7 days after they mark a parcel as shipped, unless you report a problem before then. If the seller does not ship or hand over the item within 7 days of payment, you are refunded in full automatically. If you report a problem, we keep the payment on hold, review what both of you tell us, and decide whether it is paid to the seller or refunded to you; this does not affect your legal rights. The buyer protection fee pays for this service. Any purchase arranged outside Direct Buy (how you pay, meet, or ship) is arranged directly between you and the other user, at your own discretion and risk, and is not covered by protected payment. We strongly encourage following the safety practices in our <safetyCenter>Safety Center</safetyCenter>: meet in public places, inspect items before paying, and never share a one-time verification code.",
     "section7Title": "7. No warranty; limitation of liability",
     "section7Body": "MarketitNow is provided \"as is.\" We don't guarantee the accuracy of any listing, the identity or trustworthiness of any user, or the outcome of any trade. To the fullest extent permitted by law, MarketitNow and Atlantean Globals Services are not liable for any loss, damage, or dispute arising from a transaction, interaction, or item exchanged between users. Nothing in these terms excludes or limits liability that cannot lawfully be excluded or limited where you live, including under applicable EU consumer-protection law.",
     "section8Title": "8. Your data",
@@ -515,7 +516,7 @@
     "payShipHeading2": "secure, or arranged directly",
     "payShipIntro": "When a seller offers Direct Buy, pay securely in-app. Otherwise, how you pay and how the item changes hands is something you work out together, safely.",
     "pay1Title": "Direct Buy, or agree it together",
-    "pay1Body": "When a seller offers Direct Buy, pay securely in-app via Stripe — the seller is notified and has 5 days to ship. Otherwise, agree on a payment method that works for you both, and keep the conversation on-platform until you do.",
+    "pay1Body": "When a seller offers Direct Buy, pay securely in-app: we hold your money until you confirm you received the item, and the seller has 5 days to ship. Otherwise, agree on a payment method that works for you both, and keep the conversation on-platform until you do.",
     "pay2Title": "Pickup or delivery, seller's choice",
     "pay2Body": "Every listing shows whether the seller offers pickup, delivery, or both, so you know how a trade could work before you reach out. Tickets are used at the venue or sent digitally, so ticket ads skip this.",
     "pay3Title": "Meet safely",
@@ -832,7 +833,7 @@
         },
         {
           "title": "Direct Buy",
-          "body": "When you buy through Direct Buy, you pay the item price plus a buyer protection fee, both shown before you pay. Stripe processes the payment and pays the seller. Questions about the item itself (delivery, condition) are between buyer and seller; see our Terms of Use and the Safety Center."
+          "body": "When you buy through Direct Buy, you pay the item price plus a buyer protection fee, both shown before you pay. Stripe processes the payment and MarketitNow holds it until you confirm you received the item (or the release date passes), then pays the item price to the seller. If the seller doesn't ship within 7 days, or we settle a reported problem in your favour, you get the full amount back, including the fee. See our Terms of Use and the Safety Center."
         },
         {
           "title": "Failed payments",
@@ -1148,5 +1149,41 @@
     "feedback": "Feedback",
     "leaveFeedback": "Leave feedback",
     "allFeedback": "See all feedback"
+  },
+  "Orders": {
+    "statusAwaiting": "Awaiting payment",
+    "statusPaid": "Paid",
+    "statusShipped": "Shipped",
+    "statusHandedOver": "Handed over",
+    "statusCompleted": "Completed",
+    "statusDisputed": "Problem reported",
+    "statusRefunded": "Refunded",
+    "heldBuyerPaid": "Your payment is held safely. It goes to the seller only when you confirm you received the item.",
+    "heldBuyerShipped": "Your payment is held safely. Check the item, then confirm. If you don't report a problem, it goes to the seller automatically on {date}.",
+    "heldSellerPaid": "The buyer has paid. We hold the money until the buyer confirms they received the item.",
+    "heldSellerShipped": "We hold the payment until the buyer confirms, or until {date} at the latest if no problem is reported.",
+    "disputedBuyer": "You reported a problem. Your payment stays on hold while MarketitNow looks into it. We'll contact you both.",
+    "disputedSeller": "The buyer reported a problem. The payment stays on hold while MarketitNow looks into it. We'll contact you both.",
+    "releasedSeller": "{amount} paid to you on {date}.",
+    "releasedBuyer": "Completed on {date}. The payment went to the seller.",
+    "confirmButton": "I received it",
+    "reportButton": "Report a problem",
+    "confirmQuestion": "Did you receive the item, and is it as described? Confirming pays the seller and can't be undone.",
+    "confirmYes": "Yes, pay the seller",
+    "cancel": "Cancel",
+    "working": "One moment…",
+    "reportLabel": "What went wrong?",
+    "reportPlaceholder": "E.g. the item never arrived, or it's damaged or different from the ad.",
+    "reportSend": "Send report",
+    "reportTooShort": "Describe the problem in a few words (at least 10 characters).",
+    "actionFailed": "That didn't work. Refresh the page and try again.",
+    "confirmedDone": "Thanks! The payment is on its way to the seller.",
+    "reportedDone": "Thanks, we've received your report. The payment stays on hold while we look into it.",
+    "notifyPaidSeller": "Sold! The buyer paid {amount} for “{title}”. Ship it or hand it over within 5 days. The money is released once the buyer confirms.",
+    "notifyReleasedSeller": "{amount} for “{title}” has been paid out to you.",
+    "notifyReleasedBuyer": "Your order “{title}” is complete and the payment was released to the seller.",
+    "notifyRefundedBuyer": "You've been refunded {amount} for “{title}”.",
+    "notifyRefundedSeller": "The order for “{title}” was refunded to the buyer ({amount}).",
+    "notifyDisputeSeller": "The buyer reported a problem with “{title}”. The payment stays on hold while MarketitNow looks into it."
   }
 }

@@ -261,7 +261,8 @@
     "offerAccepted": "Geaccepteerd",
     "offerDeclined": "Afgewezen",
     "notifyOfferAccepted": "Je bod van {amount} op “{title}” is geaccepteerd. Stuur de verkoper een bericht om de volgende stappen af te spreken.",
-    "notifyOfferDeclined": "Je bod van {amount} op “{title}” is afgewezen."
+    "notifyOfferDeclined": "Je bod van {amount} op “{title}” is afgewezen.",
+    "protectedPaymentNote": "Beschermde betaling: we houden je geld vast tot je bevestigt dat je het artikel hebt ontvangen. Niet geleverd of niet zoals beschreven? Meld een probleem en wij grijpen in. Verzendt de verkoper niet binnen 7 dagen, dan krijg je je geld automatisch terug."
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",
@@ -393,7 +394,7 @@
     "sellingTitle": "Verkopen op MarketitNow",
     "sellingBody": "Tik op \"Nu verkopen\", kies een categorie en vul de details in die kopers willen weten — prijs, staat en locatie. Je kunt je advertentie op elk moment bewerken of verwijderen via \"Mijn advertenties\".",
     "directBuyTitle": "Direct Buy-bescherming",
-    "directBuyBody": "Als je koopt met Direct Buy, heeft de verkoper 5 dagen vanaf betaling om je bestelling te verzenden en als verzonden te markeren — je krijgt een melding zodra dat gebeurt. Sla een advertentie op als favoriet en we laten het je weten als de prijs daalt.",
+    "directBuyBody": "Als je koopt met Direct Buy, houden we je geld veilig vast tot je bevestigt dat je het artikel hebt ontvangen. De verkoper heeft 5 dagen om te verzenden of het artikel te overhandigen; is dat na 7 dagen niet gebeurd, dan krijg je je geld automatisch terug. Klopt er iets niet? Meld vóór de vrijgavedatum een probleem via Transacties en wij grijpen in. Sla een advertentie op als favoriet en we laten het je weten als de prijs daalt.",
     "moreHelpTitle": "Meer hulp nodig?",
     "moreHelpBody": "Bekijk ons <safetyCenter>Veiligheidscentrum</safetyCenter> voor tips om veilig te handelen."
   },
@@ -433,7 +434,7 @@
     "section5Title": "5. Kosten",
     "section5Body": "Het gebruik van MarketitNow om te bladeren, advertenties te plaatsen en andere gebruikers berichten te sturen is momenteel gratis. Bepaalde optionele functies, zoals AI-ondersteunde advertentietools, kunnen betaalde niveaus hebben, die worden beschreven waar ze worden aangeboden. We geven redelijke kennisgeving voordat we kosten invoeren of wijzigen die van toepassing zijn op je bestaande gebruik van het platform.",
     "section6Title": "6. Transacties tussen gebruikers",
-    "section6Body": "MarketitNow is geen partij bij enige verkoop en garandeert geen levering of de uitkomst van een transactie. Voor advertenties waarbij de verkoper Direct Kopen heeft ingeschakeld, wordt je betaling verwerkt door onze betalingsprovider, Stripe, die de verkoper rechtstreeks uitbetaalt (na aftrek van de vergoeding van MarketitNow) zodra de betaling is geslaagd — we houden op dit moment geen geld achter in afwachting van bevestiging van levering en lossen geen leveringsgeschillen op. Voor elke aankoop die buiten Direct Kopen om wordt geregeld, spreek je rechtstreeks met de andere gebruiker af hoe je betaalt, afspreekt of verzendt, naar eigen inzicht en risico. We raden je sterk aan de veiligheidstips in ons <safetyCenter>Veiligheidscentrum</safetyCenter> te volgen — spreek af op openbare plekken, inspecteer artikelen voordat je betaalt en deel nooit een eenmalige verificatiecode.",
+    "section6Body": "MarketitNow is geen partij bij enige verkoop. Voor advertenties waarbij de verkoper Direct Kopen heeft ingeschakeld, wordt je betaling verwerkt door onze betalingsprovider, Stripe, en door MarketitNow vastgehouden tot de koop rond is (beschermde betaling). De prijs van het artikel wordt aan de verkoper betaald als je bevestigt dat je het artikel hebt ontvangen, of automatisch 2 dagen nadat de verkoper een afhaling als overhandigd heeft gemarkeerd of 7 dagen nadat een pakket als verzonden is gemarkeerd, tenzij je vóór dat moment een probleem meldt. Verzendt of overhandigt de verkoper het artikel niet binnen 7 dagen na betaling, dan krijg je automatisch het volledige bedrag terug. Meld je een probleem, dan houden we de betaling vast, bekijken we wat jullie allebei aangeven en beslissen we of het bedrag naar de verkoper gaat of aan jou wordt terugbetaald; dit doet niets af aan je wettelijke rechten. De kopersbeschermingsvergoeding betaalt voor deze dienst. Een aankoop die buiten Direct Kopen om wordt geregeld (hoe je betaalt, afspreekt of verzendt) spreek je rechtstreeks af met de andere gebruiker, naar eigen inzicht en risico, en valt niet onder de beschermde betaling. We raden je sterk aan de veiligheidstips in ons <safetyCenter>Veiligheidscentrum</safetyCenter> te volgen: spreek af op openbare plekken, inspecteer artikelen voordat je betaalt en deel nooit een eenmalige verificatiecode.",
     "section7Title": "7. Geen garantie; beperking van aansprakelijkheid",
     "section7Body": "MarketitNow wordt aangeboden \"zoals het is\". We garanderen niet de juistheid van enige advertentie, de identiteit of betrouwbaarheid van enige gebruiker, of de uitkomst van enige transactie. Voor zover maximaal toegestaan door de wet zijn MarketitNow en Atlantean Globals Services niet aansprakelijk voor enig verlies, schade of geschil voortvloeiend uit een transactie, interactie of artikel dat tussen gebruikers is uitgewisseld. Niets in deze voorwaarden sluit aansprakelijkheid uit of beperkt deze voor zover dat wettelijk niet is toegestaan in het land waar je woont, inclusief onder de toepasselijke EU-wetgeving inzake consumentenbescherming.",
     "section8Title": "8. Jouw gegevens",
@@ -515,7 +516,7 @@
     "payShipHeading2": "veilig, of rechtstreeks geregeld",
     "payShipIntro": "Als een verkoper Direct Buy aanbiedt, betaal je veilig in de app. Anders spreken jullie samen veilig af hoe je betaalt en hoe het artikel van eigenaar wisselt.",
     "pay1Title": "Direct Buy, of spreek het samen af",
-    "pay1Body": "Als een verkoper Direct Buy aanbiedt, betaal je veilig in de app via Stripe — de verkoper krijgt een melding en heeft 5 dagen om te verzenden. Anders spreek je een betaalmethode af die voor jullie beiden werkt, en houd je het gesprek op het platform totdat je dat hebt gedaan.",
+    "pay1Body": "Als een verkoper Direct Buy aanbiedt, betaal je veilig in de app: we houden je geld vast tot je bevestigt dat je het artikel hebt ontvangen, en de verkoper heeft 5 dagen om te verzenden. Anders spreek je een betaalmethode af die voor jullie beiden werkt, en houd je het gesprek op het platform totdat je dat hebt gedaan.",
     "pay2Title": "Ophalen of bezorgen, de keuze van de verkoper",
     "pay2Body": "Elke advertentie laat zien of de verkoper ophalen, verzenden of allebei aanbiedt, zodat je weet hoe een deal kan verlopen voordat je contact opneemt. Tickets gebruik je op de locatie of ontvang je digitaal, dus bij tickets geldt dit niet.",
     "pay3Title": "Spreek veilig af",
@@ -832,7 +833,7 @@
         },
         {
           "title": "Direct kopen",
-          "body": "Koop je via Direct kopen, dan betaal je de prijs van het artikel plus een kopersbeschermingsvergoeding, beide zichtbaar voordat je betaalt. Stripe verwerkt de betaling en betaalt de verkoper uit. Vragen over het artikel zelf (verzending, staat) regelen koper en verkoper samen; zie onze Gebruiksvoorwaarden en het Veiligheidscentrum."
+          "body": "Als je koopt via Direct Kopen, betaal je de prijs van het artikel plus een kopersbeschermingsvergoeding, beide getoond voordat je betaalt. Stripe verwerkt de betaling en MarketitNow houdt het geld vast tot je bevestigt dat je het artikel hebt ontvangen (of de vrijgavedatum is verstreken), en betaalt daarna de prijs van het artikel aan de verkoper. Verzendt de verkoper niet binnen 7 dagen, of beslissen we een gemeld probleem in jouw voordeel, dan krijg je het volledige bedrag terug, inclusief de vergoeding. Zie onze Gebruiksvoorwaarden en het Veiligheidscentrum."
         },
         {
           "title": "Mislukte betalingen",
@@ -1148,5 +1149,41 @@
     "feedback": "Beoordelingen",
     "leaveFeedback": "Beoordeling geven",
     "allFeedback": "Alle beoordelingen bekijken"
+  },
+  "Orders": {
+    "statusAwaiting": "Wacht op betaling",
+    "statusPaid": "Betaald",
+    "statusShipped": "Verzonden",
+    "statusHandedOver": "Overhandigd",
+    "statusCompleted": "Afgerond",
+    "statusDisputed": "Probleem gemeld",
+    "statusRefunded": "Terugbetaald",
+    "heldBuyerPaid": "Je betaling wordt veilig vastgehouden. Het geld gaat pas naar de verkoper als je bevestigt dat je het artikel hebt ontvangen.",
+    "heldBuyerShipped": "Je betaling wordt veilig vastgehouden. Controleer het artikel en bevestig daarna. Meld je geen probleem, dan gaat het geld op {date} automatisch naar de verkoper.",
+    "heldSellerPaid": "De koper heeft betaald. We houden het geld vast tot de koper bevestigt dat het artikel is ontvangen.",
+    "heldSellerShipped": "We houden de betaling vast tot de koper bevestigt, of uiterlijk tot {date} als er geen probleem wordt gemeld.",
+    "disputedBuyer": "Je hebt een probleem gemeld. Je betaling blijft vastgehouden terwijl MarketitNow ernaar kijkt. We nemen contact met jullie allebei op.",
+    "disputedSeller": "De koper heeft een probleem gemeld. De betaling blijft vastgehouden terwijl MarketitNow ernaar kijkt. We nemen contact met jullie allebei op.",
+    "releasedSeller": "{amount} op {date} aan je uitbetaald.",
+    "releasedBuyer": "Afgerond op {date}. De betaling is naar de verkoper gegaan.",
+    "confirmButton": "Ik heb het ontvangen",
+    "reportButton": "Meld een probleem",
+    "confirmQuestion": "Heb je het artikel ontvangen en is het zoals beschreven? Na bevestigen wordt de verkoper betaald; dit kun je niet terugdraaien.",
+    "confirmYes": "Ja, betaal de verkoper",
+    "cancel": "Annuleren",
+    "working": "Even geduld…",
+    "reportLabel": "Wat ging er mis?",
+    "reportPlaceholder": "Bijv. het artikel is nooit aangekomen, of het is beschadigd of anders dan in de advertentie.",
+    "reportSend": "Melding versturen",
+    "reportTooShort": "Beschrijf het probleem in een paar woorden (minstens 10 tekens).",
+    "actionFailed": "Dat lukte niet. Vernieuw de pagina en probeer het opnieuw.",
+    "confirmedDone": "Bedankt! De betaling is onderweg naar de verkoper.",
+    "reportedDone": "Bedankt, we hebben je melding ontvangen. De betaling blijft vastgehouden terwijl we ernaar kijken.",
+    "notifyPaidSeller": "Verkocht! De koper heeft {amount} betaald voor “{title}”. Verzend of overhandig het binnen 5 dagen. Het geld wordt vrijgegeven zodra de koper bevestigt.",
+    "notifyReleasedSeller": "{amount} voor “{title}” is aan je uitbetaald.",
+    "notifyReleasedBuyer": "Je bestelling “{title}” is afgerond en de betaling is vrijgegeven aan de verkoper.",
+    "notifyRefundedBuyer": "Je hebt {amount} terugbetaald gekregen voor “{title}”.",
+    "notifyRefundedSeller": "De bestelling voor “{title}” is terugbetaald aan de koper ({amount}).",
+    "notifyDisputeSeller": "De koper heeft een probleem gemeld met “{title}”. De betaling blijft vastgehouden terwijl MarketitNow ernaar kijkt."
   }
 }
