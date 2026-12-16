@@ -5,6 +5,7 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { OrderProtectionActions } from "@/components/order-protection-actions";
 import { ORDER_ACTION_LABELS, type OrderActionLabels } from "@/lib/order-action-labels";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { formatPrice } from "@/lib/money";
 import { Badge } from "@/components/ui/badge";
@@ -39,12 +40,20 @@ export default async function TransactionsPage({
   const query = supabase
     .from("orders")
     .select(
-      "id, total_minor, subtotal_minor, currency_code, status, created_at, shipping_method, shipping_address, release_due_at, released_at, disputed_at, dispute_reason, resolution, listings(id, title), payments(status, refunded_at, paid_at), shipments(carrier, tracking_number, shipped_at, label_storage_key)",
+      "id, listing_id, total_minor, subtotal_minor, currency_code, status, created_at, shipping_method, shipping_address, release_due_at, released_at, disputed_at, dispute_reason, resolution, listings(id, title), payments(status, refunded_at, paid_at), shipments(carrier, tracking_number, shipped_at, label_storage_key)",
     )
     .eq(tab === "sold" ? "seller_id" : "buyer_id", profile.id)
     .order("created_at", { ascending: false });
 
   const { data: orders } = await query;
+  // A bought item's ad is "sold", and listing RLS only shows sold ads to their seller, so the
+  // buyer's join comes back empty. Titles for the user's own orders are read with the service
+  // client instead (only ids from orders this user is a party to, already filtered by RLS above).
+  const missingIds = [...new Set((orders ?? []).filter((o) => !o.listings).map((o) => o.listing_id))];
+  const { data: hiddenListings } = missingIds.length
+    ? await createServiceClient().from("listings").select("id, title").in("id", missingIds)
+    : { data: [] as { id: string; title: string }[] };
+  const titleById = new Map((hiddenListings ?? []).map((l) => [l.id, l]));
   const now = new Date();
   const t = await getTranslations("Orders");
   const locale = await getLocale();
@@ -100,7 +109,8 @@ export default async function TransactionsPage({
       {filtered.length ? (
         <div className="flex flex-col gap-3">
           {filtered.map((o) => {
-            const listing = Array.isArray(o.listings) ? o.listings[0] : o.listings;
+            const visibleListing = Array.isArray(o.listings) ? o.listings[0] : o.listings;
+            const listing = visibleListing ?? titleById.get(o.listing_id) ?? null;
             const payment = Array.isArray(o.payments) ? o.payments[0] : o.payments;
             const shipment = Array.isArray(o.shipments) ? o.shipments[0] : o.shipments;
             const shipByDate = new Date(new Date(o.created_at).getTime() + SHIP_BY_DAYS * 24 * 60 * 60 * 1000);
@@ -114,12 +124,12 @@ export default async function TransactionsPage({
                 <CardContent className="flex flex-col gap-3 py-4">
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      {listing ? (
+                      {listing && visibleListing ? (
                         <Link href={`/listings/${slugPath(listing.title, listing.id)}`} className="font-medium hover:underline">
                           {listing.title}
                         </Link>
                       ) : (
-                        <p className="font-medium">Order</p>
+                        <p className="font-medium">{listing?.title ?? "Order"}</p>
                       )}
                       <p className="text-sm text-muted-foreground">
                         {formatPrice(o.total_minor, o.currency_code)} · {new Date(o.created_at).toLocaleDateString()}
