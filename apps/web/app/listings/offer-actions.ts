@@ -63,6 +63,12 @@ export async function respondToOffer(formData: FormData) {
   const { data: updated } = await service.from("offers").update({ status: decision }).eq("id", offer.id).eq("status", "pending").select("id");
   if (!updated?.length) return;
 
+  // Accepting holds the item for this buyer: the ad shows as reserved and takes no new offers or
+  // Buy now. The seller can still unmark it from the ad if the deal falls through.
+  if (decision === "accepted") {
+    await service.from("listings").update({ is_reserved: true }).eq("id", listing.id).eq("seller_id", profile.id);
+  }
+
   const { data: buyer } = await service.from("profiles").select("preferred_language").eq("id", offer.buyer_id).maybeSingle();
   const locale = SUPPORTED_LOCALES.includes(buyer?.preferred_language as Locale) ? (buyer!.preferred_language as Locale) : "en";
   // The buyer's own language, not the seller's: load that language's messages directly (the
@@ -80,4 +86,5 @@ export async function respondToOffer(formData: FormData) {
 
   revalidatePath("/listings/[...slug]", "page");
   revalidatePath("/my-account/bids");
+  revalidatePath("/my-account/my-listings");
 }
