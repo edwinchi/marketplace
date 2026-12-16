@@ -1,3 +1,4 @@
+import { toE164 } from "@/lib/sms-verify";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/supabase/service", () => ({ createServiceClient: () => ({}) }));
@@ -17,11 +18,23 @@ describe("whatsappDigits", () => {
 });
 
 describe("isVerifiedSeller", () => {
-  const base = { emailVerified: false, phoneVerified: false, lastSeen: null, whatsapp: false };
-  it("needs a confirmed email or phone", () => {
+  const base = { emailVerified: false, phoneVerified: false, idVerified: false, lastSeen: null, whatsapp: false };
+  it("needs a phone checked by code or an ID checked by Stripe; a confirmed email alone isn't enough", () => {
     expect(isVerifiedSeller(null)).toBe(false);
     expect(isVerifiedSeller(base)).toBe(false);
-    expect(isVerifiedSeller({ ...base, emailVerified: true })).toBe(true);
+    expect(isVerifiedSeller({ ...base, emailVerified: true })).toBe(false);
     expect(isVerifiedSeller({ ...base, phoneVerified: true })).toBe(true);
+    expect(isVerifiedSeller({ ...base, idVerified: true })).toBe(true);
+  });
+});
+
+describe("toE164", () => {
+  it("accepts full international numbers only", () => {
+    expect(toE164("+234 803 000 0000")).toBe("+2348030000000");
+    expect(toE164("0031 6 1234 5678")).toBe("+31612345678");
+    expect(toE164("0803 000 0000")).toBeNull();
+    expect(toE164("+0 123 456 789")).toBeNull();
+    expect(toE164("")).toBeNull();
+    expect(toE164(null)).toBeNull();
   });
 });

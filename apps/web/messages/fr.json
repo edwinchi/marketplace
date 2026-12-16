@@ -262,7 +262,9 @@
     "offerDeclined": "Refusée",
     "notifyOfferAccepted": "Votre offre de {amount} pour « {title} » a été acceptée. Écrivez au vendeur pour convenir de la suite.",
     "notifyOfferDeclined": "Votre offre de {amount} pour « {title} » a été refusée.",
-    "protectedPaymentNote": "Paiement protégé : nous conservons votre argent jusqu'à ce que vous confirmiez avoir reçu l'article. Non livré ou non conforme à l'annonce ? Signalez un problème et nous intervenons. Si le vendeur n'expédie pas sous 7 jours, vous êtes remboursé automatiquement."
+    "protectedPaymentNote": "Paiement protégé : nous conservons votre argent jusqu'à ce que vous confirmiez avoir reçu l'article. Non livré ou non conforme à l'annonce ? Signalez un problème et nous intervenons. Si le vendeur n'expédie pas sous 7 jours, vous êtes remboursé automatiquement.",
+    "verifiedId": "Pièce d'identité et coordonnées bancaires vérifiées par Stripe",
+    "verifiedPhoneId": "Numéro de téléphone vérifié, et pièce d'identité vérifiée par Stripe"
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",
@@ -540,7 +542,7 @@
     "searchTip8Title": "Vérifiez le prix",
     "searchTip8Body": "Les annonces à prix fixe indiquent si le prix est inférieur, proche ou supérieur à celui d'annonces similaires, dès qu'il y en a assez pour comparer.",
     "searchTip9Title": "Choisissez des vendeurs vérifiés",
-    "searchTip9Body": "Le badge Vérifié signifie que le vendeur a confirmé ses coordonnées. Les annonces indiquent aussi le délai de réponse habituel du vendeur et sa dernière activité. Utilisez « Vendeurs vérifiés uniquement » sur les pages de catégorie.",
+    "searchTip9Body": "Le badge Vérifié signifie que nous avons contrôlé quelque chose : le vendeur a confirmé son numéro de téléphone avec un code que nous lui avons envoyé, ou Stripe a vérifié sa pièce d'identité pour les versements. Les annonces indiquent aussi le délai de réponse habituel du vendeur et sa dernière activité. Utilisez « Vendeurs vérifiés uniquement » sur les pages de catégorie.",
     "sellTip7Title": "Activez WhatsApp",
     "sellTip7Body": "Indiquez votre numéro avec l'indicatif du pays dans Mon compte > Profil et activez le bouton WhatsApp. Les acheteurs connectés pourront alors discuter avec vous depuis votre annonce, sans que votre numéro apparaisse sur la page.",
     "sellTip8Title": "Vous vendez des billets ou organisez un événement ?",
@@ -999,6 +1001,23 @@
     "delete": {
       "title": "Supprimer définitivement mon compte",
       "intro": "Vous pouvez d'abord télécharger une copie de vos données. La suppression de votre compte vous déconnecte, supprime votre profil et arrête vos annonces. Cette action est irréversible."
+    },
+    "phoneVerify": {
+      "title": "Vérifiez votre numéro",
+      "verified": "Votre numéro de téléphone est vérifié. Vos annonces affichent le badge Vérifié.",
+      "intro": "Obtenez le badge Vérifié sur vos annonces : nous envoyons un code par SMS au numéro ci-dessus.",
+      "send": "M'envoyer un code",
+      "sending": "Envoi…",
+      "sentTo": "Nous avons envoyé un code par SMS à votre numéro. Il peut mettre une minute à arriver.",
+      "codeLabel": "Code",
+      "confirm": "Vérifier",
+      "checking": "Vérification…",
+      "resend": "Envoyer un nouveau code",
+      "errLimit": "Vous avez demandé 5 codes aujourd'hui. Réessayez demain.",
+      "errFormat": "Enregistrez d'abord votre numéro avec l'indicatif du pays, par exemple +234 ou +33.",
+      "errSend": "Nous n'avons pas pu envoyer de code à ce numéro. Vérifiez-le et réessayez.",
+      "errCode": "Ce code est incorrect ou a expiré. Réessayez ou demandez un nouveau code.",
+      "errUnavailable": "La vérification du téléphone n'est pas disponible pour le moment."
     }
   },
   "Stores": {

@@ -262,7 +262,9 @@
     "offerDeclined": "Declined",
     "notifyOfferAccepted": "Your offer of {amount} for “{title}” was accepted. Message the seller to arrange the next steps.",
     "notifyOfferDeclined": "Your offer of {amount} for “{title}” was declined.",
-    "protectedPaymentNote": "Protected payment: we hold your money until you confirm you received the item. Not delivered or not as described? Report a problem and we'll step in. If the seller doesn't ship within 7 days, you're refunded automatically."
+    "protectedPaymentNote": "Protected payment: we hold your money until you confirm you received the item. Not delivered or not as described? Report a problem and we'll step in. If the seller doesn't ship within 7 days, you're refunded automatically.",
+    "verifiedId": "ID and bank details checked by Stripe",
+    "verifiedPhoneId": "Phone number verified, and ID checked by Stripe"
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",
@@ -540,7 +542,7 @@
     "searchTip8Title": "Check the price",
     "searchTip8Body": "Fixed-price ads show whether the price is below, around or above what similar ads ask, once there are enough of them to compare.",
     "searchTip9Title": "Choose verified sellers",
-    "searchTip9Body": "A Verified badge means the seller confirmed their contact details. Ads also show how fast a seller usually replies and when they were last active. Use \"Verified sellers only\" on category pages.",
+    "searchTip9Body": "A Verified badge means we checked something: the seller confirmed their phone number with a code we sent, or Stripe checked their ID for payouts. Ads also show how fast a seller usually replies and when they were last active. Use \"Verified sellers only\" on category pages.",
     "sellTip7Title": "Turn on WhatsApp",
     "sellTip7Body": "Add your number with its country code under My account > Profile and switch on the WhatsApp button. Signed-in buyers can then chat with you straight from your ad, without your number ever showing on the page.",
     "sellTip8Title": "Selling tickets or running an event?",
@@ -999,6 +1001,23 @@
     "delete": {
       "title": "Delete my account permanently",
       "intro": "You can download a copy of your data first. Deleting your account signs you out, removes your profile and stops your ads. This can't be undone."
+    },
+    "phoneVerify": {
+      "title": "Verify your number",
+      "verified": "Your phone number is verified. Your ads show the Verified badge.",
+      "intro": "Get the Verified badge on your ads: we send a code by SMS to the number above.",
+      "send": "Send me a code",
+      "sending": "Sending…",
+      "sentTo": "We sent a code by SMS to your number. It can take a minute to arrive.",
+      "codeLabel": "Code",
+      "confirm": "Verify",
+      "checking": "Checking…",
+      "resend": "Send a new code",
+      "errLimit": "You've asked for 5 codes today. Try again tomorrow.",
+      "errFormat": "Save your number with its country code first, for example +234 or +31.",
+      "errSend": "We couldn't send a code to this number. Check it and try again.",
+      "errCode": "That code isn't right, or it has expired. Try again or send a new code.",
+      "errUnavailable": "Phone verification isn't available right now."
     }
   },
   "Stores": {

@@ -24,7 +24,7 @@ type Listing = {
   profiles_public?: SellerTags | SellerTags[] | null;
 };
 
-type SellerTags = { account_type?: string | null; email_verified?: boolean | null };
+type SellerTags = { account_type?: string | null; verified?: boolean | null };
 
 // Sellers type their city in any case ("ZWOLLE", "zwolle"): show all-caps or all-lowercase names
 // as "Zwolle", "Den Haag", "'s-Hertogenbosch"; mixed-case names are left as typed.
@@ -76,7 +76,7 @@ export function ListingGrid({
             publishedAt={l.published_at ?? null}
             promoted={(l.boost_rank ?? 0) > 0}
             description={l.description ?? null}
-            verified={!!seller?.email_verified}
+            verified={!!seller?.verified}
             business={seller?.account_type === "business"}
             condition={l.condition_code ?? null}
             chips={l.chips}

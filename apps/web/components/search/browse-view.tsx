@@ -76,8 +76,8 @@ export async function BrowseView({
   const brandListingIds = brandKey ? (chosenBrand?.listingIds ?? []) : null;
   const locationJoin = country || city ? "locations!inner(city, country_code)" : "locations(city, country_code)";
   const sellerJoin = verifiedOnly
-    ? "profiles_public!listings_seller_id_fkey!inner(display_name, username, account_type, email_verified)"
-    : "profiles_public!listings_seller_id_fkey(display_name, username, account_type, email_verified)";
+    ? "profiles_public!listings_seller_id_fkey!inner(display_name, username, account_type, verified)"
+    : "profiles_public!listings_seller_id_fkey(display_name, username, account_type, verified)";
   let query = supabase
     .from("listings")
     .select(
@@ -88,7 +88,7 @@ export async function BrowseView({
     .in("category_id", scopeIds.length ? scopeIds : [NO_MATCH_ID]);
   if (country) query = query.eq("locations.country_code", country);
   if (city) query = query.ilike("locations.city", `%${city.replaceAll("%", "")}%`);
-  if (verifiedOnly) query = query.eq("profiles_public.email_verified", true);
+  if (verifiedOnly) query = query.eq("profiles_public.verified", true);
   if (condition) query = query.eq("condition_code", condition);
   if (brandListingIds) query = query.in("id", brandListingIds.length ? brandListingIds : [NO_MATCH_ID]);
   if (Number.isFinite(priceMin) && priceMin > 0) query = query.gte("price_minor", Math.round(priceMin * 100));

@@ -262,7 +262,9 @@
     "offerDeclined": "Afgewezen",
     "notifyOfferAccepted": "Je bod van {amount} op “{title}” is geaccepteerd. Stuur de verkoper een bericht om de volgende stappen af te spreken.",
     "notifyOfferDeclined": "Je bod van {amount} op “{title}” is afgewezen.",
-    "protectedPaymentNote": "Beschermde betaling: we houden je geld vast tot je bevestigt dat je het artikel hebt ontvangen. Niet geleverd of niet zoals beschreven? Meld een probleem en wij grijpen in. Verzendt de verkoper niet binnen 7 dagen, dan krijg je je geld automatisch terug."
+    "protectedPaymentNote": "Beschermde betaling: we houden je geld vast tot je bevestigt dat je het artikel hebt ontvangen. Niet geleverd of niet zoals beschreven? Meld een probleem en wij grijpen in. Verzendt de verkoper niet binnen 7 dagen, dan krijg je je geld automatisch terug.",
+    "verifiedId": "ID en bankgegevens gecontroleerd door Stripe",
+    "verifiedPhoneId": "Telefoonnummer geverifieerd, en ID gecontroleerd door Stripe"
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",
@@ -540,7 +542,7 @@
     "searchTip8Title": "Check de prijs",
     "searchTip8Body": "Advertenties met een vaste prijs laten zien of de prijs onder, rond of boven die van vergelijkbare advertenties ligt, zodra er genoeg zijn om te vergelijken.",
     "searchTip9Title": "Kies geverifieerde verkopers",
-    "searchTip9Body": "Een Geverifieerd-label betekent dat de verkoper zijn contactgegevens heeft bevestigd. Advertenties laten ook zien hoe snel een verkoper meestal reageert en wanneer die voor het laatst actief was. Gebruik \"Alleen geverifieerde verkopers\" op categoriepagina's.",
+    "searchTip9Body": "Een Geverifieerd-badge betekent dat we iets hebben gecontroleerd: de verkoper heeft zijn telefoonnummer bevestigd met een code die we stuurden, of Stripe heeft zijn ID gecontroleerd voor uitbetalingen. Advertenties laten ook zien hoe snel een verkoper meestal reageert en wanneer hij voor het laatst actief was. Gebruik \"Alleen geverifieerde verkopers\" op categoriepagina's.",
     "sellTip7Title": "Zet WhatsApp aan",
     "sellTip7Body": "Vul je nummer met landcode in onder Mijn account > Profiel en zet de WhatsApp-knop aan. Ingelogde kopers kunnen dan direct vanuit je advertentie met je chatten, zonder dat je nummer op de pagina staat.",
     "sellTip8Title": "Verkoop je tickets of organiseer je een evenement?",
@@ -999,6 +1001,23 @@
     "delete": {
       "title": "Mijn account definitief verwijderen",
       "intro": "Je kunt eerst een kopie van je gegevens downloaden. Als je je account verwijdert, word je uitgelogd, wordt je profiel verwijderd en stoppen je advertenties. Dit kan niet ongedaan worden gemaakt."
+    },
+    "phoneVerify": {
+      "title": "Verifieer je nummer",
+      "verified": "Je telefoonnummer is geverifieerd. Je advertenties tonen de Geverifieerd-badge.",
+      "intro": "Krijg de Geverifieerd-badge op je advertenties: we sturen een code per sms naar het nummer hierboven.",
+      "send": "Stuur me een code",
+      "sending": "Versturen…",
+      "sentTo": "We hebben een code per sms naar je nummer gestuurd. Het kan een minuutje duren.",
+      "codeLabel": "Code",
+      "confirm": "Verifiëren",
+      "checking": "Controleren…",
+      "resend": "Stuur een nieuwe code",
+      "errLimit": "Je hebt vandaag al 5 codes aangevraagd. Probeer het morgen opnieuw.",
+      "errFormat": "Sla eerst je nummer op met landcode, bijvoorbeeld +234 of +31.",
+      "errSend": "We konden geen code naar dit nummer sturen. Controleer het en probeer het opnieuw.",
+      "errCode": "Die code klopt niet of is verlopen. Probeer het opnieuw of vraag een nieuwe code aan.",
+      "errUnavailable": "Telefoonverificatie is nu niet beschikbaar."
     }
   },
   "Stores": {

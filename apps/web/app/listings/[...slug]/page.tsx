@@ -314,7 +314,7 @@ export default async function ListingPage({
   const lastSeenLabel = trust?.lastSeen ? t({ today: "lastSeenToday", week: "lastSeenWeek", month: "lastSeenMonth" }[trust.lastSeen]) : null;
   const verifiedBadge = isVerifiedSeller(trust) ? (
     <span
-      title={trust?.emailVerified && trust.phoneVerified ? t("verifiedEmailPhone") : trust?.phoneVerified ? t("verifiedPhone") : t("verifiedEmail")}
+      title={trust?.phoneVerified && trust.idVerified ? t("verifiedPhoneId") : trust?.phoneVerified ? t("verifiedPhone") : t("verifiedId")}
       className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1a7f45]/10 px-2 py-0.5 text-[10px] font-semibold text-[#166b3a]"
     >
       <BadgeCheck className="size-3" /> {t("verifiedSeller")}

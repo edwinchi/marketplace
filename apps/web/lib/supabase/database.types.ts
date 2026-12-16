@@ -143,6 +143,24 @@ export type Database = {
         }
         Relationships: []
       }
+      phone_verification_sends: {
+        Row: {
+          created_at: string
+          id: number
+          profile_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          profile_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          profile_id?: string
+        }
+        Relationships: []
+      }
       post_ad_funnel: {
         Row: {
           created_at: string
@@ -2543,6 +2561,7 @@ export type Database = {
           business_about: string | null
           chats_disabled: boolean
           reviews_disabled: boolean
+          verified: boolean
         }
         Relationships: []
       }
