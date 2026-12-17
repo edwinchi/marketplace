@@ -3,7 +3,6 @@
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Sparkles, Camera, X, Car, Flag } from "lucide-react";
 import { findCategoryMatches, type CategoryMatch } from "@/app/listings/new/find-category-action";
 import { analyzeListingPhoto, type PhotoAnalysis } from "@/app/listings/new/analyze-photo-action";
@@ -204,7 +203,7 @@ export function NewListingStep1({
 
   // A deliberate button click, not auto-triggered per photo (unlike the single-photo version this
   // replaced) -- with up to 3 photos now selectable, auto-analyzing on every add would burn through
-  // the free-use limit (see FREE_USE_LIMIT, app/listings/new/analyze-photo-action.ts) just from
+  // the daily limit (lib/ai-photo-limits.ts) just from
   // adding photos one at a time. Matches the reference's own explicit "Maak mijn advertentie"
   // button rather than an implicit trigger.
   function handleAnalyze() {
@@ -295,25 +294,12 @@ export function NewListingStep1({
         </div>
         {usesLeft > 0 && usesLeft <= 2 && (
           <p className="mb-2 text-xs text-amber-600">
-            {p.rich("usesLeftFew", {
-              count: usesLeft,
-              link: (chunks) => (
-                <Link href="/my-account/ai-features" className="underline underline-offset-2">
-                  {chunks}
-                </Link>
-              ),
-            })}
+            {p("usesLeftFew", { count: usesLeft })}
           </p>
         )}
         {usesLeft === 0 && (
           <div className="flex flex-col gap-2 rounded-md border border-dashed p-3 text-sm">
             <p className="text-muted-foreground">{p("usedAll", { limit: freeLimit })}</p>
-            <Link
-              href="/my-account/ai-features"
-              className="w-fit rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-transform duration-150 hover:-translate-y-0.5"
-            >
-              {p("upgradeOptions")}
-            </Link>
           </div>
         )}
         {usesLeft === 0 ? null : !useAi ? (

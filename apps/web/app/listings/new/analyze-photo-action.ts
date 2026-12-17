@@ -2,23 +2,18 @@
 
 import { getLocale, getTranslations } from "next-intl/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
-import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getCategoriesAndAttributes } from "@/lib/categories";
 import { isAdminEmail } from "@/lib/admin";
 import { parseJsonResponse } from "@/lib/ai-text";
-import { CHINESE_PREFERRED_MODELS, buildProviderAttempts, preferModels, type ProviderAttempt } from "@/lib/ai-providers";
 import { rankCategories } from "@/lib/ai-category-pick";
 import { buildAttributeGuessPrompt, resolveAttributeGuesses } from "@/lib/ai-attribute-guess";
 import { MAX_ANALYSIS_PHOTOS, aiWritingLanguage } from "@/lib/ai-photo-analysis";
 import { signAiAnalysis } from "@/lib/ai-analysis-token";
-import { isAiFreePeriodActive, AI_FREE_PERIOD_PHOTO_DAILY_LIMIT } from "@/lib/ai-free-period";
 import { checkRateLimit } from "@/lib/rate-limit";
-
-// Free tier: 5 uses per registered account, then an honest "upgrade" prompt — there's no payment
-// processor wired up yet to actually charge for more (see /my-account/ai-features), so this just
-// stops rather than faking a paywall bypass.
-const FREE_USE_LIMIT = 5;
+import { isAiFreePeriodActive } from "@/lib/ai-free-period";
+import { PHOTO_LIMIT_WINDOW_SECONDS, photoBucket, photoDailyLimit } from "@/lib/ai-photo-limits";
+import { geminiJson, isGeminiConfigured, GEMINI_VISION_MODEL, type GeminiSchema } from "@/lib/gemini";
 
 export type PhotoAnalysis = {
   title: string;
@@ -35,6 +30,7 @@ export type PhotoAnalysis = {
   analysisToken: string | null;
 };
 
+// usesLeft: photo drafts left today. freeLimit: today's limit (lib/ai-photo-limits.ts).
 export type AnalyzePhotoResult = {
   data: PhotoAnalysis | null;
   error: string | null;
@@ -43,135 +39,95 @@ export type AnalyzePhotoResult = {
   unlimited: boolean;
 };
 
-type UsageRow = { ai_photo_analysis_uses: number | null; ai_bonus_uses: number | null; ai_subscription_status: string | null };
-
-// Seller Pro subscribers and admins bypass the counter entirely; everyone else's effective cap is
-// the free limit plus whatever they've bought via one-time top-ups (ai_bonus_uses) — see
-// supabase/migrations/20260101004300_ai_subscriptions.sql and /my-account/ai-features.
-// During the free AI period (lib/ai-free-period.ts) everyone else is unlimited too; freePeriod marks
-// that case so the caller skips the per-account counter (promo uses never eat into the 5 free uses
-// someone has once paid tiers return) and applies the daily fair-use cap instead.
-function usageFromRow(row: UsageRow | null, isAdmin: boolean) {
-  const paidUnlimited = isAdmin || row?.ai_subscription_status === "active";
-  const freePeriod = !paidUnlimited && isAiFreePeriodActive();
-  const unlimited = paidUnlimited || freePeriod;
-  const usesSoFar = row?.ai_photo_analysis_uses ?? 0;
-  const effectiveLimit = FREE_USE_LIMIT + (row?.ai_bonus_uses ?? 0);
-  return { unlimited, freePeriod, usesSoFar, effectiveLimit, usesLeft: unlimited ? effectiveLimit : Math.max(0, effectiveLimit - usesSoFar) };
+// Today's limit for this account and how much of it is used. Free for every real seller, no
+// lifetime cap (owner decision 2026-12-17): verified sellers and Seller Pro get a higher daily
+// limit, admins none.
+async function photoUsage(profileId: string, email: string | null | undefined) {
+  const service = createServiceClient();
+  const since = new Date(Date.now() - PHOTO_LIMIT_WINDOW_SECONDS * 1000).toISOString();
+  const [{ data: row }, { count }] = await Promise.all([
+    service.from("profiles").select("phone_verified, stripe_connect_charges_enabled, ai_subscription_status").eq("id", profileId).maybeSingle(),
+    service.from("rate_limit_events").select("id", { count: "exact", head: true }).eq("bucket_key", photoBucket(profileId)).gte("created_at", since),
+  ]);
+  const limit = photoDailyLimit({
+    isAdmin: isAdminEmail(email),
+    verified: !!row?.phone_verified || !!row?.stripe_connect_charges_enabled,
+    sellerPro: row?.ai_subscription_status === "active",
+  });
+  const used = count ?? 0;
+  return { limit, unlimited: limit === null, usesLeft: limit === null ? 999 : Math.max(0, limit - used) };
 }
 
-// Exported so the listing-creation pages (Server Components) can show "N free uses left" before
-// the user ever uploads a photo, not just after — a plain read, no API call, so it costs nothing
-// to show proactively.
+// Exported so the listing pages (Server Components) can show "N left today" before the seller
+// uploads anything -- a plain read, no AI call. Same shape as before for its callers.
 export async function getAiUsageStatus(): Promise<{ usesLeft: number; freeLimit: number; effectiveLimit: number; unlimited: boolean; freePeriod: boolean }> {
   const { user, profile } = await getCurrentUserAndProfile();
-  if (!user || !profile) return { usesLeft: 0, freeLimit: FREE_USE_LIMIT, effectiveLimit: FREE_USE_LIMIT, unlimited: false, freePeriod: false };
-  const supabase = await createClient();
-  const { data: usageRow } = await supabase
-    .from("profiles")
-    .select("ai_photo_analysis_uses, ai_bonus_uses, ai_subscription_status")
-    .eq("id", profile.id)
-    .single();
-  const usage = usageFromRow(usageRow, isAdminEmail(user.email));
-  return { usesLeft: usage.usesLeft, freeLimit: FREE_USE_LIMIT, effectiveLimit: usage.effectiveLimit, unlimited: usage.unlimited, freePeriod: usage.freePeriod };
+  if (!user || !profile) return { usesLeft: 0, freeLimit: 0, effectiveLimit: 0, unlimited: false, freePeriod: false };
+  const u = await photoUsage(profile.id, user.email);
+  // freePeriod still drives the plan cards on /my-account/ai-features (lib/ai-free-period.ts).
+  return { usesLeft: u.usesLeft, freeLimit: u.limit ?? 0, effectiveLimit: u.limit ?? 0, unlimited: u.unlimited, freePeriod: isAiFreePeriodActive() };
 }
 
-// Tries Gemini, then GitHub Models (see lib/ai-providers.ts) if their env vars are set -- both are
-// vision-capable with their own free daily quotas, independent of OpenRouter's. Groq is excluded
-// here (text-only free tier, no image input); it's still used for the text-only features in
-// lib/ai-text.ts.
-//
-// Falls through to OpenRouter (an OpenAI-compatible gateway that proxies to many providers,
-// including Claude) after that. Free vision-capable OpenRouter models first, paid Claude only as a
-// last resort — the OpenRouter account backing this ran out of credits (confirmed via
-// /api/v1/credits: 0 remaining), so a paid-only call fails every time with 402. Free OpenRouter
-// models share a rate-limited pool across all their users, so a single free model can occasionally
-// 429 — trying a couple of alternates before falling back to paid is worth the extra request.
-//
-// "openrouter/free" leads the OpenRouter portion of the list rather than a specific named free
-// model -- confirmed live that a hardcoded free model slug (minimax/minimax-m3:free, formerly
-// first here, and formerly verified to do vision correctly) can be deprecated by OpenRouter without
-// notice: it started returning 404 "unavailable for free", which broke this entire feature because
-// the retry loop below didn't treat 404 as retryable and never reached the paid fallback.
-// openrouter/free is OpenRouter's own router to whatever free model is actually up right now
-// (confirmed working for vision input, real test, $0 cost), so it self-maintains against exactly
-// that failure mode. The named models after it widen the pool further -- each confirmed
-// vision-capable, content-first, and token-efficient with reasoning:{exclude:true} below
-// (nvidia/nemotron-3-nano-omni's "-reasoning" variant was tested and dropped: it burned ~970 of a
-// 1100 max_tokens budget on internal thinking alone for a trivial 2-field JSON ask, real risk of
-// truncating this feature's actual, longer title+description+category output before it ever gets
-// written). OpenRouter's free daily-request quota (50/day on this account until it's ever purchased
-// $10+ in credits, then 1000/day permanently) counts every attempt, success or not, so this list is
-// deliberately not unlimited.
-//
-// OPENAI_API_KEY (direct api.openai.com, paid, no free tier at all) is tried after every free
-// option including these OpenRouter free models, but before OpenRouter's own paid
-// anthropic/claude-sonnet-4.5 fallback -- gpt-4o-mini is vision-capable and far cheaper per call.
-//
-// OPENROUTER_MODEL overrides the OpenRouter free-model portion with one forced model, e.g. for testing.
-// Free list refreshed 2026-12-14 against OpenRouter's live model list (api/v1/models) and a real
-// request each: nex-agi/nex-n2.5-pro, liquid/lfm-2.5-2.6b and nvidia/nemotron-3-super-120b-a12b no
-// longer exist (each one spent a request of the free daily quota for nothing). Answered correctly:
-// openrouter/free, nvidia/nemotron-3-ultra-550b-a55b and nvidia/nemotron-3.5-super-vl (text and
-// photos). gemma-4 and z-ai/glm-5.3 exist but were busy (429) at the time; kept as extra free tries.
-// Dropped after testing: answers came back empty (reasoning ate the budget): meta/muse-ember-1.1,
-// nvidia/nemotron-3.5-lightning, recursive/flint-v1.1, nemotron-3-nano-omni-reasoning.
-const OPENROUTER_FREE_MODELS = ["openrouter/free", "nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"];
-const OPENROUTER_PAID_MODEL = "anthropic/claude-sonnet-4.5";
+// A failed AI call isn't the seller's fault, so it gives back the draft it took from today's limit.
+async function refundPhotoUse(profileId: string) {
+  const service = createServiceClient();
+  const { data } = await service
+    .from("rate_limit_events")
+    .select("id")
+    .eq("bucket_key", photoBucket(profileId))
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (data) await service.from("rate_limit_events").delete().eq("id", data.id);
+}
 
-// Shared retry loop, used for both the title/description call and the (optional) follow-up
-// attributes call below -- same provider fallback chain either way, just a different prompt/
-// max_tokens per call. Returns the raw response text on success, or null with the failure reason
-// a caller can turn into a user-facing message.
-async function callVisionModel(
-  attempts: ProviderAttempt[],
-  promptText: string,
-  images: { base64: string; mediaType: string }[],
-  maxTokens: number,
-): Promise<{ text: string; model: string } | { text: null; lastStatus: number; networkError: boolean }> {
-  let res: Response | null = null;
-  let lastStatus = 0;
-  let networkError = false;
-  let model = "";
-  for (const attempt of attempts) {
-    model = attempt.model;
-    const body: Record<string, unknown> = {
-      model: attempt.model,
-      max_tokens: maxTokens,
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: promptText },
-            ...images.map((img) => ({ type: "image_url", image_url: { url: `data:${img.mediaType};base64,${img.base64}` } })),
-          ],
-        },
-      ],
-    };
-    if (attempt.baseUrl.includes("openrouter.ai")) body.reasoning = { exclude: true };
-    try {
-      res = await fetch(attempt.baseUrl, {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${attempt.apiKey}`, ...attempt.extraHeaders },
-        body: JSON.stringify(body),
-      });
-      networkError = false;
-    } catch {
-      res = null;
-      networkError = true;
-      continue;
-    }
-    if (res.ok) break;
-    lastStatus = res.status;
+// The answer for the first call. Gemini fills exactly these fields (lib/gemini.ts).
+const DRAFT_SCHEMA: GeminiSchema = {
+  type: "OBJECT",
+  properties: {
+    item: { type: "STRING", description: "What the item is, in 1-4 plain English words, e.g. 'paperback novel', 'backpack', 'city bike'. Empty if no sellable item is shown." },
+    country: { type: "STRING", description: "English name of the country if the seller's extra details name a place (a city counts), otherwise empty." },
+    title: { type: "STRING", description: "Short listing title in the seller's language, max 80 characters, no marketing fluff. Empty if no sellable item is shown." },
+    description: { type: "STRING", description: "The draft description in the seller's language, in simple markdown, as described in the prompt." },
+  },
+  required: ["item", "country", "title", "description"],
+  propertyOrdering: ["item", "country", "title", "description"],
+};
+
+// Photos go to Gemini only, on the paid tier (owner decision 2026-12-17, docs/AI-ROADMAP.md): first
+// Google's own API with the schema above, then the same model through Google's OpenAI-compatible
+// endpoint as a backup (the call photo autofill used before, confirmed working). Never to the free
+// models on Groq, GitHub or OpenRouter: photos can show people, number plates or addresses.
+async function callPhotoModel(prompt: string, images: { base64: string; mediaType: string }[], maxTokens: number, schema?: GeminiSchema) {
+  const first = await geminiJson({ prompt, images, schema, maxTokens });
+  if (first.text != null) return first;
+  try {
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GOOGLE_AI_API_KEY}` },
+      body: JSON.stringify({
+        model: GEMINI_VISION_MODEL,
+        max_tokens: maxTokens,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: prompt },
+              ...images.map((img) => ({ type: "image_url", image_url: { url: `data:${img.mediaType};base64,${img.base64}` } })),
+            ],
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!res.ok) return { text: null, status: res.status, networkError: false } as const;
+    const json = await res.json();
+    const content = json?.choices?.[0]?.message?.content;
+    const text: string = typeof content === "string" ? content : Array.isArray(content) ? content.map((p: { text?: string }) => p?.text ?? "").join("") : "";
+    return text ? ({ text, model: `${GEMINI_VISION_MODEL} (compat)` } as const) : first;
+  } catch {
+    return { text: null, status: 0, networkError: true } as const;
   }
-
-  if (!res || !res.ok) return { text: null, lastStatus, networkError: !res && networkError };
-
-  const json = await res.json();
-  const content = json?.choices?.[0]?.message?.content;
-  const text: string =
-    typeof content === "string" ? content : Array.isArray(content) ? content.map((p: { text?: string }) => p?.text ?? "").join("") : "";
-  return { text, model };
 }
 
 // Grounds the model to categories that actually exist and can be posted to (getCategoriesAndAttributes
@@ -182,58 +138,18 @@ export async function analyzeListingPhoto(images: { base64: string; mediaType: s
   // Messages in the seller's language (messages/*.json, PostAd.errors).
   const te = await getTranslations("PostAd.errors");
   const { user, profile } = await getCurrentUserAndProfile();
-  if (!user || !profile) return { data: null, error: te("signIn"), usesLeft: 0, freeLimit: FREE_USE_LIMIT, unlimited: false };
+  if (!user || !profile) return { data: null, error: te("signIn"), usesLeft: 0, freeLimit: 0, unlimited: false };
 
-  const supabase = await createClient();
-  const { data: usageRow } = await supabase
-    .from("profiles")
-    .select("ai_photo_analysis_uses, ai_bonus_uses, ai_subscription_status")
-    .eq("id", profile.id)
-    .single();
-  const isAdmin = isAdminEmail(user.email);
-  const { unlimited, freePeriod, effectiveLimit, usesLeft: usesLeftBefore } = usageFromRow(usageRow, isAdmin);
+  const usage = await photoUsage(profile.id, user.email);
+  const freeLimit = usage.limit ?? 0;
+  const unlimited = usage.unlimited;
+  if (!isGeminiConfigured()) return { data: null, error: te("notSetUp"), usesLeft: usage.usesLeft, freeLimit, unlimited };
 
-  const openRouterModels = process.env.OPENROUTER_MODEL ? [process.env.OPENROUTER_MODEL] : OPENROUTER_FREE_MODELS;
-  const openRouterPaidModel = process.env.OPENROUTER_MODEL ? null : OPENROUTER_PAID_MODEL;
-  // Chinese sellers: the models that write the best Chinese go first (lib/ai-providers.ts).
-  const allAttempts = buildProviderAttempts(openRouterModels, openRouterPaidModel, true);
-  const attempts = (await getLocale()).startsWith("zh") ? preferModels(allAttempts, CHINESE_PREFERRED_MODELS) : allAttempts;
-  if (attempts.length === 0)
-    return { data: null, error: te("notSetUp"), usesLeft: usesLeftBefore, freeLimit: FREE_USE_LIMIT, unlimited };
-
-  // Free AI period: no per-account counter, just the daily fair-use cap (see lib/ai-free-period.ts).
-  let reservedCount = 0;
-  if (freePeriod) {
-    if (!(await checkRateLimit(`photo-analysis-free:${profile.id}`, AI_FREE_PERIOD_PHOTO_DAILY_LIMIT, 86400))) {
-      return { data: null, error: te("dailyCap"), usesLeft: usesLeftBefore, freeLimit: FREE_USE_LIMIT, unlimited };
-    }
-  } else {
-    // Reserved BEFORE any provider call, not after -- an atomic check-and-increment (the limit
-    // check and the increment happen in one database statement) closes a race where concurrent
-    // requests could each read the same pre-call count, each pass the limit check, and each trigger
-    // a real (potentially paid) provider call before any of them had actually advanced the stored
-    // count. See supabase/migrations/20260101006700_atomic_ai_use_reservation.sql.
-    const { data: reserved, error: reserveError } = await createServiceClient().rpc("reserve_ai_photo_analysis_use", {
-      p_profile_id: profile.id,
-      p_effective_limit: effectiveLimit,
-      p_unlimited: unlimited,
-    });
-    if (reserveError) {
-      console.error(`Failed to reserve an AI photo-analysis use for profile ${profile.id}:`, reserveError);
-      return { data: null, error: te("usageCheck"), usesLeft: usesLeftBefore, freeLimit: FREE_USE_LIMIT, unlimited };
-    }
-    if (reserved == null) {
-      return {
-        data: null,
-        error: te("allUsed", { limit: effectiveLimit }),
-        usesLeft: 0,
-        freeLimit: FREE_USE_LIMIT,
-        unlimited: false,
-      };
-    }
-    reservedCount = reserved;
+  // Takes one draft from today's limit before the call, so parallel requests can't all slip past it.
+  if (!unlimited && !(await checkRateLimit(photoBucket(profile.id), freeLimit, PHOTO_LIMIT_WINDOW_SECONDS))) {
+    return { data: null, error: te("dailyCap"), usesLeft: 0, freeLimit, unlimited };
   }
-  const usesLeftAfter = unlimited ? effectiveLimit : Math.max(0, effectiveLimit - reservedCount);
+  const usesLeftAfter = unlimited ? usage.usesLeft : Math.max(0, usage.usesLeft - 1);
 
   const { categoryOptions, attributesByCategory } = await getCategoriesAndAttributes();
   const photos = images.slice(0, MAX_ANALYSIS_PHOTOS);
@@ -272,34 +188,24 @@ If the photo${photos.length > 1 ? "s don't" : " doesn't"} clearly show a sellabl
   //
   // Was 500 -- too tight for the richer, multi-section description format below; the model was
   // visibly truncating mid-sentence on longer items before this bump.
-  const result = await callVisionModel(attempts, prompt, photos, 1100);
+  const result = await callPhotoModel(prompt, photos, 2048, DRAFT_SCHEMA);
 
   if (result.text == null) {
-    // The reservation above already spent a use before this call was even made -- a service
-    // failure (rate limit, no credit, network error, every provider down) isn't the user's fault,
-    // so it's refunded here rather than left charged against their count. usesLeftBefore (computed
-    // before the reservation) is what the response reports, matching what actually happened from
-    // the user's point of view: nothing was spent.
-    if (!freePeriod) {
-      const { error: releaseError } = await createServiceClient().rpc("release_ai_photo_analysis_use", { p_profile_id: profile.id });
-      if (releaseError) console.error(`Failed to release a reserved AI photo-analysis use for profile ${profile.id}:`, releaseError);
-    }
-
-    if (result.networkError) {
-      return { data: null, error: te("network"), usesLeft: usesLeftBefore, freeLimit: FREE_USE_LIMIT, unlimited };
-    }
-    if (result.lastStatus === 429) return { data: null, error: te("busy"), usesLeft: usesLeftBefore, freeLimit: FREE_USE_LIMIT, unlimited };
-    if (result.lastStatus === 402) return { data: null, error: te("unavailable"), usesLeft: usesLeftBefore, freeLimit: FREE_USE_LIMIT, unlimited };
-    return { data: null, error: te("failed", { status: result.lastStatus }), usesLeft: usesLeftBefore, freeLimit: FREE_USE_LIMIT, unlimited };
+    if (!unlimited) await refundPhotoUse(profile.id);
+    if (result.networkError) return { data: null, error: te("network"), usesLeft: usage.usesLeft, freeLimit, unlimited };
+    if (result.status === 429) return { data: null, error: te("busy"), usesLeft: usage.usesLeft, freeLimit, unlimited };
+    return { data: null, error: te("failed", { status: result.status }), usesLeft: usage.usesLeft, freeLimit, unlimited };
   }
+  // Counts the use for the admin dashboard's "AI photo analyses used" (no limit applied there).
+  await createServiceClient().rpc("reserve_ai_photo_analysis_use", { p_profile_id: profile.id, p_effective_limit: 0, p_unlimited: true });
 
   const parsed = parseJsonResponse<{ item?: string; country?: string; title?: string; description?: string }>(result.text);
   if (!parsed) {
-    return { data: null, error: te("unclear"), usesLeft: usesLeftAfter, freeLimit: FREE_USE_LIMIT, unlimited };
+    return { data: null, error: te("unclear"), usesLeft: usesLeftAfter, freeLimit, unlimited };
   }
 
   if (!parsed.title) {
-    return { data: null, error: te("noItem"), usesLeft: usesLeftAfter, freeLimit: FREE_USE_LIMIT, unlimited };
+    return { data: null, error: te("noItem"), usesLeft: usesLeftAfter, freeLimit, unlimited };
   }
 
   // Category: a shortlist of real categories by embedding, then a text model picks one from that
@@ -319,7 +225,7 @@ If the photo${photos.length > 1 ? "s don't" : " doesn't"} clearly show a sellabl
   const attributePrompt = buildAttributeGuessPrompt(categoryAttributes);
   if (attributePrompt) {
     const fullAttributePrompt = extraText?.trim() ? `${attributePrompt}\n\nThe seller's own notes: ${extraText.trim().slice(0, 500)}` : attributePrompt;
-    const attributeResult = await callVisionModel(attempts, fullAttributePrompt, photos, 500);
+    const attributeResult = await callPhotoModel(fullAttributePrompt, photos, 800);
     if (attributeResult.text != null) {
       const parsedAttributes = parseJsonResponse<Record<string, unknown>>(attributeResult.text);
       if (parsedAttributes) {
@@ -348,7 +254,7 @@ If the photo${photos.length > 1 ? "s don't" : " doesn't"} clearly show a sellabl
     data: { title, description, categoryId: matched?.id ?? "", categoryLabel: matched?.label ?? "", attributes, analysisToken },
     error: null,
     usesLeft: usesLeftAfter,
-    freeLimit: FREE_USE_LIMIT,
+    freeLimit,
     unlimited,
   };
 }

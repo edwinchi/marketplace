@@ -4,8 +4,9 @@ import { Sparkles, PenLine, TrendingUp, Languages, BarChart3, Check, Camera, Zap
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { createClient } from "@/lib/supabase/server";
 import { getAiUsageStatus } from "@/app/listings/new/analyze-photo-action";
-import { startSellerProCheckout, startTopUpCheckout, openBillingPortal } from "@/app/my-account/ai-features/checkout-action";
-import { getStripe, SELLER_PRO_PRICE_ID, AI_TOPUP_PRICE_ID, AI_TOPUP_USES, getPriceDisplay } from "@/lib/stripe";
+import { startSellerProCheckout, openBillingPortal } from "@/app/my-account/ai-features/checkout-action";
+import { getStripe, SELLER_PRO_PRICE_ID, getPriceDisplay } from "@/lib/stripe";
+import { PHOTO_DAILY_LIMIT, PHOTO_DAILY_LIMIT_TRUSTED } from "@/lib/ai-photo-limits";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { PlanInfoDialog } from "@/components/ai-features/plan-info-dialog";
 import { cn } from "@/lib/utils";
@@ -41,7 +42,7 @@ const SELLER_PRO_FEATURES = [
 ];
 
 const SELLER_PRO_INCLUDES = [
-  "Unlimited AI photo autofill",
+  "More AI photo drafts a day (60 instead of 25)",
   "AI description polish — clean up any draft into a well-structured listing",
   "AI price suggestion — a real price range from comparable active listings",
   "Listing translation — auto-translate to French in one click",
@@ -53,7 +54,7 @@ const SELLER_PRO_INCLUDES = [
 
 // Upgrade buttons only render once a real Stripe account exists and its price IDs are set in env
 // (lib/stripe.ts) — same "honest, not fabricated" rule as before: no button that doesn't work.
-const paymentsConfigured = !!SELLER_PRO_PRICE_ID && !!AI_TOPUP_PRICE_ID;
+const paymentsConfigured = !!SELLER_PRO_PRICE_ID;
 
 export default async function AiFeaturesPage({
   searchParams,
@@ -66,14 +67,13 @@ export default async function AiFeaturesPage({
 
   const supabase = await createClient();
   const stripe = getStripe();
-  const [usage, { data: subRow }, sellerProPrice, topUpPrice] = await Promise.all([
+  const [usage, { data: subRow }, sellerProPrice] = await Promise.all([
     getAiUsageStatus(),
     supabase.from("profiles").select("ai_subscription_status").eq("id", profile.id).single(),
     // Read straight from Stripe rather than hardcoding a second copy of the price -- the whole
     // reason this needed fixing once already (the page showed "$7.99"/"$1.99" placeholders that
     // had drifted from the real €6.93/€3.99 configured in the Dashboard).
     stripe && SELLER_PRO_PRICE_ID ? getPriceDisplay(stripe, SELLER_PRO_PRICE_ID) : Promise.resolve(null),
-    stripe && AI_TOPUP_PRICE_ID ? getPriceDisplay(stripe, AI_TOPUP_PRICE_ID) : Promise.resolve(null),
   ]);
   const isSubscribed = subRow?.ai_subscription_status === "active";
   // Free AI period (lib/ai-free-period.ts): nothing to buy, so the plan cards give way to the
@@ -140,11 +140,12 @@ export default async function AiFeaturesPage({
                   title="Free"
                   tagline="What every registered account gets, no payment needed."
                   features={[
-                    `${usage.freeLimit} AI photo autofill uses — upload a photo, get a title, description, and category to review`,
+                    `Up to ${PHOTO_DAILY_LIMIT} AI photo drafts a day, free — upload photos, get a title, description, and category to review`,
+                    `Verified sellers get up to ${PHOTO_DAILY_LIMIT_TRUSTED} a day`,
                     "Full access to buy, sell, and message on MarketitNow",
                     "No credit card required",
                   ]}
-                  note="Once your free uses run out, Seller Pro or a one-time top-up picks up from there — everything else on the site keeps working either way."
+                  note="Photo drafts are free for every seller, every day. The daily limit only stops automated misuse."
                 />
               </span>
               {usage.unlimited ? (
@@ -153,7 +154,7 @@ export default async function AiFeaturesPage({
                 </span>
               ) : (
                 <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", limitReached ? "bg-muted text-muted-foreground" : "bg-[#008848]/10 text-[#046637]")}>
-                  {limitReached ? "Free uses spent" : `${usage.usesLeft} use${usage.usesLeft === 1 ? "" : "s"} left`}
+                  {limitReached ? "Done for today" : `${usage.usesLeft} left today`}
                 </span>
               )}
             </div>
@@ -171,7 +172,7 @@ export default async function AiFeaturesPage({
             )}
             <div className="mt-4">
               {limitReached ? (
-                <p className="text-sm text-muted-foreground">You&apos;ve used every free AI analysis on your account — see the options below.</p>
+                <p className="text-sm text-muted-foreground">You&apos;ve used today&apos;s AI photo drafts. They&apos;re back tomorrow, free.</p>
               ) : (
                 <Link href="/listings/new" className={buttonVariants({ size: "sm", className: "gap-1.5 transition-transform duration-150 hover:-translate-y-0.5" })}>
                   Post an ad <ArrowRight className="size-3.5" />
@@ -207,7 +208,7 @@ export default async function AiFeaturesPage({
               </form>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:max-w-md">
               {/* Seller Pro is the recommended plan -- a slightly raised, ringed card (the same
                   visual weight a "most popular" plan gets on any real pricing page) instead of
                   looking identical to Top-up beside it. */}
@@ -249,47 +250,8 @@ export default async function AiFeaturesPage({
                 </form>
               </div>
 
-              <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm">
-                <div>
-                  <p className="flex items-center gap-1.5 text-lg font-bold text-[#082040]">
-                    Top-up
-                    <PlanInfoDialog
-                      triggerLabel="What's included in a Top-up"
-                      title="Top-up"
-                      price={topUpPrice ?? undefined}
-                      tagline="A one-time purchase, no subscription — for occasional sellers."
-                      features={[
-                        `+${AI_TOPUP_USES} AI photo autofill uses, added to your account immediately`,
-                        "Uses never expire",
-                        "Buy again anytime you run low",
-                      ]}
-                      note="This is a single payment, not a recurring charge — you won't be billed again unless you buy another top-up."
-                    />
-                  </p>
-                  <p className="mt-0.5 flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold tracking-tight text-[#082040]">{topUpPrice ?? "—"}</span>
-                  </p>
-                </div>
-                <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-                  <li className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-4 shrink-0 text-brand-green" />
-                    +{AI_TOPUP_USES} more photo autofill uses
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-4 shrink-0 text-brand-green" />
-                    No subscription — pay once, use anytime
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-4 shrink-0 text-brand-green" />
-                    Best for occasional sellers
-                  </li>
-                </ul>
-                <form action={startTopUpCheckout} className="mt-auto pt-2">
-                  <Button type="submit" variant="outline" className="w-full transition-transform duration-150 hover:-translate-y-0.5">
-                    Buy top-up
-                  </Button>
-                </form>
-              </div>
+              {/* The one-time Top-up (extra photo autofill uses) is gone: photo drafts are free every day
+                  now (owner decision 2026-12-17). startTopUpCheckout stays for any old checkout links. */}
             </div>
           )}
         </div>

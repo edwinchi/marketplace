@@ -206,7 +206,7 @@ export function ListingForm({
             </div>
             {!aiUsage.unlimited && usesLeft === 0 && (
               <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                0 free uses left
+                None left today
               </span>
             )}
           </div>
@@ -239,14 +239,12 @@ export function ListingForm({
               )}
               {!aiUsage.unlimited && usesLeft !== null && usesLeft > 0 && usesLeft <= 2 && (
                 <p className="mt-1 text-xs text-amber-600">
-                  {usesLeft} free AI {usesLeft === 1 ? "use" : "uses"} left —{" "}
-                  <Link href="/my-account/ai-features" className="underline underline-offset-2">see what&apos;s next</Link>.
+                  {usesLeft} AI {usesLeft === 1 ? "draft" : "drafts"} left today.
                 </p>
               )}
               {!aiUsage.unlimited && usesLeft === 0 && (
                 <p className="mt-1 text-xs text-amber-600">
-                  That was your last free AI use —{" "}
-                  <Link href="/my-account/ai-features" className="underline underline-offset-2">upgrade for more</Link>.
+                  That was today&apos;s last AI draft. More tomorrow, free.
                 </p>
               )}
             </div>

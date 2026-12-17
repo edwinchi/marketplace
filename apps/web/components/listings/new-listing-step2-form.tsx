@@ -39,6 +39,7 @@ import { DescriptionEditor } from "@/components/listings/description-editor";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PriceTypeSelect } from "@/components/listings/price-type-select";
+import { PriceRangeHint } from "@/components/listings/price-range-hint";
 import { priceTypeHasAmount, type PriceType } from "@/lib/price-types";
 
 type Props = {
@@ -443,6 +444,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
             </Select>
           </div>
         </div>
+        {priceTypeHasAmount(priceType) && <PriceRangeHint categoryId={categoryId} currencyCode={currencyCode} />}
         <label className="mt-3 flex items-center gap-2 text-sm">
           <input type="checkbox" name="offers_allowed" defaultChecked />
           Allow buyers to make offers
