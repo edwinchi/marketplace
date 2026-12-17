@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { buttonVariants } from "@/components/ui/button";
 
 // Shared by /experiences/my-reviews (your own) and /experiences/[profileId] (anyone else's) —
 // same real query, same honest empty state either way.
 export async function ReviewsDisplay({ profileId, viewerProfileId }: { profileId: string; viewerProfileId: string | null }) {
-  const supabase = await createClient();
+  const [supabase, t] = await Promise.all([createClient(), getTranslations("FeedbackPage")]);
   const [{ data: reviewee }, { data: reviews }] = await Promise.all([
     supabase.from("profiles_public").select("display_name, username, created_at").eq("id", profileId).single(),
     supabase
       .from("reviews")
       .select(
-        "id, rating, positive_tags, comment, created_at, reviewer_profile_id, profiles_public!reviews_reviewer_profile_id_fkey(display_name, username)",
+        "id, rating, positive_tags, comment, created_at, reviewer_profile_id, seller_reply, profiles_public!reviews_reviewer_profile_id_fkey(display_name, username)",
       )
       .eq("reviewee_profile_id", profileId)
       .order("created_at", { ascending: false }),
@@ -98,6 +99,14 @@ export async function ReviewsDisplay({ profileId, viewerProfileId }: { profileId
                     <p className="text-xs text-muted-foreground">{r.positive_tags.join(" · ")}</p>
                   )}
                   {r.comment && <p className="text-sm text-muted-foreground">{r.comment}</p>}
+                  {r.seller_reply && (
+                    <div className="mt-1 rounded-lg border-s-2 border-[#008848]/40 bg-muted/50 px-3 py-2">
+                      <p className="text-xs font-medium">
+                        {t("replyFrom", { name: reviewee?.display_name || reviewee?.username || "MarketitNow user" })}
+                      </p>
+                      <p className="text-sm text-muted-foreground">{r.seller_reply}</p>
+                    </div>
+                  )}
                 </div>
               );
             })}

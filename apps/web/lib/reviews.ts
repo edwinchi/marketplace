@@ -8,7 +8,7 @@ export async function getReviews(profileId: string, direction: "received" | "sen
   const mine = direction === "received" ? "reviewee_profile_id" : "reviewer_profile_id";
   const { data: rows } = await supabase
     .from("reviews")
-    .select("id, rating, comment, positive_tags, created_at, reviewer_profile_id, reviewee_profile_id")
+    .select("id, rating, comment, positive_tags, created_at, reviewer_profile_id, reviewee_profile_id, seller_reply, seller_reply_at")
     .eq(mine, profileId)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -27,6 +27,8 @@ export async function getReviews(profileId: string, direction: "received" | "sen
       createdAt: r.created_at,
       otherName: other?.display_name || other?.username || "MarketitNow",
       otherUsername: other?.username ?? null,
+      reply: r.seller_reply,
+      replyAt: r.seller_reply_at,
     };
   });
 }

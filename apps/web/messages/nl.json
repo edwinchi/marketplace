@@ -1108,7 +1108,18 @@
     "askCustomers": "Vraag je klanten om een beoordeling. Kopieer je link en stuur hem naar ze.",
     "copyLink": "Mijn link kopiëren",
     "linkNote": "Alleen mensen met wie je hebt gechat of aan wie je hebt verkocht, kunnen een beoordeling geven.",
-    "stars": "{count} van 5 sterren"
+    "stars": "{count} van 5 sterren",
+    "replyFrom": "Reactie van {name}",
+    "replyButton": "Reageren",
+    "replyPlaceholder": "Bedank de ander, of leg uit wat er gebeurde. Iedereen kan je reactie zien, en je kunt maar één keer reageren.",
+    "replySend": "Reactie plaatsen",
+    "replySending": "Plaatsen…",
+    "replyCancel": "Annuleren",
+    "replyErrShort": "Schrijf minstens 2 tekens.",
+    "replyErrLong": "Houd je reactie onder de 1.000 tekens.",
+    "replyErrNotAllowed": "Je kunt niet op deze feedback reageren. Misschien heb je al gereageerd.",
+    "notifyReply": "{name} heeft op je feedback gereageerd",
+    "permanentNote": "Feedback blijft staan: niemand kan het verwijderen, jij ook niet. Je kunt op elke feedback één keer reageren, en iedereen ziet je reactie eronder."
   },
   "Followers": {
     "title": "Volgers",

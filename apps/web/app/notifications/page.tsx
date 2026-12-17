@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, Megaphone, Truck, TrendingDown, Search, Undo2, HandCoins } from "lucide-react";
+import { Bell, Megaphone, Truck, TrendingDown, Search, Undo2, HandCoins, MessageSquareReply } from "lucide-react";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { createClient } from "@/lib/supabase/server";
 import { safeRelativePath } from "@/lib/safe-path";
@@ -17,7 +17,7 @@ type NotificationRow = {
   created_at: string;
 };
 
-const ICONS: Record<string, typeof Bell> = { new_listing: Megaphone, order_shipped: Truck, price_drop: TrendingDown, saved_search_match: Search, order_refunded: Undo2, offer_accepted: HandCoins, offer_declined: HandCoins };
+const ICONS: Record<string, typeof Bell> = { new_listing: Megaphone, order_shipped: Truck, price_drop: TrendingDown, saved_search_match: Search, order_refunded: Undo2, offer_accepted: HandCoins, offer_declined: HandCoins, review_reply: MessageSquareReply };
 
 export default async function NotificationsPage() {
   const { profile } = await getCurrentUserAndProfileForRender();

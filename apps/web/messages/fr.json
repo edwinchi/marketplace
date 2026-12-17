@@ -1108,7 +1108,18 @@
     "askCustomers": "Demandez à vos clients de laisser un avis sur vous. Copiez votre lien et envoyez-le-leur.",
     "copyLink": "Copier mon lien",
     "linkNote": "Seules les personnes avec qui vous avez discuté ou à qui vous avez vendu peuvent laisser un avis.",
-    "stars": "{count} étoiles sur 5"
+    "stars": "{count} étoiles sur 5",
+    "replyFrom": "Réponse de {name}",
+    "replyButton": "Répondre",
+    "replyPlaceholder": "Remerciez la personne ou expliquez ce qui s'est passé. Tout le monde peut voir votre réponse, et vous ne pouvez répondre qu'une fois.",
+    "replySend": "Publier la réponse",
+    "replySending": "Publication…",
+    "replyCancel": "Annuler",
+    "replyErrShort": "Écrivez au moins 2 caractères.",
+    "replyErrLong": "Votre réponse doit faire moins de 1 000 caractères.",
+    "replyErrNotAllowed": "Vous ne pouvez pas répondre à cet avis. Vous y avez peut-être déjà répondu.",
+    "notifyReply": "{name} a répondu à votre avis",
+    "permanentNote": "Les avis restent en ligne : personne ne peut les supprimer, pas même vous. Vous pouvez répondre une fois à chacun, et tout le monde voit votre réponse en dessous."
   },
   "Followers": {
     "title": "Abonnés",

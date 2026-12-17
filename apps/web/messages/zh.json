@@ -1108,7 +1108,18 @@
     "askCustomers": "请您的客户为您留下评价。复制您的链接并发送给他们。",
     "copyLink": "复制我的链接",
     "linkNote": "只有与您聊过天或从您这里购买过的人才能留下评价。",
-    "stars": "{count} / 5 星"
+    "stars": "{count} / 5 星",
+    "replyFrom": "{name} 的回复",
+    "replyButton": "回复",
+    "replyPlaceholder": "感谢对方，或说明发生了什么。所有人都能看到您的回复，且每条评价只能回复一次。",
+    "replySend": "发布回复",
+    "replySending": "正在发布…",
+    "replyCancel": "取消",
+    "replyErrShort": "请至少输入 2 个字符。",
+    "replyErrLong": "回复请少于 1000 个字符。",
+    "replyErrNotAllowed": "您无法回复这条评价，可能已经回复过了。",
+    "notifyReply": "{name} 回复了您的评价",
+    "permanentNote": "评价会一直保留：任何人都无法删除，包括您自己。每条评价您可以回复一次，所有人都会在评价下方看到您的回复。"
   },
   "Followers": {
     "title": "关注者",

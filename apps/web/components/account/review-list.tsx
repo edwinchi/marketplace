@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Star } from "lucide-react";
+import { ReviewReplyForm } from "@/components/account/review-reply-form";
+import type { ReviewReplyLabels } from "@/lib/review-reply-labels";
 
 export type ReviewItem = {
   id: string;
@@ -10,11 +12,24 @@ export type ReviewItem = {
   createdAt: string;
   otherName: string;
   otherUsername: string | null;
+  reply: string | null;
+  replyAt: string | null;
 };
 
 // A plain list of reviews: stars, who (the reviewer, or for "sent" the person reviewed), date,
-// tags and comment. Shared by My account > Feedback and the public shop page.
-export async function ReviewList({ items }: { items: ReviewItem[] }) {
+// tags and comment, then the reply of the person reviewed, if any. Shared by My account > Feedback
+// and the public shop page. replierName is who replies (the person reviewed); when it's left out,
+// as on the "sent" tab, that's the other person on each review. replyLabels shows a reply form
+// under reviews that have none yet: only for your own received feedback.
+export async function ReviewList({
+  items,
+  replierName,
+  replyLabels,
+}: {
+  items: ReviewItem[];
+  replierName?: string;
+  replyLabels?: ReviewReplyLabels;
+}) {
   const [t, locale] = await Promise.all([getTranslations("FeedbackPage"), getLocale()]);
   return (
     <ul className="divide-y">
@@ -49,6 +64,14 @@ export async function ReviewList({ items }: { items: ReviewItem[] }) {
             </div>
           )}
           {r.comment && <p className="text-sm/6 text-muted-foreground">{r.comment}</p>}
+          {r.reply ? (
+            <div className="mt-1 rounded-lg border-s-2 border-[#008848]/40 bg-muted/50 px-3 py-2">
+              <p className="text-xs font-medium">{t("replyFrom", { name: replierName ?? r.otherName })}</p>
+              <p className="text-sm/6 text-muted-foreground">{r.reply}</p>
+            </div>
+          ) : (
+            replyLabels && <ReviewReplyForm reviewId={r.id} labels={replyLabels} />
+          )}
         </li>
       ))}
     </ul>

@@ -1108,7 +1108,18 @@
     "askCustomers": "Ask your customers to leave feedback about you. Copy your link and send it to them.",
     "copyLink": "Copy my link",
     "linkNote": "Only people you've chatted with or sold to can leave feedback.",
-    "stars": "{count} out of 5 stars"
+    "stars": "{count} out of 5 stars",
+    "replyFrom": "Reply from {name}",
+    "replyButton": "Reply",
+    "replyPlaceholder": "Thank them, or explain what happened. Everyone can see your reply, and you can reply only once.",
+    "replySend": "Post reply",
+    "replySending": "Posting…",
+    "replyCancel": "Cancel",
+    "replyErrShort": "Write at least 2 characters.",
+    "replyErrLong": "Keep your reply under 1,000 characters.",
+    "replyErrNotAllowed": "You can't reply to this feedback. You may have replied already.",
+    "notifyReply": "{name} replied to your feedback",
+    "permanentNote": "Feedback stays up: nobody can delete it, not even you. You can reply once to each, and everyone sees your reply under it."
   },
   "Followers": {
     "title": "Followers",

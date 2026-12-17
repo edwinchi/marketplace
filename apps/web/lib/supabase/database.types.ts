@@ -985,6 +985,8 @@ export type Database = {
           rating: number
           reviewee_profile_id: string
           reviewer_profile_id: string
+          seller_reply: string | null
+          seller_reply_at: string | null
         }
         Insert: {
           comment?: string | null
@@ -995,6 +997,8 @@ export type Database = {
           rating: number
           reviewee_profile_id: string
           reviewer_profile_id: string
+          seller_reply?: string | null
+          seller_reply_at?: string | null
         }
         Update: {
           comment?: string | null
@@ -1005,6 +1009,8 @@ export type Database = {
           rating?: number
           reviewee_profile_id?: string
           reviewer_profile_id?: string
+          seller_reply?: string | null
+          seller_reply_at?: string | null
         }
         Relationships: [
           {

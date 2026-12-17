@@ -9,6 +9,7 @@ import { getSiteOrigin } from "@/lib/site-url";
 import { ReviewList } from "@/components/account/review-list";
 import { CopyLinkButton } from "@/components/settings/copy-link-button";
 import { cn } from "@/lib/utils";
+import { reviewReplyLabels } from "@/lib/review-reply-labels";
 
 export default async function FeedbackPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { profile } = await getCurrentUserAndProfileForRender();
@@ -59,7 +60,14 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
           </p>
         )}
         {items.length ? (
-          <ReviewList items={items} />
+          <>
+            {active === "received" && <p className="mb-4 text-xs text-muted-foreground">{t("permanentNote")}</p>}
+            <ReviewList
+              items={items}
+              replierName={active === "received" ? p?.displayName : undefined}
+              replyLabels={active === "received" ? reviewReplyLabels(t) : undefined}
+            />
+          </>
         ) : (
           <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-8 text-center">
             <span className="grid size-16 place-items-center rounded-2xl bg-[#008848]/10 text-[#008848]">

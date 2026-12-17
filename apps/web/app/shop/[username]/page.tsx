@@ -168,7 +168,7 @@ export default async function ShopPage({ params }: { params: Promise<{ username:
               <Link href={`/experiences/leave-review/${p.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>{t("leaveFeedback")}</Link>
             )}
           </div>
-          {reviews.length ? <ReviewList items={reviews.slice(0, 10)} /> : <p className="text-sm text-muted-foreground">{t("noFeedback")}</p>}
+          {reviews.length ? <ReviewList items={reviews.slice(0, 10)} replierName={p.businessName || p.displayName} /> : <p className="text-sm text-muted-foreground">{t("noFeedback")}</p>}
           {reviews.length > 10 && (
             <Link href={`/experiences/${p.id}`} className="mt-4 inline-block text-sm font-medium text-brand-green hover:underline">{t("allFeedback")}</Link>
           )}
