@@ -10,7 +10,10 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { getCategoriesAndAttributes, getCategoryDescendantIds } from "@/lib/categories";
 import { getTextEmbedding } from "@/lib/embeddings";
-import { heroBannerFor } from "@/lib/hero-banner";
+import { HERO_LAST_COOKIE, HERO_ROTATION, pickHeroIndex } from "@/lib/hero-banner";
+import { HeroSeen } from "@/components/hero-seen";
+import { randomInt } from "node:crypto";
+import { cookies } from "next/headers";
 import { slugPath } from "@/lib/slug";
 import { ListingGrid } from "@/components/listing-grid";
 import { DepartmentQuickNav } from "@/components/departments/department-quicknav";
@@ -176,6 +179,10 @@ export default async function HomePage({
   profilePromise.catch(() => {});
   categoriesPromise.catch(() => {});
   const t = await getTranslations("Home");
+  // A different hero photo on every visit and refresh, never the one shown last (lib/hero-banner.ts).
+  const lastHero = Number((await cookies()).get(HERO_LAST_COOKIE)?.value);
+  const heroIndex = pickHeroIndex(Number.isInteger(lastHero) ? lastHero : null, (n) => randomInt(n));
+  const hero = HERO_ROTATION[heroIndex];
 
   // The exact no-filter, page-1, newest-sort view a fresh/logged-out visitor and every crawler
   // land on -- see getDefaultHomeViewListings's own comment for what this trades off.
@@ -254,7 +261,7 @@ export default async function HomePage({
     featuredListings = [];
   }
 
-  const [{ categoryOptions, topLevelCategories }, { user, profile }, departmentList, tDept] = await Promise.all([
+  const [{ categoryOptions, topLevelCategories }, { profile }, departmentList, tDept] = await Promise.all([
     categoriesPromise,
     profilePromise,
     getDepartments(),
@@ -322,7 +329,8 @@ export default async function HomePage({
         // and a 1px border under it drew a hard cut line right where it should dissolve.
         className="relative isolate overflow-hidden"
       >
-        <HeroBackdrop src={heroBannerFor(user?.last_sign_in_at)} />
+        <HeroBackdrop src={hero.src} mobileSrc={hero.mobileSrc} />
+        <HeroSeen index={heroIndex} />
         <div className="hero-enter relative mx-auto flex max-w-[1600px] flex-col gap-5 px-4 py-7 sm:px-6 lg:px-8">
           {/* This was previously just the search form below with no headline or CTA at all --
               anyone landing here (an ad click, a shared link, organic search) saw a functional
