@@ -22,6 +22,10 @@ import { SearchQueryInput } from "@/components/search-query-input";
 import { SortSelect } from "@/components/sort-select";
 import { saveSearch } from "@/app/my-account/saved-searches/actions";
 import { geocodeSearchInput } from "@/lib/geocode";
+import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { checkRateLimit, clientIpFromHeaders } from "@/lib/rate-limit";
+import { hasFilters, parseSearch, shouldParseSearch } from "@/lib/search-parse";
 import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -135,9 +139,30 @@ const websiteJsonLd = {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; city?: string; sort?: string; page?: string; priceMin?: string; priceMax?: string; condition?: string; near?: string; radius?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; city?: string; sort?: string; page?: string; priceMin?: string; priceMax?: string; condition?: string; near?: string; radius?: string; from?: string; exact?: string }>;
 }) {
-  const { q, category, city, sort: sortParam, page: pageParam, priceMin, priceMax, condition, near: nearParam, radius } = await searchParams;
+  const { q, category, city, sort: sortParam, page: pageParam, priceMin, priceMax, condition, near: nearParam, radius, from, exact } = await searchParams;
+
+  // Plain-language search (lib/search-parse.ts): a sentence typed with no filters set becomes
+  // filters (category, price, city, condition) plus the item keyword. "from" keeps what the buyer
+  // typed, for the "We searched for" line and the related results; "exact" turns this off.
+  if (q && !exact && !from && (!category || category === "all") && !city && !priceMin && !priceMax && !condition && !nearParam && shouldParseSearch(q)) {
+    const ip = clientIpFromHeaders(await headers());
+    if (await checkRateLimit(`search-parse:${ip}`, 60, 3600)) {
+      const { topLevelCategories: tops } = await getCategoriesAndAttributes();
+      const parsed = await parseSearch(q.trim(), tops.map((c) => ({ id: c.id, label: c.label })));
+      if (hasFilters(parsed)) {
+        const params = new URLSearchParams({ from: q.trim() });
+        if (parsed.keywords) params.set("q", parsed.keywords);
+        if (parsed.categoryId) params.set("category", parsed.categoryId);
+        if (parsed.priceMin) params.set("priceMin", String(parsed.priceMin));
+        if (parsed.priceMax) params.set("priceMax", String(parsed.priceMax));
+        if (parsed.city) params.set("city", parsed.city);
+        if (parsed.condition) params.set("condition", parsed.condition);
+        redirect(`/?${params.toString()}`);
+      }
+    }
+  }
   const near = nearParam?.trim() || undefined;
   const radiusKm = RADIUS_OPTIONS_KM.find((r) => r === Number(radius)) ?? DEFAULT_RADIUS_KM;
   const sort: SortOption = sortParam && sortParam in SORT_OPTIONS ? (sortParam as SortOption) : "newest";
@@ -265,7 +290,8 @@ export default async function HomePage({
   let relatedListings: NonNullable<typeof listings> = [];
   if (q) {
     const matchedIds = new Set((listings ?? []).map((l) => l.id));
-    const embedding = await getTextEmbedding(q);
+    // The buyer's own sentence, when it was turned into filters: closer to what they meant.
+    const embedding = await getTextEmbedding(from || q);
     if (embedding) {
       const { data: matches } = await supabase.rpc("match_listings_by_embedding", {
         query_embedding: embedding as unknown as string,
@@ -446,6 +472,30 @@ export default async function HomePage({
             <div>
               {/* h2, not h1 -- the hero above already carries the page's one h1 (t("heroHeadline")). */}
               <h2 className="text-xl font-bold tracking-tight">{selectedCategory ? selectedCategory.label : q ? t("resultsFor", { q }) : t("recentListings")}</h2>
+              {from && (
+                <p className="mt-1 text-sm text-muted-foreground" data-testid="search-understood">
+                  {t("aiUnderstood", {
+                    summary: [
+                      q,
+                      selectedCategory?.label,
+                      priceMin && priceMax
+                        ? t("aiBetween", { min: Number(priceMin).toLocaleString(), max: Number(priceMax).toLocaleString() })
+                        : priceMax
+                          ? t("aiUnder", { price: Number(priceMax).toLocaleString() })
+                          : priceMin
+                            ? t("aiFrom", { price: Number(priceMin).toLocaleString() })
+                            : null,
+                      city,
+                      condition ? CONDITIONS.find((c) => c.value === condition)?.label : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
+                  })}{" "}
+                  <Link href={`/?${new URLSearchParams({ q: from, exact: "1" }).toString()}`} className="font-medium text-brand-green underline-offset-2 hover:underline">
+                    {t("aiExact", { q: from })}
+                  </Link>
+                </p>
+              )}
               {nearNotFound && (
                 <p className="mt-1 text-sm text-muted-foreground">Couldn&apos;t find &ldquo;{near}&rdquo; — showing results from everywhere.</p>
               )}

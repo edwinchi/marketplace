@@ -315,7 +315,12 @@
     "beTheFirst": "Wees de eerste die er een plaatst.",
     "categoryLabel": "Categorie",
     "distanceLabel": "Afstand",
-    "pagination": "Paginering"
+    "pagination": "Paginering",
+    "aiUnderstood": "We zochten op: {summary}.",
+    "aiExact": "Zoek precies op „{q}”",
+    "aiUnder": "tot {price}",
+    "aiFrom": "vanaf {price}",
+    "aiBetween": "{min} tot {max}"
   },
   "Profile": {
     "title": "Profiel",

@@ -315,7 +315,12 @@
     "beTheFirst": "كن أول من ينشر إعلانًا.",
     "categoryLabel": "الفئة",
     "distanceLabel": "المسافة",
-    "pagination": "ترقيم الصفحات"
+    "pagination": "ترقيم الصفحات",
+    "aiUnderstood": "بحثنا عن: {summary}.",
+    "aiExact": "ابحث عن «{q}» بالضبط",
+    "aiUnder": "أقل من {price}",
+    "aiFrom": "من {price}",
+    "aiBetween": "من {min} إلى {max}"
   },
   "Profile": {
     "title": "الملف الشخصي",

@@ -315,7 +315,12 @@
     "beTheFirst": "Soyez le premier à en publier une.",
     "categoryLabel": "Catégorie",
     "distanceLabel": "Distance",
-    "pagination": "Pagination"
+    "pagination": "Pagination",
+    "aiUnderstood": "Nous avons cherché : {summary}.",
+    "aiExact": "Chercher exactement « {q} »",
+    "aiUnder": "moins de {price}",
+    "aiFrom": "à partir de {price}",
+    "aiBetween": "de {min} à {max}"
   },
   "Profile": {
     "title": "Profil",

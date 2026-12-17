@@ -315,7 +315,12 @@
     "beTheFirst": "成为第一个发布的人。",
     "categoryLabel": "类别",
     "distanceLabel": "距离",
-    "pagination": "分页"
+    "pagination": "分页",
+    "aiUnderstood": "我们搜索的是：{summary}。",
+    "aiExact": "改为精确搜索“{q}”",
+    "aiUnder": "{price} 以下",
+    "aiFrom": "{price} 起",
+    "aiBetween": "{min} 至 {max}"
   },
   "Profile": {
     "title": "个人资料",
