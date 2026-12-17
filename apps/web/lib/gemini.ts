@@ -9,7 +9,7 @@ export const GEMINI_VISION_MODEL = "gemini-flash-lite-latest";
 
 // Gemini's schema format (an OpenAPI subset): types in capitals.
 export type GeminiSchema =
-  | { type: "STRING"; description?: string; enum?: string[]; nullable?: boolean }
+  | { type: "STRING"; description?: string; enum?: string[]; format?: "enum"; nullable?: boolean }
   | { type: "BOOLEAN" | "NUMBER" | "INTEGER"; description?: string; nullable?: boolean }
   | { type: "ARRAY"; items: GeminiSchema; description?: string }
   | { type: "OBJECT"; properties: Record<string, GeminiSchema>; required?: string[]; propertyOrdering?: string[]; description?: string };
@@ -56,7 +56,9 @@ export async function geminiJson(opts: {
     return { text: null, status: 0, networkError: true };
   }
   if (!res.ok) {
-    console.error(`Gemini ${model} failed: ${res.status}`);
+    // Google's own explanation (e.g. a schema it doesn't accept), shortened; never contains the key.
+    const why = await res.text().catch(() => "");
+    console.error(`Gemini ${model} failed: ${res.status} ${why.replace(/\s+/g, " ").slice(0, 300)}`);
     return { text: null, status: res.status, networkError: false };
   }
   const json = await res.json().catch(() => null);

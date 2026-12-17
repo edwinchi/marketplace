@@ -36,11 +36,11 @@ function schemaFor(categoryLabels: string[]): GeminiSchema {
         description:
           "The item the buyer wants, as 1-2 plain words that would appear in an ad title, in the buyer's language, e.g. 'phone', 'iPhone 13', 'sofa', 'fiets'. No adjectives like cheap/good/new, no price, no place.",
       },
-      category: { type: "STRING", enum: ["", ...categoryLabels], description: "The one category the item belongs to, or empty if unclear." },
+      category: { type: "STRING", format: "enum", enum: categoryLabels, nullable: true, description: "The one category the item belongs to, or null if unclear." },
       priceMin: { type: "NUMBER", nullable: true, description: "Lowest price the buyer named, in whole currency units. 80k = 80000. Null if none." },
       priceMax: { type: "NUMBER", nullable: true, description: "Highest price the buyer named, in whole currency units. 'under 80k' = 80000. Null if none. 'Cheap' alone is not a number: null." },
-      city: { type: "STRING", description: "The city or town the buyer named, spelled normally (e.g. 'Lagos', 'Douala', 'Amsterdam'). Empty if none named." },
-      condition: { type: "STRING", enum: ["", ...CONDITIONS], description: "Only if the buyer explicitly asked: new, as_new (like new), good, fair, for_parts. 'Used' alone: empty." },
+      city: { type: "STRING", nullable: true, description: "The city or town the buyer named, spelled normally (e.g. 'Lagos', 'Douala', 'Amsterdam'). Null if none named." },
+      condition: { type: "STRING", format: "enum", enum: CONDITIONS, nullable: true, description: "Only if the buyer explicitly asked: new, as_new (like new), good, fair, for_parts. 'Used' alone: null." },
     },
     required: ["keywords", "category", "priceMin", "priceMax", "city", "condition"],
     propertyOrdering: ["keywords", "category", "priceMin", "priceMax", "city", "condition"],
@@ -56,9 +56,11 @@ async function parseUncached(q: string, categories: { id: string; label: string 
     schema: schemaFor(labels),
     maxTokens: 300,
   });
-  if (result.text == null) return null;
+  // Thrown, not returned: unstable_cache keeps return values for a day, and a failed call must not
+  // turn this search text into "no filters" until tomorrow.
+  if (result.text == null) throw new Error("search parse failed");
   try {
-    const raw = JSON.parse(result.text) as { keywords?: string; category?: string; priceMin?: number | null; priceMax?: number | null; city?: string; condition?: string };
+    const raw = JSON.parse(result.text) as { keywords?: string; category?: string | null; priceMin?: number | null; priceMax?: number | null; city?: string | null; condition?: string | null };
     const num = (n: unknown) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.round(n) : null);
     return {
       keywords: (raw.keywords ?? "").trim().slice(0, 60),
@@ -74,7 +76,15 @@ async function parseUncached(q: string, categories: { id: string; label: string 
 }
 
 // The same search text gives the same filters, so popular searches cost one AI call a day.
-export const parseSearch = unstable_cache(parseUncached, ["search-parse-v1"], { revalidate: 86400 });
+const parseCached = unstable_cache(parseUncached, ["search-parse-v2"], { revalidate: 86400 });
+
+export async function parseSearch(q: string, categories: { id: string; label: string }[]): Promise<ParsedSearch | null> {
+  try {
+    return await parseCached(q, categories);
+  } catch {
+    return null;
+  }
+}
 
 // Did the AI find anything beyond keywords? Only then is the search turned into filters.
 export function hasFilters(p: ParsedSearch | null): p is ParsedSearch {
