@@ -1351,6 +1351,8 @@ export type Database = {
         Row: {
           boost_rank: number
           business_id: string | null
+          closed_at: string | null
+          closed_reason: string | null
           category_id: string
           condition_code: string | null
           created_at: string
@@ -1387,6 +1389,8 @@ export type Database = {
         Insert: {
           boost_rank?: number
           business_id?: string | null
+          closed_at?: string | null
+          closed_reason?: string | null
           category_id: string
           condition_code?: string | null
           created_at?: string
@@ -1423,6 +1427,8 @@ export type Database = {
         Update: {
           boost_rank?: number
           business_id?: string | null
+          closed_at?: string | null
+          closed_reason?: string | null
           category_id?: string
           condition_code?: string | null
           created_at?: string

@@ -264,7 +264,20 @@
     "notifyOfferDeclined": "Votre offre de {amount} pour « {title} » a été refusée.",
     "protectedPaymentNote": "Paiement protégé : nous conservons votre argent jusqu'à ce que vous confirmiez avoir reçu l'article. Non livré ou non conforme à l'annonce ? Signalez un problème et nous intervenons. Si le vendeur n'expédie pas sous 7 jours, vous êtes remboursé automatiquement.",
     "verifiedId": "Pièce d'identité et coordonnées bancaires vérifiées par Stripe",
-    "verifiedPhoneId": "Numéro de téléphone vérifié, et pièce d'identité vérifiée par Stripe"
+    "verifiedPhoneId": "Numéro de téléphone vérifié, et pièce d'identité vérifiée par Stripe",
+    "soldDialog": {
+      "button": "Marquer comme vendu",
+      "title": "Où l'avez-vous vendu ?",
+      "body": "Nous masquons l'annonce aux acheteurs. Elle reste dans votre compte comme vente.",
+      "here": "Sur MarketitNow",
+      "elsewhere": "Ailleurs",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "relist": "Republier",
+      "relistRenew": "Republier (prolongée de 60 jours)",
+      "relisting": "Republication…"
+    },
+    "soldHereCount": "{count, plural, one {# article vendu sur MarketitNow} other {# articles vendus sur MarketitNow}}"
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",
@@ -1167,7 +1180,8 @@
     "noAds": "Ce vendeur n'a aucune annonce pour le moment.",
     "feedback": "Avis",
     "leaveFeedback": "Laisser un avis",
-    "allFeedback": "Voir tous les avis"
+    "allFeedback": "Voir tous les avis",
+    "soldHere": "{count, plural, one {# article vendu sur MarketitNow} other {# articles vendus sur MarketitNow}}"
   },
   "Orders": {
     "statusAwaiting": "En attente de paiement",

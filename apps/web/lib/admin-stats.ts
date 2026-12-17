@@ -106,6 +106,16 @@ export async function getAdminStats() {
   ]);
   const [skipIds, postAdFunnel] = await Promise.all([internal, getPostAdFunnel(14)]);
 
+  // Why ads closed (listings.closed_reason, 20260101011200): the seller's own answer when marking
+  // an ad sold, plus Direct buy orders (sold here) and removed ads (not selling).
+  const closedCount = (reason: string) =>
+    supabase.from("listings").select("id", { count: "exact", head: true }).eq("closed_reason", reason);
+  const [{ count: soldHere }, { count: soldElsewhere }, { count: notSelling }] = await Promise.all([
+    closedCount("sold_here"),
+    closedCount("sold_elsewhere"),
+    closedCount("not_selling"),
+  ]);
+
   // Real per-day visitor counts (see app/api/track-visit/route.ts) -- last 14 days, UTC-dated.
   // Today's own count is whatever's landed so far, not a full day's worth yet.
   const fourteenDaysAgo = new Date(Date.now() - 13 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -163,6 +173,9 @@ export async function getAdminStats() {
     totalOffers: totalOffers ?? 0,
     totalFavorites: totalFavorites ?? 0,
     totalReviews: totalReviews ?? 0,
+    soldHere: soldHere ?? 0,
+    soldElsewhere: soldElsewhere ?? 0,
+    notSelling: notSelling ?? 0,
     totalAiUses,
     visitorsToday,
     visitorsLast7Days,

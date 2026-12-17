@@ -1,10 +1,12 @@
 "use client";
 
 import { useTransition } from "react";
-import { markListingSold, relistListing } from "@/app/listings/actions";
+import { relistListing } from "@/app/listings/actions";
 import { Button } from "@/components/ui/button";
+import { MarkSoldDialog } from "@/components/mark-sold-dialog";
+import type { MarkSoldLabels } from "@/lib/mark-sold-labels";
 
-export function MarkSoldButton({ listingId, status }: { listingId: string; status: string }) {
+export function MarkSoldButton({ listingId, status, labels }: { listingId: string; status: string; labels: MarkSoldLabels }) {
   const [pending, startTransition] = useTransition();
   const isSold = status === "sold";
   const isExpired = status === "expired";
@@ -16,21 +18,10 @@ export function MarkSoldButton({ listingId, status }: { listingId: string; statu
         disabled={pending}
         onClick={() => startTransition(() => relistListing(listingId))}
       >
-        {pending ? "Relisting…" : isSold ? "Relist" : "Relist (renews for 60 days)"}
+        {pending ? labels.relisting : isSold ? labels.relist : labels.relistRenew}
       </Button>
     );
   }
 
-  return (
-    <Button
-      variant="outline"
-      disabled={pending}
-      onClick={() => {
-        if (!confirm("Mark this listing as sold? It will be hidden from buyers but stay on your profile as a completed sale.")) return;
-        startTransition(() => markListingSold(listingId));
-      }}
-    >
-      {pending ? "Marking…" : "Mark as sold"}
-    </Button>
-  );
+  return <MarkSoldDialog listingId={listingId} labels={labels} />;
 }

@@ -646,21 +646,40 @@ export async function deleteListing(listingId: string) {
   const { profile } = await getCurrentUserAndProfile();
   if (!profile) redirect("/login");
   const supabase = await createClient();
-  await supabase.from("listings").update({ status: "deleted", deleted_at: new Date().toISOString() }).eq("id", listingId).eq("seller_id", profile.id);
+  const now = new Date().toISOString();
+  await supabase.from("listings").update({ status: "deleted", deleted_at: now }).eq("id", listingId).eq("seller_id", profile.id);
+  // Removing an ad means the seller isn't selling it any more (see markListingSold for sold ones).
+  await createServiceClient()
+    .from("listings")
+    .update({ closed_reason: "not_selling", closed_at: now })
+    .eq("id", listingId)
+    .eq("seller_id", profile.id)
+    .is("closed_reason", null);
   revalidatePath("/");
   revalidatePath("/my-account/my-listings");
   redirect("/my-account/my-listings");
 }
 
+export type SoldWhere = "here" | "elsewhere";
+
 // Marks a deal done without deleting anything — reuses the same "hidden from browse" mechanism as
 // delete (the active-feed RLS policy only ever matches status='active'), but keeps the listing
 // visible on the seller's own profile/history as a completed sale, unlike a delete.
-export async function markListingSold(listingId: string) {
+// The seller says where it sold (closed_reason, 20260101011200): that feeds their public
+// "sold on MarketitNow" count. Sellers have no column grant for it, so the service key writes it,
+// limited to the seller's own active or expired ad by the filters below.
+export async function markListingSold(listingId: string, where: SoldWhere) {
   const { profile } = await getCurrentUserAndProfile();
   if (!profile) redirect("/login");
-  const supabase = await createClient();
-  await supabase.from("listings").update({ status: "sold" }).eq("id", listingId).eq("seller_id", profile.id);
+  if (where !== "here" && where !== "elsewhere") return;
+  await createServiceClient()
+    .from("listings")
+    .update({ status: "sold", closed_reason: where === "here" ? "sold_here" : "sold_elsewhere", closed_at: new Date().toISOString() })
+    .eq("id", listingId)
+    .eq("seller_id", profile.id)
+    .in("status", ["active", "expired"]);
   revalidatePath("/");
+  revalidatePath("/my-account/my-listings");
   // The real page lives at a slugged path (/listings/[...slug]) this function has no way to
   // reconstruct without a DB round-trip -- revalidating the literal route pattern instead of a
   // guessed resolved URL is the documented way to invalidate every path under a dynamic segment.
@@ -690,6 +709,13 @@ export async function relistListing(listingId: string) {
     .update({ status: "active", expires_at: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString() })
     .eq("id", listingId)
     .eq("seller_id", profile.id);
+  // Back on sale, so it no longer counts as sold anywhere.
+  await createServiceClient()
+    .from("listings")
+    .update({ closed_reason: null, closed_at: null })
+    .eq("id", listingId)
+    .eq("seller_id", profile.id)
+    .eq("status", "active");
   revalidatePath("/");
   // The real page lives at a slugged path (/listings/[...slug]) this function has no way to
   // reconstruct without a DB round-trip -- revalidating the literal route pattern instead of a

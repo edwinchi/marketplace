@@ -264,7 +264,20 @@
     "notifyOfferDeclined": "Je bod van {amount} op “{title}” is afgewezen.",
     "protectedPaymentNote": "Beschermde betaling: we houden je geld vast tot je bevestigt dat je het artikel hebt ontvangen. Niet geleverd of niet zoals beschreven? Meld een probleem en wij grijpen in. Verzendt de verkoper niet binnen 7 dagen, dan krijg je je geld automatisch terug.",
     "verifiedId": "ID en bankgegevens gecontroleerd door Stripe",
-    "verifiedPhoneId": "Telefoonnummer geverifieerd, en ID gecontroleerd door Stripe"
+    "verifiedPhoneId": "Telefoonnummer geverifieerd, en ID gecontroleerd door Stripe",
+    "soldDialog": {
+      "button": "Markeer als verkocht",
+      "title": "Waar heb je het verkocht?",
+      "body": "We verbergen de advertentie voor kopers. Hij blijft als verkoop in je account staan.",
+      "here": "Op MarketitNow",
+      "elsewhere": "Ergens anders",
+      "cancel": "Annuleren",
+      "saving": "Opslaan…",
+      "relist": "Opnieuw plaatsen",
+      "relistRenew": "Opnieuw plaatsen (60 dagen verlengd)",
+      "relisting": "Opnieuw plaatsen…"
+    },
+    "soldHereCount": "{count, plural, one {# artikel verkocht op MarketitNow} other {# artikelen verkocht op MarketitNow}}"
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",
@@ -1167,7 +1180,8 @@
     "noAds": "Deze verkoper heeft op dit moment geen advertenties.",
     "feedback": "Beoordelingen",
     "leaveFeedback": "Beoordeling geven",
-    "allFeedback": "Alle beoordelingen bekijken"
+    "allFeedback": "Alle beoordelingen bekijken",
+    "soldHere": "{count, plural, one {# artikel verkocht op MarketitNow} other {# artikelen verkocht op MarketitNow}}"
   },
   "Orders": {
     "statusAwaiting": "Wacht op betaling",

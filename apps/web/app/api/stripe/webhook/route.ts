@@ -166,7 +166,7 @@ async function handleEvent(event: Stripe.Event, stripe: Stripe, supabase: Return
         if (paidOrder?.listing_id) {
           const { data: soldRows, error: soldError } = await supabase
             .from("listings")
-            .update({ status: "sold" })
+            .update({ status: "sold", closed_reason: "sold_here", closed_at: new Date().toISOString() })
             .eq("id", paidOrder.listing_id)
             .in("status", ["active", "expired"])
             .select("id");

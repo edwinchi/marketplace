@@ -27,6 +27,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { BackButton } from "@/components/back-button";
 import { DeleteListingButton } from "@/components/delete-listing-button";
 import { MarkSoldButton } from "@/components/mark-sold-button";
+import { markSoldLabels } from "@/lib/mark-sold-labels";
 import { SaveShareBar } from "@/components/listings/save-share-bar";
 import { RichDescription } from "@/components/listings/rich-description";
 import { ListenButton } from "@/components/listen-button";
@@ -46,7 +47,7 @@ import { getStripe } from "@/lib/stripe";
 import { calculateBuyerFeeMinor, isDirectBuyEligible } from "@/lib/payments";
 import { startOrderPayment } from "@/app/listings/payment-actions";
 import { ShieldCheck, Building2, BadgeCheck } from "lucide-react";
-import { getSellerTrust, isVerifiedSeller } from "@/lib/seller-trust";
+import { getSellerTrust, isVerifiedSeller, getSoldHereCount } from "@/lib/seller-trust";
 import { getPriceCheck } from "@/lib/price-check";
 import { getListingChips } from "@/lib/listing-chips";
 import { WhatsAppButton } from "@/components/listings/whatsapp-button";
@@ -167,6 +168,7 @@ export default async function ListingPage({
   // Only WHETHER the seller has a number, never the number itself -- that's fetched on click via
   // revealSellerPhone (app/listings/phone-actions.ts), signed-in and rate-limited. Started here so
   // it runs alongside the Promise.all below rather than after it.
+  const soldHerePromise = getSoldHereCount(listing.seller_id);
   const sellerHasPhonePromise = createServiceClient()
     .from("profiles")
     .select("phone_number")
@@ -219,7 +221,7 @@ export default async function ListingPage({
         ? supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle()
         : Promise.resolve({ data: null }),
     ]);
-  const sellerHasPhone = await sellerHasPhonePromise;
+  const [sellerHasPhone, soldHereCount] = await Promise.all([sellerHasPhonePromise, soldHerePromise]);
 
   // Null (no section) unless this is a bidding listing being viewed by someone other than its seller.
   const publicBids =
@@ -597,7 +599,7 @@ export default async function ListingPage({
                   <Link href={`/listings/edit/${listing.id}`} className={buttonVariants({ variant: "outline" })}>
                     {t("edit")}
                   </Link>
-                  <MarkSoldButton listingId={listing.id} status={listing.status} />
+                  <MarkSoldButton listingId={listing.id} status={listing.status} labels={markSoldLabels(t)} />
                   {listing.status === "active" && (
                     <form action={toggleListingReserved.bind(null, listing.id, !listing.is_reserved)}>
                       <Button type="submit" variant="outline">
@@ -758,6 +760,11 @@ export default async function ListingPage({
                         </Link>
                       )}
                     </p>
+                    {soldHereCount > 0 && (
+                      <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-[#046637]">
+                        <HandCoins className="size-3" /> {t("soldHereCount", { count: soldHereCount })}
+                      </p>
+                    )}
                   </div>
                 </div>
 

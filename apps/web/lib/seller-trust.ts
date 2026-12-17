@@ -22,6 +22,19 @@ export async function getSellerTrust(sellerId: string): Promise<SellerTrust | nu
   };
 }
 
+// How many of this seller's ads sold on MarketitNow: Direct buy orders, plus ads the seller marked
+// sold and said "On MarketitNow" (listings.closed_reason, 20260101011200). Zero on any error, so
+// pages just leave the line out.
+export async function getSoldHereCount(sellerId: string): Promise<number> {
+  const { count, error } = await createServiceClient()
+    .from("listings")
+    .select("id", { count: "exact", head: true })
+    .eq("seller_id", sellerId)
+    .eq("status", "sold")
+    .eq("closed_reason", "sold_here");
+  return error ? 0 : (count ?? 0);
+}
+
 // "Verified" means something was actually checked: the phone number by SMS code
 // (lib/sms-verify.ts), or ID and bank details by Stripe for payouts. A confirmed email alone isn't
 // enough. Same rule as profiles_public.verified (20260101011100), used by cards and the filter.

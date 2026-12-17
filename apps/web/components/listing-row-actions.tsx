@@ -2,7 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { Trash2, ArrowUpCircle, Home } from "lucide-react";
-import { deleteListing, deleteListingPermanently, markListingSold, relistListing } from "@/app/listings/actions";
+import { deleteListing, deleteListingPermanently, relistListing } from "@/app/listings/actions";
+import { MarkSoldDialog } from "@/components/mark-sold-dialog";
+import type { MarkSoldLabels } from "@/lib/mark-sold-labels";
 import { bumpListingCheckout } from "@/app/listings/bump-actions";
 import { homepagePlacementCheckout } from "@/app/listings/homepage-placement-actions";
 import { BUMP_COOLDOWN_MS } from "@/lib/listing-bump";
@@ -15,11 +17,13 @@ export function ListingRowActions({
   status,
   publishedAt,
   homepageFeaturedUntil,
+  soldLabels,
 }: {
   listingId: string;
   status: string;
   publishedAt: string | null;
   homepageFeaturedUntil?: string | null;
+  soldLabels: MarkSoldLabels;
 }) {
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -78,20 +82,10 @@ export function ListingRowActions({
           disabled={pending}
           onClick={() => startTransition(() => relistListing(listingId))}
         >
-          Relist
+          {soldLabels.relist}
         </Button>
       ) : status !== "deleted" && (
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={pending}
-          onClick={() => {
-            if (!confirm("Mark this listing as sold? It will be hidden from buyers but stay here as a completed sale.")) return;
-            startTransition(() => markListingSold(listingId));
-          }}
-        >
-          Mark sold
-        </Button>
+        <MarkSoldDialog listingId={listingId} labels={soldLabels} size="sm" />
       )}
 
       {status !== "deleted" && status !== "sold" && status !== "expired" && (

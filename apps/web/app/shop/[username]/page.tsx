@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Building2, Clock, Globe, MapPin, MessageCircleOff, Star, Truck, UserCheck, UserPlus, Users } from "lucide-react";
+import { Building2, Clock, Globe, HandCoins, MapPin, MessageCircleOff, Star, Truck, UserCheck, UserPlus, Users } from "lucide-react";
+import { getSoldHereCount } from "@/lib/seller-trust";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -48,7 +49,7 @@ export default async function ShopPage({ params }: { params: Promise<{ username:
   const isOwner = viewer?.id === p.id;
   const isBusiness = p.accountType === "business";
 
-  const [{ data: listings }, { data: favorites }, { data: followRow }, { count: followers }, reviews, stores, { data: delivery }] = await Promise.all([
+  const [{ data: listings }, { data: favorites }, { data: followRow }, { count: followers }, reviews, stores, { data: delivery }, soldHere] = await Promise.all([
     supabase.from("listings").select(LISTING_SELECT).eq("seller_id", p.id).eq("status", "active").order("boost_rank", { ascending: false }).order("published_at", { ascending: false }).limit(48),
     viewer ? supabase.from("favorites").select("listing_id").eq("profile_id", viewer.id) : Promise.resolve({ data: [] as { listing_id: string }[] }),
     viewer && !isOwner
@@ -58,6 +59,7 @@ export default async function ShopPage({ params }: { params: Promise<{ username:
     getReviews(p.id, "received"),
     isBusiness ? loadStores(supabase, p.id) : Promise.resolve([]),
     supabase.from("delivery_options").select("id, name, region, days_from, days_to, fee_type, fee_minor, currency_code").eq("profile_id", p.id).order("created_at"),
+    getSoldHereCount(p.id),
   ]);
   const favoritedIds = new Set((favorites ?? []).map((f) => f.listing_id));
   const avg = reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : null;
@@ -93,6 +95,7 @@ export default async function ShopPage({ params }: { params: Promise<{ username:
             <li className="flex items-center gap-2">
               <Star className="size-4 shrink-0" /> {avg ? t("rating", { avg, count: reviews.length }) : t("noFeedback")}
             </li>
+            {soldHere > 0 && <li className="flex items-center gap-2"><HandCoins className="size-4 shrink-0" /> {t("soldHere", { count: soldHere })}</li>}
             {p.websiteUrl && (
               <li className="flex items-center gap-2">
                 <Globe className="size-4 shrink-0" />

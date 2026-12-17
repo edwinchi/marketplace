@@ -236,7 +236,14 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Secondary KPIs */}
-      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <StatCard
+          icon={Handshake}
+          label="Sold on MarketitNow"
+          value={stats.soldHere}
+          sublabel={`${stats.soldElsewhere} sold elsewhere · ${stats.notSelling} no longer selling`}
+          accent="bg-[#008848]/10 text-brand-green"
+        />
         <StatCard icon={MessageSquare} label="Conversations" value={stats.totalConversations} sublabel={`${stats.totalMessages} messages`} accent="bg-muted text-foreground" />
         <StatCard icon={Handshake} label="Offers made" value={stats.totalOffers} accent="bg-muted text-foreground" />
         <StatCard icon={Heart} label="Favorites" value={stats.totalFavorites} accent="bg-muted text-foreground" />

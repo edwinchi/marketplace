@@ -264,7 +264,20 @@
     "notifyOfferDeclined": "تم رفض عرضك بقيمة {amount} على «{title}».",
     "protectedPaymentNote": "دفع محمي: نحتفظ بأموالك حتى تؤكد استلام المنتج. لم يصل أو لا يطابق الوصف؟ أبلغ عن مشكلة وسنتدخل. إذا لم يشحن البائع خلال 7 أيام، تُعاد إليك أموالك تلقائيًا.",
     "verifiedId": "تحققت Stripe من الهوية والبيانات المصرفية",
-    "verifiedPhoneId": "تم التحقق من رقم الهاتف، وتحققت Stripe من الهوية"
+    "verifiedPhoneId": "تم التحقق من رقم الهاتف، وتحققت Stripe من الهوية",
+    "soldDialog": {
+      "button": "وضع علامة مباع",
+      "title": "أين بعته؟",
+      "body": "سنخفي الإعلان عن المشترين، وسيبقى في حسابك كعملية بيع.",
+      "here": "على MarketitNow",
+      "elsewhere": "في مكان آخر",
+      "cancel": "إلغاء",
+      "saving": "جارٍ الحفظ…",
+      "relist": "إعادة النشر",
+      "relistRenew": "إعادة النشر (تمديد 60 يومًا)",
+      "relisting": "جارٍ إعادة النشر…"
+    },
+    "soldHereCount": "{count, plural, one {منتج واحد بيع على MarketitNow} two {منتجان بيعا على MarketitNow} few {# منتجات بيعت على MarketitNow} many {# منتجًا بيع على MarketitNow} other {# منتج بيع على MarketitNow}}"
   },
   "Home": {
     "metaTitle": "بيع وشراء السيارات والإلكترونيات والأثاث والمزيد",
@@ -1167,7 +1180,8 @@
     "noAds": "ليس لدى هذا البائع إعلانات حاليًا.",
     "feedback": "التقييمات",
     "leaveFeedback": "اترك تقييمًا",
-    "allFeedback": "عرض كل التقييمات"
+    "allFeedback": "عرض كل التقييمات",
+    "soldHere": "{count, plural, one {منتج واحد بيع على MarketitNow} two {منتجان بيعا على MarketitNow} few {# منتجات بيعت على MarketitNow} many {# منتجًا بيع على MarketitNow} other {# منتج بيع على MarketitNow}}"
   },
   "Orders": {
     "statusAwaiting": "بانتظار الدفع",

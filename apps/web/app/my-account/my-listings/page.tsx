@@ -8,12 +8,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ListingRowActions } from "@/components/listing-row-actions";
 import { slugPath } from "@/lib/slug";
+import { getTranslations } from "next-intl/server";
+import { markSoldLabels } from "@/lib/mark-sold-labels";
 
 export default async function MyListingsPage() {
   const { profile } = await getCurrentUserAndProfileForRender();
   if (!profile) redirect("/login");
 
   const supabase = await createClient();
+  const soldLabels = markSoldLabels(await getTranslations("Listing"));
   const { data: listings } = await supabase
     .from("listings")
     .select("id, title, price_minor, currency_code, status, published_at, homepage_featured_until")
@@ -36,7 +39,7 @@ export default async function MyListingsPage() {
                   <span className="text-sm text-muted-foreground">{formatPrice(l.price_minor ?? 0, l.currency_code)}</span>
                 </div>
               </div>
-              <ListingRowActions listingId={l.id} status={l.status} publishedAt={l.published_at} homepageFeaturedUntil={l.homepage_featured_until} />
+              <ListingRowActions listingId={l.id} status={l.status} publishedAt={l.published_at} homepageFeaturedUntil={l.homepage_featured_until} soldLabels={soldLabels} />
             </li>
           ))}
         </ul>

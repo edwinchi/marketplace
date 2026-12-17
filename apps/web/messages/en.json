@@ -264,7 +264,20 @@
     "notifyOfferDeclined": "Your offer of {amount} for “{title}” was declined.",
     "protectedPaymentNote": "Protected payment: we hold your money until you confirm you received the item. Not delivered or not as described? Report a problem and we'll step in. If the seller doesn't ship within 7 days, you're refunded automatically.",
     "verifiedId": "ID and bank details checked by Stripe",
-    "verifiedPhoneId": "Phone number verified, and ID checked by Stripe"
+    "verifiedPhoneId": "Phone number verified, and ID checked by Stripe",
+    "soldDialog": {
+      "button": "Mark as sold",
+      "title": "Where did you sell it?",
+      "body": "We'll hide the ad from buyers. It stays in your account as a sale.",
+      "here": "On MarketitNow",
+      "elsewhere": "Somewhere else",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "relist": "Relist",
+      "relistRenew": "Relist (renews for 60 days)",
+      "relisting": "Relisting…"
+    },
+    "soldHereCount": "{count, plural, one {# item sold on MarketitNow} other {# items sold on MarketitNow}}"
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",
@@ -1167,7 +1180,8 @@
     "noAds": "This seller has no ads right now.",
     "feedback": "Feedback",
     "leaveFeedback": "Leave feedback",
-    "allFeedback": "See all feedback"
+    "allFeedback": "See all feedback",
+    "soldHere": "{count, plural, one {# item sold on MarketitNow} other {# items sold on MarketitNow}}"
   },
   "Orders": {
     "statusAwaiting": "Awaiting payment",

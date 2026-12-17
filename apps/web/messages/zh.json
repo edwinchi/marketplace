@@ -264,7 +264,20 @@
     "notifyOfferDeclined": "您对“{title}”出价 {amount} 的报价已被拒绝。",
     "protectedPaymentNote": "受保护付款：在您确认收到商品之前，我们会代为保管您的付款。未收到或与描述不符？请报告问题，我们会介入处理。如果卖家 7 天内未发货，您将自动获得退款。",
     "verifiedId": "身份和银行信息已由 Stripe 核实",
-    "verifiedPhoneId": "手机号码已验证，身份已由 Stripe 核实"
+    "verifiedPhoneId": "手机号码已验证，身份已由 Stripe 核实",
+    "soldDialog": {
+      "button": "标记为已售出",
+      "title": "您在哪里售出的？",
+      "body": "我们会对买家隐藏该广告，它会作为一笔销售保留在您的账户中。",
+      "here": "在 MarketitNow 上",
+      "elsewhere": "其他地方",
+      "cancel": "取消",
+      "saving": "正在保存…",
+      "relist": "重新发布",
+      "relistRenew": "重新发布（续期 60 天）",
+      "relisting": "正在重新发布…"
+    },
+    "soldHereCount": "在 MarketitNow 售出 {count} 件"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",
@@ -1167,7 +1180,8 @@
     "noAds": "该卖家目前没有广告。",
     "feedback": "评价",
     "leaveFeedback": "留下评价",
-    "allFeedback": "查看所有评价"
+    "allFeedback": "查看所有评价",
+    "soldHere": "在 MarketitNow 售出 {count} 件"
   },
   "Orders": {
     "statusAwaiting": "等待付款",
