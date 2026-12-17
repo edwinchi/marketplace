@@ -11,6 +11,9 @@ use, with AI inside the listing, moderation, search and chat flows.
 next to Groq and OpenRouter, with automatic fallback between them. So this plan is mostly about the
 gaps, not about starting from zero.
 
+> **Status 2026-12-17: phases 1–4 are built, live and tested on marketitnow.net.** See "What was
+> built" at the end for what shipped, what was tested live, and what is still open.
+
 ## Ground rules (they apply to every phase)
 
 1. **Never invent numbers.** The price suggestion is deliberately computed from real active ads
@@ -169,3 +172,26 @@ New ads are translated automatically for visitors in other languages
   as the price suggestion, and only when there are enough comparable ads. With too few, no hold.
 - **Privacy page:** a line that photos and, later, chat text are processed by Google's paid
   Gemini API, which doesn't use them to train its models.
+
+## What was built (2026-12-17)
+
+| Phase | Shipped | Tested live |
+|---|---|---|
+| 1 | Photo drafts free for all: 25 a day, 60 for verified sellers and Seller Pro, no lifetime cap; photos only to paid Gemini (own API with a response schema, OpenAI-compatible endpoint as backup); real price range on the posting form; Top-up removed | 7 photo drafts in a row, camera button, extra text, two photos, Dutch; price range with 3+ similar ads |
+| 2 | Checks on every new or edited ad: price vs middle price of 5+ similar ads, reused photo (64-bit fingerprint matched in the database), payment lures, stock photo from the AI draft; held ads go to the admin moderation queue; confirming the phone releases them; "Take photo" button on the AI step | Normal ad live; 70% below held; 30% below live with buyer note; reused photo held; crypto held; verified seller live and flagged; API cannot free a held ad |
+| 3 | Plain-language search turned into filters by Gemini, shown as "We searched for", with "Search exactly"; Listen reads an ad in the visitor's language and saves the translation | Six languages incl. Pidgin, Arabic, Chinese; Listen in nl/en/fr/ar |
+| 4 | Safety tips under incoming chat messages (deposit first, transfers/gift cards/crypto, verification codes, payment links) by pattern rules, no AI; buyer and seller quick replies | Pidgin code request and deposit request tipped; French tip; quick reply fills the box without sending |
+
+Also shipped alongside: the invite reward is a free 7-day boost for both when the friend's first ad
+goes live (replaces free AI uses); homepage hero rotates on every visit through nine item-led
+images with phone versions.
+
+### Still open
+
+- **AI-written chat tips** (phase 4b): only after a line on the privacy page and an opt-out
+  setting. The rules catch the common scams without sending private messages anywhere.
+- **Photo fingerprint search** is a plain scan in the database: fine now, revisit (bands or a
+  BK-tree) when there are hundreds of thousands of photos.
+- **Phone verification as a reward condition**: add once SMS codes are switched on.
+- **Not testable from outside**: the hourly job that ends free boosts, and the daily
+  protected-payment job (waits for CRON_SECRET in Vercel).
