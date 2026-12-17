@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import { callFreeTextModel, parseJsonResponse } from "@/lib/ai-text";
 import { slugPath } from "@/lib/slug";
 import { LISTING_TRANSLATION_TARGETS } from "@/lib/listing-translations";
@@ -10,7 +11,8 @@ import { LISTING_TRANSLATION_TARGETS } from "@/lib/listing-translations";
 // provider request. Living here, it's only callable from server code that imports it
 // (createListing/updateListing in app/listings/actions.ts).
 
-const LANGUAGE_NAMES: Record<string, string> = { fr: "French", nl: "Dutch" };
+const LANGUAGE_NAMES: Record<string, string> = { fr: "French", nl: "Dutch", en: "English", ar: "Arabic", zh: "Simplified Chinese" };
+export const SITE_LANGUAGES = ["en", "nl", "fr", "ar", "zh"] as const;
 
 export function buildTranslationPrompt(title: string, description: string, targets: readonly string[]) {
   const langList = targets.map((l) => `"${l}" (${LANGUAGE_NAMES[l]})`).join(" and ");
@@ -71,4 +73,22 @@ export async function translateListingForAllVisitors(listingId: string, title: s
   revalidatePath("/listings/[...slug]", "page");
   revalidatePath(`/listings/edit/${listingId}`);
   return { error: null };
+}
+
+// One listing into one site language, on demand: used by Listen (app/listings/listen-action.ts)
+// so a visitor hears the description in the language they chose, and then also sees it in that
+// language (the ad page shows any saved translation for the visitor's language). Saved once per
+// listing and language. Ad text is public, so the free text models are fine here.
+export async function translateListingInto(listingId: string, title: string, description: string, lang: string): Promise<{ title: string; description: string } | null> {
+  if (!(SITE_LANGUAGES as readonly string[]).includes(lang)) return null;
+  const prompt =
+    buildTranslationPrompt(title, description, [lang]) +
+    `\n\nIf the listing is already written in ${LANGUAGE_NAMES[lang]}, return it unchanged.`;
+  const { text } = await callFreeTextModel(prompt, 3600);
+  if (!text) return null;
+  const rows = translationRowsFromParsed(parseJsonResponse<Record<string, { title?: string; description?: string }>>(text), [lang], listingId);
+  if (!rows.length) return null;
+  const { error } = await createServiceClient().from("listing_translations").upsert(rows);
+  if (error) console.error(`Saving the ${lang} translation of ${listingId} failed:`, error.message);
+  return { title: rows[0].title, description: rows[0].description };
 }

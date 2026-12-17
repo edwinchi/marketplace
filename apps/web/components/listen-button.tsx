@@ -5,10 +5,10 @@ import { useRouter, usePathname } from "next/navigation";
 import { Volume2, Square, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { getCanListen } from "@/app/actions/get-can-listen";
+import { getListingSpeech, type ListingSpeech } from "@/app/listings/listen-action";
+import { speechLang } from "@/lib/speech";
 
 const subscribeNever = () => () => {};
-
-const SPEECH_LANG_BY_LOCALE: Record<string, string> = { en: "en-US", fr: "fr-FR", ar: "ar-SA", zh: "zh-CN" };
 
 // Reads a section of the current page aloud via the browser's built-in Web Speech API
 // (speechSynthesis) -- no external TTS service, no per-use cost, works entirely client-side.
@@ -23,7 +23,12 @@ const SPEECH_LANG_BY_LOCALE: Record<string, string> = { en: "en-US", fr: "fr-FR"
 // is dropped into both server pages (welcome, help, terms, safety) and one client page (feedback),
 // and a self-contained check avoids needing page-specific data-fetching everywhere it's placed.
 // Defaults to locked while loading, never briefly flashes an unlocked button that then re-locks.
-export function ListenButton({ selector = "main", className }: { selector?: string; className?: string } = {}) {
+//
+// On an ad (listingId set), it reads the description in the visitor's chosen language, not just
+// whatever text is on screen: app/listings/listen-action.ts returns a saved translation or makes
+// one. Fetched as soon as Listen is allowed, so a tap starts speaking at once (some phones only
+// allow speech straight from the tap, not after waiting on the network).
+export function ListenButton({ selector = "main", className, listingId }: { selector?: string; className?: string; listingId?: string } = {}) {
   const t = useTranslations("Listen");
   const locale = useLocale();
   const pathname = usePathname();
@@ -33,12 +38,33 @@ export function ListenButton({ selector = "main", className }: { selector?: stri
   const [canListen, setCanListen] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const [speech, setSpeech] = useState<ListingSpeech>(null);
+  const refreshedRef = useRef(false);
 
   useEffect(() => {
     getCanListen()
       .then(setCanListen)
       .catch(() => setCanListen(false));
   }, []);
+
+  useEffect(() => {
+    if (!canListen || !listingId) return;
+    let live = true;
+    getListingSpeech(listingId)
+      .then((s) => {
+        if (!live) return;
+        setSpeech(s);
+        // Translated just now: refresh so the description on screen is in the same language.
+        if (s?.translatedNow && !refreshedRef.current) {
+          refreshedRef.current = true;
+          router.refresh();
+        }
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [canListen, listingId, router]);
 
   // Stop mid-sentence when navigating away -- otherwise a listing page's description keeps
   // reading over whatever page the user has since clicked into.
@@ -55,15 +81,16 @@ export function ListenButton({ selector = "main", className }: { selector?: stri
 
   function start() {
     const target = document.querySelector<HTMLElement>(selector);
-    const text = (target?.innerText ?? document.body.innerText ?? "").replace(/\s+/g, " ").trim();
+    const text = speech?.text || (target?.innerText ?? document.body.innerText ?? "").replace(/\s+/g, " ").trim();
     if (!text) return;
 
     window.speechSynthesis.cancel(); // clear any stuck queue before starting fresh
     const utterance = new SpeechSynthesisUtterance(text);
-    const speechLang = SPEECH_LANG_BY_LOCALE[locale] ?? "en-US";
-    utterance.lang = speechLang;
+    const lang = speechLang(speech?.lang ?? locale);
+    utterance.lang = lang;
     const voices = window.speechSynthesis.getVoices();
-    const matchingVoice = voices.find((v) => v.lang.startsWith(speechLang.split("-")[0]));
+    const base = lang.split("-")[0];
+    const matchingVoice = voices.find((v) => v.lang.replace("_", "-") === lang) ?? voices.find((v) => v.lang.toLowerCase().startsWith(base));
     if (matchingVoice) utterance.voice = matchingVoice;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);

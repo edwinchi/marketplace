@@ -56,7 +56,6 @@ import { RequestCallbackButton } from "@/components/listings/request-callback-bu
 import { StoreAddressBlock } from "@/components/business/store-address-block";
 import { OUTLINE_GREEN } from "@/lib/outline-green";
 import type { BusinessStore } from "@/lib/business-stores";
-import { LISTING_TRANSLATION_TARGETS, type ListingTranslationTarget } from "@/lib/listing-translations";
 
 // Drives the rich preview card WhatsApp/Facebook/X/iMessage/Slack generate when someone shares a
 // listing link (components/listings/save-share-bar.tsx) -- those platforms scrape these tags from
@@ -73,9 +72,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   ]);
   if (!listing) return {};
 
-  const { data: translation } = LISTING_TRANSLATION_TARGETS.includes(locale as ListingTranslationTarget)
-    ? await supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle()
-    : { data: null };
+  // Any saved translation for the visitor's language: fr and nl are made for every ad, the others
+  // when someone listens in that language (app/listings/listen-action.ts).
+  const { data: translation } = await supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle();
   const displayTitle = translation?.title ?? listing.title;
   const displayDescription = translation?.description ?? listing.description;
 
@@ -218,9 +217,7 @@ export default async function ListingPage({
       // Only fetched for a locale we actually have a listing translation for -- this is what
       // actually delivers "for a wider audience": the translation appears automatically on the
       // listing page itself, not just as a draft the seller has to paste in somewhere.
-      LISTING_TRANSLATION_TARGETS.includes(locale as ListingTranslationTarget)
-        ? supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle()
-        : Promise.resolve({ data: null }),
+      supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle(),
     ]);
   const [sellerHasPhone, soldHereCount] = await Promise.all([sellerHasPhonePromise, soldHerePromise]);
 
@@ -579,7 +576,7 @@ export default async function ListingPage({
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <h2 className="text-base font-semibold">{t("description")}</h2>
                   {/* Scoped to the description only, not every control around it. */}
-                  <ListenButton selector="#listing-description" />
+                  <ListenButton selector="#listing-description" listingId={listing.id} />
                 </div>
                 <div id="listing-description">
                   <RichDescription text={displayDescription ?? ""} />
