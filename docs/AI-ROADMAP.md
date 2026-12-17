@@ -136,11 +136,36 @@ New ads are translated automatically for visitors in other languages
 | 2b | Stock photo and photo/text mismatch | Gemini (vision), part of phase 1 | small |
 | 3 | Question → filters, Pidgin test, Translate button in chat | Gemini Flash-Lite | medium |
 | 4 | Safety tips (rules), fixed quick replies | No | small |
-| 4b | AI chat tips | Gemini paid tier + privacy update | later, after a decision |
+| 4b | AI chat tips | Gemini paid tier + privacy update | after billing is on (decision 2) |
 
-## Open questions for the owner
+## Owner decisions (2026-12-17)
 
-- Should photo analysis become free for everyone (no 5-use limit)?
-- Are you OK moving AI calls for private data (chat) to Google's paid tier?
-- What should happen to ads with a price far below normal: hold for review before they go live,
-  or publish with a warning to buyers?
+1. **Photo analysis is free for all real sellers.** Remove the 5-use lifetime limit. Replace it
+   with a quiet daily limit of about 20–30 analyses per account (higher for verified sellers),
+   compress photos before the call, and only run it when a photo is uploaded. Use the paid tier
+   of Gemini Flash-Lite or Flash.
+2. **Private data only on Google's paid tier.** Chats and any personal data go strictly to the
+   paid tier (Tier 1+), with a monthly budget alert and spending cap on the Google project.
+   Nothing private may touch the free tier. Google's Gemini API terms also ask for paid services
+   for users in the EEA, UK and Switzerland, so this matters for the European side of the market.
+3. **Prices far below normal:**
+   - More than 50% below the normal price from a new or unverified seller: **held for review**
+     before it goes live. The seller gets a polite message: the price is much lower than similar
+     items, and adding a note about the condition or verifying the account speeds up approval.
+   - 25–45% below normal, or any trusted (verified) seller: **goes live at once**, with a small
+     note for buyers: "Price is below average. Check the item in person before you pay."
+   - Open detail: 45–50% below from an unverified seller isn't covered by either rule. The plan is
+     to treat it like the second case (live, with the note) unless the owner says otherwise.
+
+### What these decisions need before building
+
+- **Billing on the Google AI project** (owner): it turns on the paid tier, plus a budget alert
+  and spending cap. Until then, `GOOGLE_AI_API_KEY` is a free-tier key.
+- **The fallback chain** (`lib/ai-providers.ts`) also sends requests to free models on Groq and
+  OpenRouter when Gemini fails. Under decision 2, anything with personal data (photos can show
+  people, number plates or addresses; and chat later) must only use paid providers, with no
+  free-tier fallback. Public ad text may keep the free fallbacks.
+- **"Normal price"** is the median of active ads in the same category and currency, the same data
+  as the price suggestion, and only when there are enough comparable ads. With too few, no hold.
+- **Privacy page:** a line that photos and, later, chat text are processed by Google's paid
+  Gemini API, which doesn't use them to train its models.
