@@ -31,6 +31,7 @@ import { verifyTurnstileToken } from "@/lib/turnstile";
 import { checkImage } from "@/lib/upload-safety";
 import { recordPostAdStep } from "@/lib/post-ad-funnel";
 import { runListingChecks, saveFingerprints } from "@/lib/listing-checks";
+import { grantReferralRewardFor } from "@/lib/referral-reward";
 
 type AttributeValueInsert = Database["public"]["Tables"]["listing_attribute_values"]["Insert"];
 type AttributeMultiOptionInsert = Database["public"]["Tables"]["listing_attribute_multi_options"]["Insert"];
@@ -564,6 +565,8 @@ export async function createListing(_prevState: ListingFormState, formData: Form
   enqueueGeocode(location.id, city, postalCode || null, countryCode);
   // A held ad isn't public yet, so nobody is told about it and search engines aren't pinged.
   if (!held) {
+    // An invited seller's first live ad earns both of them a free 7-day boost (once).
+    after(() => grantReferralRewardFor(profile.id).then(() => undefined));
     enqueueNewListingNotifications(listing.id, profile.id, title, countryCode || null);
     after(() => pingIndexNow([`https://marketitnow.net/listings/${slugPath(title, listing.id)}`]));
   }

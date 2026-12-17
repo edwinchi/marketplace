@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Images } from "lucide-react";
+import { Images, Rocket } from "lucide-react";
+import { applyBoostCredit } from "@/app/listings/boost-credit-action";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { formatPrice } from "@/lib/money";
@@ -18,15 +19,26 @@ export default async function MyListingsPage() {
   const supabase = await createClient();
   const tl = await getTranslations("Listing");
   const soldLabels = markSoldLabels(tl);
-  const { data: listings } = await supabase
-    .from("listings")
-    .select("id, title, price_minor, currency_code, status, published_at, homepage_featured_until")
-    .eq("seller_id", profile.id)
-    .order("created_at", { ascending: false });
+  const [{ data: listings }, { data: me }] = await Promise.all([
+    supabase
+      .from("listings")
+      .select("id, title, price_minor, currency_code, status, published_at, homepage_featured_until, boost_rank, boost_until")
+      .eq("seller_id", profile.id)
+      .order("created_at", { ascending: false }),
+    supabase.from("profiles").select("boost_credits").eq("id", profile.id).single(),
+  ]);
+  // Free 7-day boosts earned by inviting friends (migration 20260101011600).
+  const credits = me?.boost_credits ?? 0;
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-semibold">My listings</h1>
+      {credits > 0 && (
+        <p className="mb-4 flex items-center gap-2 rounded-lg border border-[#008848]/30 bg-[#008848]/5 px-3 py-2 text-sm text-[#046637]">
+          <Rocket className="size-4 shrink-0" />
+          You have {credits} free 7-day {credits === 1 ? "boost" : "boosts"} from inviting friends. Use one on any live ad below to show it higher for 7 days.
+        </p>
+      )}
       {listings?.length ? (
         <ul className="flex flex-col divide-y">
           {listings.map((l) => (
@@ -39,6 +51,18 @@ export default async function MyListingsPage() {
                   <Badge variant={l.status === "active" ? "default" : "outline"}>{l.status}</Badge>
                   <span className="text-sm text-muted-foreground">{formatPrice(l.price_minor ?? 0, l.currency_code)}</span>
                 </div>
+                {l.boost_until && new Date(l.boost_until) > new Date() && (
+                  <span className="flex items-center gap-1 text-xs text-[#046637]">
+                    <Rocket className="size-3" /> Free boost until {new Date(l.boost_until).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                  </span>
+                )}
+                {credits > 0 && l.status === "active" && !l.boost_rank && (
+                  <form action={applyBoostCredit.bind(null, l.id)}>
+                    <Button type="submit" size="sm" variant="outline" className="h-7 gap-1 text-xs">
+                      <Rocket className="size-3" /> Use free boost (7 days)
+                    </Button>
+                  </form>
+                )}
                 {l.status === "held" && (
                   <Link href={`/listings/${slugPath(l.title, l.id)}`} className="text-xs text-[#8a5700] hover:underline">
                     {tl("held.ownerTitle")}

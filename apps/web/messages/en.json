@@ -111,7 +111,8 @@
     "benefitSafeText": "Follow our safety tips before you meet or pay.",
     "errorGoogleNotConfigured": "Google sign-in isn't available right now — please use your email and password instead.",
     "errorFacebookNotConfigured": "Facebook sign-in isn't available right now — please use your email and password instead.",
-    "errorAuthCallbackFailed": "That link didn't work — it may have expired or already been used. Please try again."
+    "errorAuthCallbackFailed": "That link didn't work — it may have expired or already been used. Please try again.",
+    "invitedReward": "You've been invited. Sign up, post your first ad, and you'll both get a free 7-day boost."
   },
   "Categories": {
     "home": "Home",
@@ -628,7 +629,7 @@
     "ended": "The free AI period has ended. Paid plans apply again.",
     "compact": "AI is free for everyone until {date}",
     "cta": "See AI features",
-    "plansReturn": "Seller Pro and top-ups return on {date}. Until then there's nothing to buy.",
+    "plansReturn": "Seller Pro returns on {date}. Until then there's nothing to buy.",
     "welcomeBullet": "Every AI feature is free for every account until {date}"
   },
   "DataExport": {
@@ -858,7 +859,7 @@
       "sections": [
         {
           "title": "What you can pay for",
-          "body": "• Seller Pro: a monthly subscription with unlimited AI tools after the free period, a daily boost for sellers with 5 or more active ads, and more. Shown on the AI features page with its current price.\n• AI top-up: a one-time pack of extra AI uses.\n• Ad boosts (Plus, Premium and bump): one-time payments that place an ad higher for a set time.\n• Business badge: a monthly subscription for business sellers.\n\nAll AI tools are free for everyone until 31 May 2027. You will never be charged for them before that date."
+          "body": "• Seller Pro: a monthly subscription with unlimited AI tools after the free period, a daily boost for sellers with 5 or more active ads, and more. Shown on the AI features page with its current price.\n• Free 7-day boost: earned when a friend you invited posts their first ad. It isn't sold and has no cash value.\n• Ad boosts (Plus, Premium and bump): one-time payments that place an ad higher for a set time.\n• Business badge: a monthly subscription for business sellers.\n\nAll AI tools are free for everyone until 31 May 2027. You will never be charged for them before that date."
         },
         {
           "title": "Prices and payment",
@@ -870,7 +871,7 @@
         },
         {
           "title": "Refunds",
-          "body": "Boosts and AI top-ups start as soon as you pay, so they cannot be returned once used. If you were charged by mistake, charged twice, or something you paid for did not work, contact us within 30 days and we will put it right, normally with a refund to the same card. This does not affect any right of withdrawal or other consumer rights you have under the law of your country."
+          "body": "Boosts start as soon as you pay, so they cannot be returned once used. If you were charged by mistake, charged twice, or something you paid for did not work, contact us within 30 days and we will put it right, normally with a refund to the same card. This does not affect any right of withdrawal or other consumer rights you have under the law of your country."
         },
         {
           "title": "Direct Buy",
@@ -1255,5 +1256,9 @@
     "notifyRefundedBuyer": "You've been refunded {amount} for “{title}”.",
     "notifyRefundedSeller": "The order for “{title}” was refunded to the buyer ({amount}).",
     "notifyDisputeSeller": "The buyer reported a problem with “{title}”. The payment stays on hold while MarketitNow looks into it."
+  },
+  "Referral": {
+    "notifyFriend": "Welcome! Your first ad is live, so you and the friend who invited you each get a free 7-day boost. Use it in My listings.",
+    "notifyInviter": "A friend you invited posted their first ad: you get a free 7-day boost. Use it in My listings."
   }
 }

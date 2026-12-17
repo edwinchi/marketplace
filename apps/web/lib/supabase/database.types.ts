@@ -1363,6 +1363,7 @@ export type Database = {
           closed_at: string | null
           closed_reason: string | null
           paused_at: string | null
+          boost_until: string | null
           check_reasons: string[]
           price_check: string | null
           category_id: string
@@ -1404,6 +1405,7 @@ export type Database = {
           closed_at?: string | null
           closed_reason?: string | null
           paused_at?: string | null
+          boost_until?: string | null
           check_reasons?: string[]
           price_check?: string | null
           category_id: string
@@ -1445,6 +1447,7 @@ export type Database = {
           closed_at?: string | null
           closed_reason?: string | null
           paused_at?: string | null
+          boost_until?: string | null
           check_reasons?: string[]
           price_check?: string | null
           category_id?: string
@@ -2026,6 +2029,8 @@ export type Database = {
         Row: {
           account_number: number
           account_type: string
+          boost_credits: number
+          referral_rewarded_at: string | null
           ai_bonus_uses: number
           ai_photo_analysis_uses: number
           ai_subscription_current_period_end: string | null
@@ -2077,6 +2082,8 @@ export type Database = {
         Insert: {
           account_number?: number
           account_type?: string
+          boost_credits?: number
+          referral_rewarded_at?: string | null
           ai_bonus_uses?: number
           ai_photo_analysis_uses?: number
           ai_subscription_current_period_end?: string | null
@@ -2128,6 +2135,8 @@ export type Database = {
         Update: {
           account_number?: number
           account_type?: string
+          boost_credits?: number
+          referral_rewarded_at?: string | null
           ai_bonus_uses?: number
           ai_photo_analysis_uses?: number
           ai_subscription_current_period_end?: string | null
@@ -2768,6 +2777,8 @@ export type Database = {
       increment_ai_bonus_uses: { Args: { p_amount: number; p_profile_id: string }; Returns: number }
       increment_ai_photo_analysis_uses: { Args: { p_profile_id: string }; Returns: number }
       reserve_ai_photo_analysis_use: { Args: { p_effective_limit: number; p_profile_id: string; p_unlimited: boolean }; Returns: number | null }
+      grant_referral_boost: { Args: { p_profile: string }; Returns: string | null }
+      use_boost_credit: { Args: { p_listing: string; p_profile: string }; Returns: string | null }
       find_reused_photos: {
         Args: { p_listing: string; p_max_distance?: number }
         Returns: string[]

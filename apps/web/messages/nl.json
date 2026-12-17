@@ -111,7 +111,8 @@
     "benefitSafeText": "Volg onze veiligheidstips voordat je afspreekt of betaalt.",
     "errorGoogleNotConfigured": "Inloggen met Google is nu niet beschikbaar — gebruik in plaats daarvan je e-mailadres en wachtwoord.",
     "errorFacebookNotConfigured": "Inloggen met Facebook is nu niet beschikbaar — gebruik in plaats daarvan je e-mailadres en wachtwoord.",
-    "errorAuthCallbackFailed": "Deze link werkte niet — hij is mogelijk verlopen of al gebruikt. Probeer het opnieuw."
+    "errorAuthCallbackFailed": "Deze link werkte niet — hij is mogelijk verlopen of al gebruikt. Probeer het opnieuw.",
+    "invitedReward": "Je bent uitgenodigd. Meld je aan, plaats je eerste advertentie en jullie krijgen allebei een gratis boost van 7 dagen."
   },
   "Categories": {
     "home": "Home",
@@ -628,7 +629,7 @@
     "ended": "De gratis AI-periode is voorbij. Betaalde abonnementen gelden weer.",
     "compact": "AI is gratis voor iedereen tot {date}",
     "cta": "Bekijk AI-functies",
-    "plansReturn": "Seller Pro en tegoed bijkopen keren terug op {date}. Tot die tijd valt er niets te kopen.",
+    "plansReturn": "Seller Pro keert terug op {date}. Tot die tijd valt er niets te kopen.",
     "welcomeBullet": "Alle AI-functies zijn gratis voor elk account tot {date}"
   },
   "DataExport": {
@@ -858,7 +859,7 @@
       "sections": [
         {
           "title": "Waarvoor je kunt betalen",
-          "body": "• Seller Pro: een maandabonnement met onbeperkt AI-hulp na de gratis periode, een dagelijkse boost voor verkopers met 5 of meer actieve advertenties, en meer. De actuele prijs staat op de pagina AI-functies.\n• AI-aanvulling: een eenmalig pakket extra AI-gebruik.\n• Advertentieboosts (Plus, Premium en omhoogplaatsen): eenmalige betalingen waarmee een advertentie een tijd hoger komt te staan.\n• Bedrijfsbadge: een maandabonnement voor zakelijke verkopers.\n\nAlle AI-functies zijn tot 31 mei 2027 gratis voor iedereen. Daarvoor betaal je vóór die datum nooit."
+          "body": "• Seller Pro: een maandabonnement met onbeperkt AI-hulp na de gratis periode, een dagelijkse boost voor verkopers met 5 of meer actieve advertenties, en meer. De actuele prijs staat op de pagina AI-functies.\n• Gratis boost van 7 dagen: verdien je als een vriend die je uitnodigde zijn eerste advertentie plaatst. Je kunt hem niet kopen en hij heeft geen geldwaarde.\n• Advertentieboosts (Plus, Premium en omhoogplaatsen): eenmalige betalingen waarmee een advertentie een tijd hoger komt te staan.\n• Bedrijfsbadge: een maandabonnement voor zakelijke verkopers.\n\nAlle AI-functies zijn tot 31 mei 2027 gratis voor iedereen. Daarvoor betaal je vóór die datum nooit."
         },
         {
           "title": "Prijzen en betaling",
@@ -870,7 +871,7 @@
         },
         {
           "title": "Terugbetaling",
-          "body": "Boosts en AI-aanvullingen gaan direct na betaling in en kunnen na gebruik niet worden teruggegeven. Ben je per vergissing of dubbel belast, of werkte iets waarvoor je betaalde niet, neem dan binnen 30 dagen contact op; we lossen het op, meestal met terugbetaling op dezelfde kaart. Dit doet niets af aan je herroepingsrecht of andere consumentenrechten volgens de wet van je land."
+          "body": "Boosts gaan direct na betaling in en kunnen na gebruik niet worden teruggegeven. Ben je per vergissing of dubbel belast, of werkte iets waarvoor je betaalde niet, neem dan binnen 30 dagen contact op; we lossen het op, meestal met terugbetaling op dezelfde kaart. Dit doet niets af aan je herroepingsrecht of andere consumentenrechten volgens de wet van je land."
         },
         {
           "title": "Direct kopen",
@@ -1255,5 +1256,9 @@
     "notifyRefundedBuyer": "Je hebt {amount} terugbetaald gekregen voor “{title}”.",
     "notifyRefundedSeller": "De bestelling voor “{title}” is terugbetaald aan de koper ({amount}).",
     "notifyDisputeSeller": "De koper heeft een probleem gemeld met “{title}”. De betaling blijft vastgehouden terwijl MarketitNow ernaar kijkt."
+  },
+  "Referral": {
+    "notifyFriend": "Welkom! Je eerste advertentie staat online, dus jij en de vriend die je uitnodigde krijgen allebei een gratis boost van 7 dagen. Gebruik hem bij Mijn advertenties.",
+    "notifyInviter": "Een vriend die je uitnodigde heeft zijn eerste advertentie geplaatst: je krijgt een gratis boost van 7 dagen. Gebruik hem bij Mijn advertenties."
   }
 }

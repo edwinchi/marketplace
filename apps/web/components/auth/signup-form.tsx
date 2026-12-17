@@ -53,7 +53,7 @@ export function SignupForm({ next = "/", referralCode }: { next?: string; referr
 
       {referralCode && (
         <p className="rounded-lg border border-[#008848]/20 bg-[#008848]/5 px-3 py-2 text-sm text-[#046637]">
-          You&apos;ve been invited — sign up and you&apos;ll both get free AI uses.
+          {t("invitedReward")}
         </p>
       )}
       <form action={formAction} className="flex flex-col gap-4">

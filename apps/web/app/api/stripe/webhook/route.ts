@@ -213,7 +213,7 @@ async function handleEvent(event: Stripe.Event, stripe: Stripe, supabase: Return
       // listing right after creation.
       if (session.metadata?.type === "listing_tier_upgrade" && session.metadata?.listing_id && session.metadata?.tier) {
         const boostRank = session.metadata.tier === "premium" ? 2 : 1;
-        const { error: tierError } = await supabase.from("listings").update({ boost_rank: boostRank }).eq("id", session.metadata.listing_id);
+        const { error: tierError } = await supabase.from("listings").update({ boost_rank: boostRank, boost_until: null }).eq("id", session.metadata.listing_id);
         if (tierError) console.error(`Failed to apply boost_rank for listing ${session.metadata.listing_id}:`, tierError);
         break;
       }

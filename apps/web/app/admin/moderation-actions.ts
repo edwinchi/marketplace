@@ -7,6 +7,7 @@ import { recordAdminAction } from "@/lib/audit";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createTranslator } from "next-intl";
 import { SUPPORTED_LOCALES, type Locale } from "@/i18n/request";
+import { grantReferralRewardFor } from "@/lib/referral-reward";
 
 // Service-role client, not the request-scoped one -- an admin reviewing someone else's listing
 // isn't its seller, so the normal listing_write RLS policy (seller_id = current_profile_id())
@@ -20,7 +21,10 @@ export async function clearModerationFlag(listingId: string) {
   if (error) throw new Error(error.message);
   // A held ad (lib/listing-checks.ts) goes live once an admin clears it, and the seller is told.
   const { data: released } = await supabase.from("listings").update({ status: "active" }).eq("id", listingId).eq("status", "held").select("title, seller_id").maybeSingle();
-  if (released) await notifyLive(supabase, released.seller_id, released.title, listingId);
+  if (released) {
+    await notifyLive(supabase, released.seller_id, released.title, listingId);
+    await grantReferralRewardFor(released.seller_id);
+  }
   await recordAdminAction({ actorProfileId: admin?.id ?? null, action: "listing.moderation_clear", entityType: "listing", entityId: listingId, previous: { moderation_status: "flagged" }, next: { moderation_status: "clear" } });
   revalidatePath("/admin/moderation");
 }

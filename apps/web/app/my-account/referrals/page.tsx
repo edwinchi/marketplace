@@ -13,11 +13,11 @@ export default async function ReferralsPage() {
   if (!profile) redirect("/login");
 
   const supabase = await createClient();
-  const [{ data: row }, { count }, origin, bonus] = await Promise.all([
+  const [{ data: row }, { count }, origin, boostDays] = await Promise.all([
     supabase.from("profiles").select("account_number").eq("id", profile.id).single(),
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("referred_by_profile_id", profile.id),
     getSiteOrigin(),
-    getNumericSetting("referral_bonus_ai_uses"),
+    getNumericSetting("referral_boost_days"),
   ]);
 
   const link = row?.account_number != null ? `${origin}/login?ref=${row.account_number}` : null;
@@ -30,7 +30,7 @@ export default async function ReferralsPage() {
         </span>
         <h1 className="text-2xl font-bold tracking-tight">Refer a friend</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Share your link — when a friend signs up through it, you <em>both</em> get {bonus} free AI uses.
+          Share your link. When a friend signs up through it and their first ad goes live, you <em>both</em> get a free {boostDays || 7}-day boost to show one of your ads higher. Use it from My listings.
         </p>
       </div>
 
