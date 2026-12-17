@@ -14,7 +14,17 @@ function walk(dir: string): string[] {
   });
 }
 const allFiles = ["app", "components", "lib"].flatMap((d) => walk(path.join(ROOT, d)));
-const read = (f: string) => fs.readFileSync(f, "utf8");
+// Each file is read from disk once: the checks below look at every file many times over, and
+// re-reading them made this test slow enough to time out on a busy machine.
+const contents = new Map<string, string>();
+const read = (f: string) => {
+  let text = contents.get(f);
+  if (text === undefined) {
+    text = fs.readFileSync(f, "utf8");
+    contents.set(f, text);
+  }
+  return text;
+};
 const clientFiles = allFiles.filter((f) => /^\s*["']use client["']/m.test(read(f)));
 const usedNamespaces = (f: string) => [...read(f).matchAll(/useTranslations\(\s*["']([A-Za-z]+)(?:\.[^"']*)?["']\s*\)/g)].map((m) => m[1]);
 const routeOf = new Map<string, string>(Object.entries(ROUTE_CLIENT_NAMESPACES).flatMap(([route, nss]) => nss.map((ns) => [ns, route] as [string, string])));
