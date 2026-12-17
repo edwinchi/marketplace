@@ -285,6 +285,13 @@
       "confirmPhone": "Confirm my phone number",
       "notifyPaused": "Your ad \"{title}\" is paused after several reports",
       "notifyRestored": "Your ad \"{title}\" is back online"
+    },
+    "held": {
+      "ownerTitle": "A quick check before your ad goes live",
+      "ownerBodyPrice": "Your price is much lower than similar items. A quick review protects buyers. Add a note about the condition, or confirm your phone number to speed this up.",
+      "ownerBodyOther": "We're doing a quick check before your ad goes live. It protects buyers and usually doesn't take long. Confirming your phone number speeds it up.",
+      "notifyLive": "Your ad \"{title}\" is now live",
+      "priceBelowNote": "Price is below average. Check the item in person before you pay."
     }
   },
   "Home": {
@@ -726,7 +733,9 @@
     "quickFood": "Sell food & farm produce",
     "quickTickets": "Sell tickets or promote an event",
     "quickJob": "Post a job",
-    "quickCv": "Post your CV"
+    "quickCv": "Post your CV",
+    "takePhoto": "Take photo",
+    "choosePhotos": "Choose photos"
   },
   "Departments": {
     "vehicles": "Vehicles",

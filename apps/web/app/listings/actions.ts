@@ -30,6 +30,7 @@ import { checkRateLimit, clientIpFromHeaders } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { checkImage } from "@/lib/upload-safety";
 import { recordPostAdStep } from "@/lib/post-ad-funnel";
+import { runListingChecks, saveFingerprints } from "@/lib/listing-checks";
 
 type AttributeValueInsert = Database["public"]["Tables"]["listing_attribute_values"]["Insert"];
 type AttributeMultiOptionInsert = Database["public"]["Tables"]["listing_attribute_multi_options"]["Insert"];
@@ -89,12 +90,18 @@ function enqueueModerationCheck(listingId: string, title: string, description: s
     const { checked, flagged, reason } = await checkListingContentPolicy(title, description);
     if (!checked) console.error(`Moderation pre-screen could not run for listing ${listingId}; left pending`);
     const supabase = createServiceClient();
+    // The checks before going live (lib/listing-checks.ts) may already have flagged this ad: a
+    // passing AI pre-screen must not clear that, and its reason is merged into metadata, not
+    // written over it.
+    const { data: current } = await supabase.from("listings").select("check_reasons, metadata").eq("id", listingId).maybeSingle();
+    const otherFlags = (current?.check_reasons ?? []).some((r) => r !== "price_below");
+    const metadata = { ...((current?.metadata as Record<string, unknown> | null) ?? {}), ...(flagged ? { moderation_reason: reason } : {}) };
     const { error } = await supabase
       .from("listings")
       .update(
         flagged
-          ? { moderation_status: "flagged", metadata: { moderation_reason: reason } }
-          : { moderation_status: checked ? "clear" : "pending" },
+          ? { moderation_status: "flagged", metadata }
+          : { moderation_status: otherFlags ? "flagged" : checked ? "clear" : "pending" },
       )
       .eq("id", listingId);
     if (error) console.error(`Failed to record moderation result for listing ${listingId}:`, error);
@@ -267,9 +274,10 @@ async function uploadPhotos(
   authUserId: string,
   listingId: string,
   formData: FormData,
-) {
+): Promise<{ path: string; file: File }[]> {
   // Images only (lib/upload-safety.ts): anything else is skipped, never stored.
   const files = await checkedImages(formData.getAll("photos"));
+  const uploaded: { path: string; file: File }[] = [];
   for (let i = 0; i < files.length; i++) {
     const { file, ext, type } = files[i];
     // First path segment must be the uploader's auth.uid() — storage RLS (20260101001900
@@ -279,7 +287,9 @@ async function uploadPhotos(
     if (uploadError) throw new Error(uploadError.message);
     const { error: mediaError } = await supabase.from("listing_media").insert({ listing_id: listingId, storage_key: path, media_type: "image", sort_order: i });
     if (mediaError) throw new Error(mediaError.message);
+    uploaded.push({ path, file });
   }
+  return uploaded;
 }
 
 // Reconciles listing_media with the edit form's photo manager (components/listings/edit-photo-
@@ -296,8 +306,9 @@ async function updatePhotos(
   authUserId: string,
   listingId: string,
   formData: FormData,
-) {
-  if (formData.get("photo_manager_present") !== "1") return;
+): Promise<{ path: string; file: File }[]> {
+  const uploaded: { path: string; file: File }[] = [];
+  if (formData.get("photo_manager_present") !== "1") return uploaded;
 
   const order = formData.getAll("photo_order").map(String);
   const newFiles = await checkedImages(formData.getAll("photos"));
@@ -328,7 +339,9 @@ async function updatePhotos(
     const { error: uploadError } = await supabase.storage.from("listings").upload(path, file, { upsert: false, contentType: type });
     if (uploadError) throw new Error(uploadError.message);
     await supabase.from("listing_media").insert({ listing_id: listingId, storage_key: path, media_type: "image", sort_order: sortOrder });
+    uploaded.push({ path, file });
   }
+  return uploaded;
 }
 
 // The seller's own website — shown alongside "Message seller" on every one of their listings, not
@@ -529,9 +542,19 @@ export async function createListing(_prevState: ListingFormState, formData: Form
 
   try {
     await saveAttributeValues(supabase, listing.id, formData);
-    await uploadPhotos(supabase, user.id, listing.id, formData);
+    const uploaded = await uploadPhotos(supabase, user.id, listing.id, formData);
+    await saveFingerprints(listing.id, uploaded);
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Could not save listing details." };
+  }
+
+  // Checks before the ad goes live (lib/listing-checks.ts). Runs before the redirect so a held ad
+  // is never public, not even for a moment. A failure here never blocks posting.
+  let held = false;
+  try {
+    held = !!(await runListingChecks({ listingId: listing.id, sellerId: profile.id, aiToken: formData.get("ai_analysis_token") }))?.hold;
+  } catch (e) {
+    console.error(`Listing checks failed for ${listing.id}:`, e);
   }
 
   enqueueEmbedding(listing.id, title, description);
@@ -539,8 +562,11 @@ export async function createListing(_prevState: ListingFormState, formData: Form
   enqueueModerationCheck(listing.id, title, description);
   enqueueAiMetadata(listing.id, profile.id, formData.get("ai_analysis_token"));
   enqueueGeocode(location.id, city, postalCode || null, countryCode);
-  enqueueNewListingNotifications(listing.id, profile.id, title, countryCode || null);
-  after(() => pingIndexNow([`https://marketitnow.net/listings/${slugPath(title, listing.id)}`]));
+  // A held ad isn't public yet, so nobody is told about it and search engines aren't pinged.
+  if (!held) {
+    enqueueNewListingNotifications(listing.id, profile.id, title, countryCode || null);
+    after(() => pingIndexNow([`https://marketitnow.net/listings/${slugPath(title, listing.id)}`]));
+  }
   after(() => recordPostAdStep(user, profile.id, "done"));
 
   revalidatePath("/");
@@ -611,9 +637,17 @@ export async function updateListing(
   await supabase.from("listing_attribute_multi_options").delete().eq("listing_id", listingId);
   try {
     await saveAttributeValues(supabase, listingId, formData);
-    await updatePhotos(supabase, user.id, listingId, formData);
+    const uploaded = await updatePhotos(supabase, user.id, listingId, formData);
+    await saveFingerprints(listingId, uploaded);
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Could not save listing details." };
+  }
+
+  // The same checks as a new ad: a changed price, text or photo can hold it too.
+  try {
+    await runListingChecks({ listingId, sellerId: profile.id, aiToken: formData.get("ai_analysis_token") });
+  } catch (e) {
+    console.error(`Listing checks failed for ${listingId}:`, e);
   }
 
   enqueueEmbedding(listingId, title, description);

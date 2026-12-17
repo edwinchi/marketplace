@@ -6,6 +6,7 @@ import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { createServiceClient } from "@/lib/supabase/service";
 import { checkPhoneCode, isPhoneVerificationConfigured, sendPhoneCode, toE164 } from "@/lib/sms-verify";
 import { restorePausedListingsForSeller } from "@/lib/report-pause";
+import { releaseHeldListingsForSeller } from "@/lib/listing-checks";
 
 export type PhoneVerifyState = { step: "idle" | "sent" | "verified"; error: "limit" | "format" | "send" | "code" | "unavailable" | null };
 
@@ -46,7 +47,9 @@ export async function confirmVerificationCode(_prev: PhoneVerifyState, formData:
   if (!(await checkPhoneCode(me.e164, code))) return { step: "sent", error: "code" };
   await me.service.from("profiles").update({ phone_verified: true }).eq("id", me.profileId);
   // Ads paused after reports come back once the seller confirmed their phone again.
-  if (await restorePausedListingsForSeller(me.profileId)) {
+  // Ads held by the checks before going live go live too: verified sellers are trusted.
+  const released = (await restorePausedListingsForSeller(me.profileId)) + (await releaseHeldListingsForSeller(me.profileId));
+  if (released) {
     revalidatePath("/my-account/my-listings");
     revalidatePath("/listings/[...slug]", "page");
   }

@@ -285,6 +285,13 @@
       "confirmPhone": "Confirmer mon numéro de téléphone",
       "notifyPaused": "Votre annonce « {title} » est en pause après plusieurs signalements",
       "notifyRestored": "Votre annonce « {title} » est de nouveau en ligne"
+    },
+    "held": {
+      "ownerTitle": "Une petite vérification avant la mise en ligne de votre annonce",
+      "ownerBodyPrice": "Votre prix est bien plus bas que celui d'articles similaires. Une vérification rapide protège les acheteurs. Ajoutez une note sur l'état de l'article, ou confirmez votre numéro de téléphone pour accélérer.",
+      "ownerBodyOther": "Nous faisons une petite vérification avant la mise en ligne de votre annonce. Cela protège les acheteurs et ne prend généralement pas longtemps. Confirmer votre numéro de téléphone accélère le processus.",
+      "notifyLive": "Votre annonce « {title} » est maintenant en ligne",
+      "priceBelowNote": "Le prix est inférieur à la moyenne. Vérifiez l'article en personne avant de payer."
     }
   },
   "Home": {
@@ -726,7 +733,9 @@
     "quickFood": "Vendre des produits alimentaires & agricoles",
     "quickTickets": "Vendre des billets ou promouvoir un événement",
     "quickJob": "Publier une offre d'emploi",
-    "quickCv": "Publier votre CV"
+    "quickCv": "Publier votre CV",
+    "takePhoto": "Prendre une photo",
+    "choosePhotos": "Choisir des photos"
   },
   "Departments": {
     "vehicles": "Véhicules",

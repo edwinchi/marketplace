@@ -137,7 +137,7 @@ export default async function ListingPage({
   const { data: listing } = await supabase
     .from("listings")
     .select(
-      "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, shipping_cost_minor, offers_allowed, status, seller_id, category_id, location_id, created_at, published_at, boost_rank, view_count",
+      "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, shipping_cost_minor, offers_allowed, status, seller_id, category_id, location_id, created_at, published_at, boost_rank, view_count, price_check, check_reasons",
     )
     .eq("id", id)
     .single();
@@ -477,6 +477,22 @@ export default async function ListingPage({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left: photos, title, details, location, description, actions, share */}
         <div className="flex flex-col gap-4 lg:col-span-2">
+          {isOwner && listing.status === "held" && (
+            <div role="status" className="flex gap-3 rounded-xl border border-[#e89818]/40 bg-[#e89818]/10 p-4 text-sm">
+              <ShieldAlert className="mt-0.5 size-5 shrink-0 text-[#8a5700]" />
+              <div className="flex flex-col gap-2">
+                <p className="font-semibold">{t("held.ownerTitle")}</p>
+                <p className="text-muted-foreground">
+                  {(listing.check_reasons ?? []).includes("price_far_below") ? t("held.ownerBodyPrice") : t("held.ownerBodyOther")}
+                </p>
+                {isPhoneVerificationConfigured() && (
+                  <Link href="/settings/phone" className={buttonVariants({ size: "sm", variant: "outline", className: "w-fit" })}>
+                    {t("paused.confirmPhone")}
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
           {isOwner && listing.status === "paused" && (
             <div role="status" className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
               <ShieldAlert className="mt-0.5 size-5 shrink-0 text-destructive" />
@@ -663,6 +679,9 @@ export default async function ListingPage({
                   {t({ below: "priceBelowMarket", fair: "priceFair", above: "priceAboveMarket" }[priceCheck.verdict])}
                   <span className="font-normal opacity-80">· {t("priceComparedWith", { count: priceCheck.count })}</span>
                 </p>
+              )}
+              {listing.price_check === "below_average" && !isOwner && (
+                <p className="text-xs text-muted-foreground">{t("held.priceBelowNote")}</p>
               )}
               {listing.is_reserved && (
                 <p className="rounded-md border border-[#e89818]/40 bg-[#e89818]/10 px-3 py-2 text-sm font-medium text-[#8a5700]">{t("reservedNotice")}</p>

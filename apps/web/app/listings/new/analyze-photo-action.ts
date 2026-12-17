@@ -89,9 +89,13 @@ const DRAFT_SCHEMA: GeminiSchema = {
     country: { type: "STRING", description: "English name of the country if the seller's extra details name a place (a city counts), otherwise empty." },
     title: { type: "STRING", description: "Short listing title in the seller's language, max 80 characters, no marketing fluff. Empty if no sellable item is shown." },
     description: { type: "STRING", description: "The draft description in the seller's language, in simple markdown, as described in the prompt." },
+    isStockPhoto: {
+      type: "BOOLEAN",
+      description: "True only if the photo clearly looks like a manufacturer, shop or catalogue image (plain studio background, watermark, product render) rather than a real photo the seller took of their own item.",
+    },
   },
-  required: ["item", "country", "title", "description"],
-  propertyOrdering: ["item", "country", "title", "description"],
+  required: ["item", "country", "title", "description", "isStockPhoto"],
+  propertyOrdering: ["item", "country", "title", "description", "isStockPhoto"],
 };
 
 // Photos go to Gemini only, on the paid tier (owner decision 2026-12-17, docs/AI-ROADMAP.md): first
@@ -199,7 +203,7 @@ If the photo${photos.length > 1 ? "s don't" : " doesn't"} clearly show a sellabl
   // Counts the use for the admin dashboard's "AI photo analyses used" (no limit applied there).
   await createServiceClient().rpc("reserve_ai_photo_analysis_use", { p_profile_id: profile.id, p_effective_limit: 0, p_unlimited: true });
 
-  const parsed = parseJsonResponse<{ item?: string; country?: string; title?: string; description?: string }>(result.text);
+  const parsed = parseJsonResponse<{ item?: string; country?: string; title?: string; description?: string; isStockPhoto?: boolean }>(result.text);
   if (!parsed) {
     return { data: null, error: te("unclear"), usesLeft: usesLeftAfter, freeLimit, unlimited };
   }
@@ -246,6 +250,8 @@ If the photo${photos.length > 1 ? "s don't" : " doesn't"} clearly show a sellabl
     categoryId: matched?.id ?? "",
     categoryLabel: matched?.label ?? "",
     attributes,
+    // Checked when the ad is published (lib/listing-checks.ts): a stock photo goes to the admin queue.
+    stockPhoto: parsed.isStockPhoto === true,
   });
 
   return {

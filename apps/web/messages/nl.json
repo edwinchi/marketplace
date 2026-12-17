@@ -285,6 +285,13 @@
       "confirmPhone": "Mijn telefoonnummer bevestigen",
       "notifyPaused": "Je advertentie \"{title}\" is gepauzeerd na meerdere meldingen",
       "notifyRestored": "Je advertentie \"{title}\" staat weer online"
+    },
+    "held": {
+      "ownerTitle": "Een korte controle voordat je advertentie online gaat",
+      "ownerBodyPrice": "Je prijs is veel lager dan die van vergelijkbare artikelen. Een korte controle beschermt kopers. Voeg iets toe over de staat, of bevestig je telefoonnummer om het te versnellen.",
+      "ownerBodyOther": "We doen een korte controle voordat je advertentie online gaat. Dat beschermt kopers en duurt meestal niet lang. Je telefoonnummer bevestigen versnelt het.",
+      "notifyLive": "Je advertentie \"{title}\" staat nu online",
+      "priceBelowNote": "De prijs ligt onder het gemiddelde. Bekijk het artikel zelf voordat je betaalt."
     }
   },
   "Home": {
@@ -726,7 +733,9 @@
     "quickFood": "Verkoop voeding & landbouwproducten",
     "quickTickets": "Verkoop tickets of promoot een evenement",
     "quickJob": "Plaats een vacature",
-    "quickCv": "Plaats je cv"
+    "quickCv": "Plaats je cv",
+    "takePhoto": "Foto maken",
+    "choosePhotos": "Foto's kiezen"
   },
   "Departments": {
     "vehicles": "Voertuigen",

@@ -19,6 +19,8 @@ export type AiAnalysisPayload = {
   categoryId: string;
   categoryLabel: string;
   attributes?: Record<string, string | string[]>;
+  // The AI thought the photo looks like a shop or manufacturer photo, not a real photo of the item.
+  stockPhoto?: boolean;
 };
 
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;

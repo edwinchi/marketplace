@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Sparkles, Camera, X, Car, Flag } from "lucide-react";
+import { Sparkles, Camera, X, Car, Flag, ImagePlus } from "lucide-react";
 import { findCategoryMatches, type CategoryMatch } from "@/app/listings/new/find-category-action";
 import { analyzeListingPhoto, type PhotoAnalysis } from "@/app/listings/new/analyze-photo-action";
 import { reportAiOutput } from "@/app/listings/new/report-ai-output-action";
@@ -324,20 +324,39 @@ export function NewListingStep1({
                 </div>
               ))}
               {photoPreviews.length < MAX_AI_PHOTOS && (
-                <label className="flex size-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-muted-foreground hover:border-foreground/40 hover:text-foreground">
-                  <Camera className="size-5" />
-                  <span className="text-[10px]">{photoPreviews.length > 0 ? p("addMore") : p("addPhoto")}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => {
-                      if (e.target.files?.length) handlePhotosSelected(e.target.files);
-                      e.target.value = "";
-                    }}
-                  />
-                </label>
+                <>
+                  {/* Two controls, as on step 2 (components/listings/photo-upload.tsx): on a phone,
+                      capture="environment" opens the camera straight away; the second one picks
+                      photos the seller already took, several at once. */}
+                  <label className="flex size-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-muted-foreground hover:border-foreground/40 hover:text-foreground">
+                    <Camera className="size-5" />
+                    <span className="text-center text-[10px] leading-tight">{p("takePhoto")}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files?.length) handlePhotosSelected(e.target.files);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  <label className="flex size-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-muted-foreground hover:border-foreground/40 hover:text-foreground">
+                    <ImagePlus className="size-5" />
+                    <span className="text-center text-[10px] leading-tight">{photoPreviews.length > 0 ? p("addMore") : p("choosePhotos")}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files?.length) handlePhotosSelected(e.target.files);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </>
               )}
             </div>
 

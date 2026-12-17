@@ -1271,6 +1271,7 @@ export type Database = {
           media_type: string
           mime_type: string | null
           moderation_status: string
+          phash: number | null
           sort_order: number
           storage_key: string
         }
@@ -1283,6 +1284,7 @@ export type Database = {
           media_type?: string
           mime_type?: string | null
           moderation_status?: string
+          phash?: number | null
           sort_order?: number
           storage_key: string
         }
@@ -1295,6 +1297,7 @@ export type Database = {
           media_type?: string
           mime_type?: string | null
           moderation_status?: string
+          phash?: number | null
           sort_order?: number
           storage_key?: string
         }
@@ -1360,6 +1363,8 @@ export type Database = {
           closed_at: string | null
           closed_reason: string | null
           paused_at: string | null
+          check_reasons: string[]
+          price_check: string | null
           category_id: string
           condition_code: string | null
           created_at: string
@@ -1399,6 +1404,8 @@ export type Database = {
           closed_at?: string | null
           closed_reason?: string | null
           paused_at?: string | null
+          check_reasons?: string[]
+          price_check?: string | null
           category_id: string
           condition_code?: string | null
           created_at?: string
@@ -1438,6 +1445,8 @@ export type Database = {
           closed_at?: string | null
           closed_reason?: string | null
           paused_at?: string | null
+          check_reasons?: string[]
+          price_check?: string | null
           category_id?: string
           condition_code?: string | null
           created_at?: string
@@ -2759,6 +2768,10 @@ export type Database = {
       increment_ai_bonus_uses: { Args: { p_amount: number; p_profile_id: string }; Returns: number }
       increment_ai_photo_analysis_uses: { Args: { p_profile_id: string }; Returns: number }
       reserve_ai_photo_analysis_use: { Args: { p_effective_limit: number; p_profile_id: string; p_unlimited: boolean }; Returns: number | null }
+      find_reused_photos: {
+        Args: { p_listing: string; p_max_distance?: number }
+        Returns: string[]
+      }
       release_ai_photo_analysis_use: { Args: { p_profile_id: string }; Returns: number }
       increment_daily_visitor_count: { Args: { p_day: string }; Returns: undefined }
       increment_listing_view_count: { Args: { p_listing_id: string }; Returns: undefined }

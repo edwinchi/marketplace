@@ -39,6 +39,11 @@ export default async function MyListingsPage() {
                   <Badge variant={l.status === "active" ? "default" : "outline"}>{l.status}</Badge>
                   <span className="text-sm text-muted-foreground">{formatPrice(l.price_minor ?? 0, l.currency_code)}</span>
                 </div>
+                {l.status === "held" && (
+                  <Link href={`/listings/${slugPath(l.title, l.id)}`} className="text-xs text-[#8a5700] hover:underline">
+                    {tl("held.ownerTitle")}
+                  </Link>
+                )}
                 {l.status === "paused" && (
                   <Link href={`/listings/${slugPath(l.title, l.id)}`} className="text-xs text-destructive hover:underline">
                     {tl("paused.ownerTitle")}

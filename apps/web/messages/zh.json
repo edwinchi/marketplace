@@ -285,6 +285,13 @@
       "confirmPhone": "确认我的手机号码",
       "notifyPaused": "您的广告“{title}”因多次举报已暂停",
       "notifyRestored": "您的广告“{title}”已重新上线"
+    },
+    "held": {
+      "ownerTitle": "广告上线前的快速审核",
+      "ownerBodyPrice": "您的价格远低于同类商品。快速审核可以保护买家。请补充商品状况说明，或确认您的手机号码以加快审核。",
+      "ownerBodyOther": "您的广告上线前，我们会进行快速审核。这可以保护买家，通常很快完成。确认您的手机号码可以加快审核。",
+      "notifyLive": "您的广告“{title}”已上线",
+      "priceBelowNote": "价格低于平均水平。付款前请当面查看商品。"
     }
   },
   "Home": {
@@ -726,7 +733,9 @@
     "quickFood": "出售食品与农产品",
     "quickTickets": "出售门票或推广活动",
     "quickJob": "发布招聘",
-    "quickCv": "发布简历"
+    "quickCv": "发布简历",
+    "takePhoto": "拍照",
+    "choosePhotos": "选择照片"
   },
   "Departments": {
     "vehicles": "车辆",
