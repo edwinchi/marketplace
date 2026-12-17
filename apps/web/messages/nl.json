@@ -1260,5 +1260,24 @@
   "Referral": {
     "notifyFriend": "Welkom! Je eerste advertentie staat online, dus jij en de vriend die je uitnodigde krijgen allebei een gratis boost van 7 dagen. Gebruik hem bij Mijn advertenties.",
     "notifyInviter": "Een vriend die je uitnodigde heeft zijn eerste advertentie geplaatst: je krijgt een gratis boost van 7 dagen. Gebruik hem bij Mijn advertenties."
+  },
+  "Chat": {
+    "tip": {
+      "deposit": "Let op: betaal nooit een aanbetaling of ander geld voordat je het artikel hebt gezien. Gebruik Nu kopen voor beschermd betalen: wij houden het geld vast tot jij bevestigt dat je het hebt ontvangen.",
+      "transfer": "Let op: geld via geldtransferdiensten, cadeaukaarten of crypto krijg je niet terug. Betaal ter plekke bij het ophalen, of met Nu kopen.",
+      "code": "Deel nooit een code die naar je telefoon of e-mail is gestuurd. Niemand heeft die nodig om te kopen of verkopen: iemand kan er je account mee overnemen.",
+      "link": "Pas op met betaal- of 'verificatie'-links in de chat. MarketitNow vraagt je nooit om via een link in een bericht te betalen of in te loggen."
+    },
+    "qr": {
+      "buyerAvailable": "Hoi! Is dit nog beschikbaar?",
+      "buyerSee": "Kan ik het komen bekijken? Wanneer komt het je uit?",
+      "buyerBestPrice": "Wat is je beste prijs?",
+      "buyerProtected": "Kan ik betalen met Nu kopen (beschermd betalen)?",
+      "sellerAvailable": "Ja, het is nog beschikbaar.",
+      "sellerAvailableCity": "Ja, het is nog beschikbaar. Je kunt het bekijken in {city}.",
+      "sellerWhen": "Wanneer wil je het komen bekijken?",
+      "sellerPrice": "De prijs is {price}. Het is in goede staat.",
+      "sellerSold": "Sorry, het is al verkocht."
+    }
   }
 }

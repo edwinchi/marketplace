@@ -1,7 +1,10 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ShieldAlert, MessageCircle, MapPin } from "lucide-react";
+import { ShieldAlert, MessageCircle, MapPin, TriangleAlert } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { safetyTipFor } from "@/lib/chat-safety";
+import { formatPrice } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { ConversationList } from "@/components/messages/conversation-list";
@@ -104,7 +107,9 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     otherName: string;
     otherLastReadAt: string | null;
     messages: { id: string; senderId: string; content: string | null; createdAt: string; messageType: string; imageUrl: string | null }[];
+    quickReplies: string[];
   } | null = null;
+  const [tc, locale] = await Promise.all([getTranslations("Chat"), getLocale()]);
 
   if (activeConversationId && conversationIds.includes(activeConversationId)) {
     const activeConv = (conversations as ConversationRow[] | null ?? []).find((c) => c.id === activeConversationId);
@@ -127,7 +132,30 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       }
     }
 
+    // One-tap answers above the message box (they fill the box, the person still edits and sends):
+    // the seller's differ from the buyer's, and use the ad's own city and price.
+    const { data: ad } = activeConv?.listing_id
+      ? await supabase.from("listings").select("seller_id, price_minor, currency_code, status, locations(city)").eq("id", activeConv.listing_id).maybeSingle()
+      : { data: null };
+    const adCity = (Array.isArray(ad?.locations) ? ad?.locations[0] : ad?.locations)?.city ?? null;
+    const adPrice = ad?.price_minor ? formatPrice(ad.price_minor, ad.currency_code, locale, false) : null;
+    const iSell = !!ad && ad.seller_id === profile.id;
+    const quickReplies = iSell
+      ? [
+          adCity ? tc("qr.sellerAvailableCity", { city: adCity }) : tc("qr.sellerAvailable"),
+          tc("qr.sellerWhen"),
+          ...(adPrice ? [tc("qr.sellerPrice", { price: adPrice })] : []),
+          tc("qr.sellerSold"),
+        ]
+      : [
+          tc("qr.buyerAvailable"),
+          tc("qr.buyerSee"),
+          ...(adPrice ? [tc("qr.buyerBestPrice")] : []),
+          tc("qr.buyerProtected"),
+        ];
+
     thread = {
+      quickReplies,
       id: activeConversationId,
       listingTitle: listingT?.title ?? "Listing",
       listingId: activeConv?.listing_id ?? null,
@@ -229,6 +257,17 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                       ) : (
                         <div className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm shadow-sm ${bubbleTone}`}>{m.content}</div>
                       )}
+                      {/* A safety tip under an incoming message that matches a classic scam move
+                          (lib/chat-safety.ts): rules on the site, the text goes nowhere else. */}
+                      {!mine && m.messageType === "text" && (() => {
+                        const tip = safetyTipFor(m.content);
+                        return tip ? (
+                          <p role="note" className="mt-1 flex max-w-[75%] items-start gap-1.5 rounded-lg border border-[#e89818]/40 bg-[#e89818]/10 px-2.5 py-1.5 text-xs text-[#8a5700]">
+                            <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+                            <span>{tc(`tip.${tip}`)}</span>
+                          </p>
+                        ) : null;
+                      })()}
                       <span className="mt-0.5 px-1 text-[10px] text-muted-foreground">
                         {new Date(m.createdAt).toLocaleString("en", { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" })}
                         {mine && readByOther ? " · Read" : ""}
@@ -238,7 +277,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                 })}
               </div>
 
-              <MessageComposer conversationId={thread.id} addressStarter={myIdentity?.preferred_city ?? ""} />
+              <MessageComposer conversationId={thread.id} addressStarter={myIdentity?.preferred_city ?? ""} quickReplies={thread.quickReplies} />
             </>
           ) : (
             <div className="m-auto flex flex-col items-center gap-2 text-center text-muted-foreground">

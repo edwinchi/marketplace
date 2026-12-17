@@ -11,7 +11,9 @@ import { shrinkFile } from "@/lib/shrink-files";
 // addressStarter: the sender's own profile city, if they've set one -- not a full address (this
 // project collects no street-address field), just a starting point they edit and confirm before
 // anything is sent. See sendMessageAddress's own comment for why this isn't auto-filled/auto-sent.
-export function MessageComposer({ conversationId, addressStarter }: { conversationId: string; addressStarter: string }) {
+// quickReplies: one-tap answers (app/messages/page.tsx) shown while the box is empty. A tap only
+// fills the box, so the person can still change it before sending.
+export function MessageComposer({ conversationId, addressStarter, quickReplies = [] }: { conversationId: string; addressStarter: string; quickReplies?: string[] }) {
   const t = useTranslations("Common");
   const [value, setValue] = useState("");
   const [addressOpen, setAddressOpen] = useState(false);
@@ -20,6 +22,7 @@ export function MessageComposer({ conversationId, addressStarter }: { conversati
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
 
   function submit() {
@@ -69,6 +72,23 @@ export function MessageComposer({ conversationId, addressStarter }: { conversati
 
   return (
     <div className="border-t bg-card">
+      {quickReplies.length > 0 && !value && (
+        <div className="flex gap-2 overflow-x-auto px-3 pt-3 pb-0.5" data-testid="quick-replies">
+          {quickReplies.map((q) => (
+            <button
+              key={q}
+              type="button"
+              onClick={() => {
+                setValue(q);
+                textRef.current?.focus();
+              }}
+              className="shrink-0 rounded-full border border-[#008200]/30 bg-[#008200]/5 px-3 py-1 text-xs text-[#046637] transition-colors hover:bg-[#008200]/10"
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
       <form
         ref={formRef}
         onSubmit={(e) => {
@@ -78,6 +98,7 @@ export function MessageComposer({ conversationId, addressStarter }: { conversati
         className="flex items-end gap-2 p-3 pb-2"
       >
         <textarea
+          ref={textRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {

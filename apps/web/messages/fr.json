@@ -1260,5 +1260,24 @@
   "Referral": {
     "notifyFriend": "Bienvenue ! Votre première annonce est en ligne : vous et l'ami qui vous a invité recevez chacun une mise en avant gratuite de 7 jours. Utilisez-la dans Mes annonces.",
     "notifyInviter": "Un ami que vous avez invité a publié sa première annonce : vous recevez une mise en avant gratuite de 7 jours. Utilisez-la dans Mes annonces."
+  },
+  "Chat": {
+    "tip": {
+      "deposit": "Attention : ne payez jamais d'acompte ni aucune somme avant d'avoir vu l'article. Utilisez Acheter maintenant pour le paiement protégé : nous gardons l'argent jusqu'à ce que vous confirmiez la réception.",
+      "transfer": "Attention : l'argent envoyé par transfert, carte cadeau ou crypto ne peut pas être récupéré. Payez en main propre lors de la remise, ou avec Acheter maintenant.",
+      "code": "Ne partagez jamais un code reçu par téléphone ou e-mail. Personne n'en a besoin pour acheter ou vendre : il permet de prendre le contrôle de votre compte.",
+      "link": "Méfiez-vous des liens de paiement ou de « vérification » dans la discussion. MarketitNow ne vous demande jamais de payer ou de vous connecter via un lien envoyé dans un message."
+    },
+    "qr": {
+      "buyerAvailable": "Bonjour ! Est-ce toujours disponible ?",
+      "buyerSee": "Puis-je venir le voir ? Quand cela vous arrange-t-il ?",
+      "buyerBestPrice": "Quel est votre meilleur prix ?",
+      "buyerProtected": "Puis-je payer avec Acheter maintenant (paiement protégé) ?",
+      "sellerAvailable": "Oui, c'est toujours disponible.",
+      "sellerAvailableCity": "Oui, c'est toujours disponible. Vous pouvez le voir à {city}.",
+      "sellerWhen": "Quand souhaitez-vous venir le voir ?",
+      "sellerPrice": "Le prix est de {price}. Il est en bon état.",
+      "sellerSold": "Désolé, c'est déjà vendu."
+    }
   }
 }

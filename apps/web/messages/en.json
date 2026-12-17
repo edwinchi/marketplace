@@ -1260,5 +1260,24 @@
   "Referral": {
     "notifyFriend": "Welcome! Your first ad is live, so you and the friend who invited you each get a free 7-day boost. Use it in My listings.",
     "notifyInviter": "A friend you invited posted their first ad: you get a free 7-day boost. Use it in My listings."
+  },
+  "Chat": {
+    "tip": {
+      "deposit": "Careful: never pay a deposit or any money before you've seen the item. Use Buy now for protected payment: we hold the money until you confirm you received it.",
+      "transfer": "Careful: money sent by transfer services, gift cards or crypto can't be got back. Pay in person when you collect the item, or with Buy now.",
+      "code": "Never share a code sent to your phone or email. Nobody needs it to buy or sell: it lets someone take over your account.",
+      "link": "Careful with payment or 'verify' links in chat. MarketitNow never asks you to pay or log in through a link sent in a message."
+    },
+    "qr": {
+      "buyerAvailable": "Hi! Is this still available?",
+      "buyerSee": "Can I come and see it? When suits you?",
+      "buyerBestPrice": "What's your best price?",
+      "buyerProtected": "Can I pay with Buy now (protected payment)?",
+      "sellerAvailable": "Yes, it's still available.",
+      "sellerAvailableCity": "Yes, it's still available. You can see it in {city}.",
+      "sellerWhen": "When would you like to come and see it?",
+      "sellerPrice": "The price is {price}. It's in good condition.",
+      "sellerSold": "Sorry, it's already sold."
+    }
   }
 }
