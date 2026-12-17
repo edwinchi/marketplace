@@ -44,17 +44,23 @@ export async function geminiJson(opts: {
       temperature: 0.4,
     },
   };
-  let res: Response;
-  try {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(45_000),
-    });
-  } catch {
-    return { text: null, status: 0, networkError: true };
+  let res: Response | null = null;
+  // One retry when Google is briefly busy (seen live: a 503 "overloaded" that passed a moment later).
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(45_000),
+      });
+    } catch {
+      res = null;
+    }
+    if (res && ![429, 500, 503].includes(res.status)) break;
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
   }
+  if (!res) return { text: null, status: 0, networkError: true };
   if (!res.ok) {
     // Google's own explanation (e.g. a schema it doesn't accept), shortened; never contains the key.
     const why = await res.text().catch(() => "");

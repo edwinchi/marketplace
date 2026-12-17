@@ -34,13 +34,24 @@ function schemaFor(categoryLabels: string[]): GeminiSchema {
       keywords: {
         type: "STRING",
         description:
-          "The item the buyer wants, as 1-2 plain words that would appear in an ad title, in the buyer's language, e.g. 'phone', 'iPhone 13', 'sofa', 'fiets'. No adjectives like cheap/good/new, no price, no place.",
+          "The item the buyer wants, as 1-2 plain words that would appear in an ad title. If a brand or model is named, use it (e.g. 'Samsung', 'iPhone 13'); otherwise the item word in the buyer's language (e.g. 'phone', 'sofa', 'fiets'). No adjectives like cheap/good/new, no price, no place.",
       },
       category: { type: "STRING", format: "enum", enum: categoryLabels, nullable: true, description: "The one category the item belongs to, or null if unclear." },
       priceMin: { type: "NUMBER", nullable: true, description: "Lowest price the buyer named, in whole currency units. 80k = 80000. Null if none." },
       priceMax: { type: "NUMBER", nullable: true, description: "Highest price the buyer named, in whole currency units. 'under 80k' = 80000. Null if none. 'Cheap' alone is not a number: null." },
-      city: { type: "STRING", nullable: true, description: "The city or town the buyer named, spelled normally (e.g. 'Lagos', 'Douala', 'Amsterdam'). Null if none named." },
-      condition: { type: "STRING", format: "enum", enum: CONDITIONS, nullable: true, description: "Only if the buyer explicitly asked: new, as_new (like new), good, fair, for_parts. 'Used' alone: null." },
+      city: {
+        type: "STRING",
+        nullable: true,
+        description: "The city or town the buyer named, always in the Latin alphabet with its usual English spelling, even if they wrote it in Arabic or Chinese (e.g. 'Lagos', 'Cairo', 'Douala', 'Amsterdam'). Null if none named.",
+      },
+      condition: {
+        type: "STRING",
+        format: "enum",
+        enum: CONDITIONS,
+        nullable: true,
+        description:
+          "The condition of the whole item, only if the buyer explicitly asked for one: new, as_new (like new), good, fair, for_parts. Words about a part or feature ('good battery', 'good camera') are not a condition. 'Used' or 'fairly used' alone: null.",
+      },
     },
     required: ["keywords", "category", "priceMin", "priceMax", "city", "condition"],
     propertyOrdering: ["keywords", "category", "priceMin", "priceMax", "city", "condition"],
@@ -76,7 +87,7 @@ async function parseUncached(q: string, categories: { id: string; label: string 
 }
 
 // The same search text gives the same filters, so popular searches cost one AI call a day.
-const parseCached = unstable_cache(parseUncached, ["search-parse-v2"], { revalidate: 86400 });
+const parseCached = unstable_cache(parseUncached, ["search-parse-v3"], { revalidate: 86400 });
 
 export async function parseSearch(q: string, categories: { id: string; label: string }[]): Promise<ParsedSearch | null> {
   try {

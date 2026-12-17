@@ -502,9 +502,9 @@
     "valueProp3Title": "Goed voor de planeet",
     "valueProp3Body": "Geef spullen een tweede, derde of vierde leven en help verspilling tegen te gaan.",
     "aiTitle": "Aangedreven door AI, gecontroleerd door jou",
-    "aiBody": "Upload één foto wanneer je een advertentie plaatst, en de AI van MarketitNow stelt een titel, een uitgebreide beschrijving en de juiste categorie voor, geschreven in de taal waarin je de site gebruikt: Engels, Nederlands, Frans, Arabisch of Chinees. Je controleert en bewerkt alles voordat het online gaat.",
+    "aiBody": "Maak een foto of kies er maximaal drie als je een advertentie plaatst, en de AI van MarketitNow stelt een titel, een uitgebreide beschrijving en de juiste categorie voor, in de taal waarin je de site gebruikt: Engels, Nederlands, Frans, Arabisch of Chinees. Je controleert en bewerkt alles voordat het online gaat.",
     "aiBullet1": "Eén foto doet het werk van drie velden: titel, beschrijving en categorie",
-    "aiBullet2": "Elk account krijgt 5 gratis AI-gebruiken om het uit te proberen, geen creditcard nodig",
+    "aiBullet2": "Gratis voor elke verkoper: tot 25 AI-concepten per dag, 60 voor geverifieerde verkopers",
     "aiBullet3": "Jij hebt altijd de controle — niets wordt gepubliceerd zonder jouw goedkeuring",
     "aiCta": "Bekijk AI-functies",
     "searchTipsHeading1": "Zoek als een pro —",
@@ -581,7 +581,11 @@
     "sellTip8Title": "Verkoop je tickets of organiseer je een evenement?",
     "sellTip8Body": "Voeg eerst je poster toe, daarna de programmapagina's op volgorde. Je advertentie toont ze als diavoorstelling, elke pagina in zijn geheel. Bij tickets vragen we niet naar ophalen of verzenden.",
     "sellTip9Title": "Blijf bovenaan met Seller Pro",
-    "sellTip9Body": "Met Seller Pro en 5 of meer actieve advertenties komt elke dag één van je advertenties weer bovenaan, om de beurt, zodat ze allemaal gezien worden."
+    "sellTip9Body": "Met Seller Pro en 5 of meer actieve advertenties komt elke dag één van je advertenties weer bovenaan, om de beurt, zodat ze allemaal gezien worden.",
+    "searchTip10Title": "Zoek zoals je praat",
+    "searchTip10Body": "Typ in je eigen woorden wat je zoekt, in elke taal: \"goedkope fiets onder 200 euro in Amsterdam\". Wij maken er de juiste categorie, prijs en plaats van en laten zien waarop we zochten. Tik op \"Zoek precies op\" om je eigen woorden te gebruiken.",
+    "searchTip11Title": "Luister in je eigen taal",
+    "searchTip11Body": "Druk op Luisteren bij een advertentie om de beschrijving voorgelezen te krijgen in de taal waarin je de site gebruikt, ook als de verkoper in een andere taal schreef. De tekst van de advertentie verschijnt dan ook in jouw taal."
   },
   "GetApp": {
     "metaTitle": "Download de app",

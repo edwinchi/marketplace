@@ -502,9 +502,9 @@
     "valueProp3Title": "Good for the planet",
     "valueProp3Body": "Give things a second, third, or fourth life, and help cut down on waste.",
     "aiTitle": "Powered by AI, reviewed by you",
-    "aiBody": "Upload a single photo when you post an ad, and MarketitNow's AI suggests a title, a rich structured description, and the right category for you, written in the language you use the site in: English, Dutch, French, Arabic or Chinese. You review and edit everything before anything goes live.",
+    "aiBody": "Take a photo or choose up to three when you post an ad, and MarketitNow's AI suggests a title, a rich structured description, and the right category for you, written in the language you use the site in: English, Dutch, French, Arabic or Chinese. You review and edit everything before anything goes live.",
     "aiBullet1": "One photo does the work of three fields: title, description, and category",
-    "aiBullet2": "Every account gets 5 free AI uses to try it, no card required",
+    "aiBullet2": "Free for every seller: up to 25 AI drafts a day, 60 for verified sellers",
     "aiBullet3": "You're always in control — nothing publishes without your review",
     "aiCta": "See AI features",
     "searchTipsHeading1": "Search like a pro —",
@@ -581,7 +581,11 @@
     "sellTip8Title": "Selling tickets or running an event?",
     "sellTip8Body": "Add your poster first, then the programme pages in order. Your ad plays them as a slideshow, each page shown whole. Ticket ads don't ask for pickup or shipping.",
     "sellTip9Title": "Stay on top with Seller Pro",
-    "sellTip9Body": "With Seller Pro and 5 or more active ads, one of your ads goes back to the top every day, taking turns, so all of them get seen."
+    "sellTip9Body": "With Seller Pro and 5 or more active ads, one of your ads goes back to the top every day, taking turns, so all of them get seen.",
+    "searchTip10Title": "Search the way you talk",
+    "searchTip10Body": "Type what you want in your own words, in any language, Pidgin too: \"cheap phone under 80k in Lagos\". We turn it into the right category, price and place, and show what we searched for. Tap \"Search exactly\" to use your words as typed.",
+    "searchTip11Title": "Listen in your language",
+    "searchTip11Body": "Press Listen on an ad to hear the description read aloud in the language you use the site in, even if the seller wrote it in another language. The ad's text switches to your language too."
   },
   "GetApp": {
     "metaTitle": "Get the app",

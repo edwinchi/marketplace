@@ -24,7 +24,7 @@ import {
   Leaf,
   ThumbsUp,
   CheckCircle2,
-  ArrowRight, LayoutGrid, Scale, BadgeCheck, MessageSquareText, GalleryHorizontal, TrendingUp } from "lucide-react";
+  ArrowRight, LayoutGrid, Scale, BadgeCheck, MessageSquareText, GalleryHorizontal, TrendingUp, Volume2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { StickyAnchorNav } from "@/components/welcome/sticky-anchor-nav";
 import { FloatingCtaBar } from "@/components/welcome/floating-cta-bar";
@@ -91,6 +91,8 @@ export default async function WelcomePage() {
     { icon: LayoutGrid, title: t("searchTip7Title"), body: t("searchTip7Body") },
     { icon: Scale, title: t("searchTip8Title"), body: t("searchTip8Body") },
     { icon: BadgeCheck, title: t("searchTip9Title"), body: t("searchTip9Body") },
+    { icon: Search, title: t("searchTip10Title"), body: t("searchTip10Body") },
+    { icon: Volume2, title: t("searchTip11Title"), body: t("searchTip11Body") },
   ];
   const sellTips = [
     { icon: Camera, title: t("sellTip1Title"), body: t("sellTip1Body") },

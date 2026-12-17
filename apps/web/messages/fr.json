@@ -502,9 +502,9 @@
     "valueProp3Title": "Bon pour la planète",
     "valueProp3Body": "Donnez une deuxième, troisième ou quatrième vie aux objets, et contribuez à réduire le gaspillage.",
     "aiTitle": "Propulsé par l'IA, validé par vous",
-    "aiBody": "Téléchargez une seule photo lors de la publication d'une annonce, et l'IA de MarketitNow suggère un titre, une description détaillée et la bonne catégorie, rédigés dans la langue dans laquelle vous utilisez le site : anglais, néerlandais, français, arabe ou chinois. Vous vérifiez et modifiez tout avant la mise en ligne.",
+    "aiBody": "Prenez une photo ou choisissez-en jusqu'à trois quand vous publiez une annonce, et l'IA de MarketitNow vous propose un titre, une description détaillée et la bonne catégorie, dans la langue que vous utilisez sur le site : anglais, néerlandais, français, arabe ou chinois. Vous vérifiez et modifiez tout avant la mise en ligne.",
     "aiBullet1": "Une seule photo fait le travail de trois champs : titre, description et catégorie",
-    "aiBullet2": "Chaque compte bénéficie de 5 utilisations gratuites de l'IA, sans carte requise",
+    "aiBullet2": "Gratuit pour tous les vendeurs : jusqu'à 25 brouillons IA par jour, 60 pour les vendeurs vérifiés",
     "aiBullet3": "Vous gardez toujours le contrôle — rien n'est publié sans votre validation",
     "aiCta": "Découvrir les fonctionnalités IA",
     "searchTipsHeading1": "Cherchez comme un pro —",
@@ -581,7 +581,11 @@
     "sellTip8Title": "Vous vendez des billets ou organisez un événement ?",
     "sellTip8Body": "Ajoutez d'abord votre affiche, puis les pages du programme dans l'ordre. Votre annonce les affiche en diaporama, chaque page en entier. Les annonces de billets ne demandent ni retrait ni livraison.",
     "sellTip9Title": "Restez en tête avec Seller Pro",
-    "sellTip9Body": "Avec Seller Pro et au moins 5 annonces actives, une de vos annonces remonte en tête chaque jour, à tour de rôle, pour qu'elles soient toutes vues."
+    "sellTip9Body": "Avec Seller Pro et au moins 5 annonces actives, une de vos annonces remonte en tête chaque jour, à tour de rôle, pour qu'elles soient toutes vues.",
+    "searchTip10Title": "Cherchez comme vous parlez",
+    "searchTip10Body": "Tapez ce que vous voulez avec vos propres mots, dans n'importe quelle langue : « frigo pas cher moins de 100 000 à Douala ». Nous en tirons la bonne catégorie, le prix et le lieu, et vous montrons ce que nous avons cherché. Touchez « Chercher exactement » pour utiliser vos mots tels quels.",
+    "searchTip11Title": "Écoutez dans votre langue",
+    "searchTip11Body": "Appuyez sur Écouter sur une annonce pour entendre la description lue à voix haute dans la langue que vous utilisez sur le site, même si le vendeur l'a écrite dans une autre langue. Le texte de l'annonce s'affiche aussi dans votre langue."
   },
   "GetApp": {
     "metaTitle": "Télécharger l'app",
