@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { createServiceClient } from "@/lib/supabase/service";
 import { checkPhoneCode, isPhoneVerificationConfigured, sendPhoneCode, toE164 } from "@/lib/sms-verify";
+import { restorePausedListingsForSeller } from "@/lib/report-pause";
 
 export type PhoneVerifyState = { step: "idle" | "sent" | "verified"; error: "limit" | "format" | "send" | "code" | "unavailable" | null };
 
@@ -44,6 +45,11 @@ export async function confirmVerificationCode(_prev: PhoneVerifyState, formData:
   if (!me || !me.e164) return { step: "idle", error: "format" };
   if (!(await checkPhoneCode(me.e164, code))) return { step: "sent", error: "code" };
   await me.service.from("profiles").update({ phone_verified: true }).eq("id", me.profileId);
+  // Ads paused after reports come back once the seller confirmed their phone again.
+  if (await restorePausedListingsForSeller(me.profileId)) {
+    revalidatePath("/my-account/my-listings");
+    revalidatePath("/listings/[...slug]", "page");
+  }
   revalidatePath("/settings/phone");
   return { step: "verified", error: null };
 }

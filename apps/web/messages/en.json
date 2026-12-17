@@ -277,7 +277,15 @@
       "relistRenew": "Relist (renews for 60 days)",
       "relisting": "Relisting…"
     },
-    "soldHereCount": "{count, plural, one {# item sold on MarketitNow} other {# items sold on MarketitNow}}"
+    "soldHereCount": "{count, plural, one {# item sold on MarketitNow} other {# items sold on MarketitNow}}",
+    "paused": {
+      "ownerTitle": "This ad is paused after several reports",
+      "ownerBodySms": "Several people reported this ad, so buyers can't see it for now. Confirm your phone number with an SMS code to put it back online.",
+      "ownerBodyReview": "Several people reported this ad, so buyers can't see it for now. MarketitNow is checking it, and we'll let you know when it's back.",
+      "confirmPhone": "Confirm my phone number",
+      "notifyPaused": "Your ad \"{title}\" is paused after several reports",
+      "notifyRestored": "Your ad \"{title}\" is back online"
+    }
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",

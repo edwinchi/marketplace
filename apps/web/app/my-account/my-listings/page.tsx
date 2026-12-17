@@ -16,7 +16,8 @@ export default async function MyListingsPage() {
   if (!profile) redirect("/login");
 
   const supabase = await createClient();
-  const soldLabels = markSoldLabels(await getTranslations("Listing"));
+  const tl = await getTranslations("Listing");
+  const soldLabels = markSoldLabels(tl);
   const { data: listings } = await supabase
     .from("listings")
     .select("id, title, price_minor, currency_code, status, published_at, homepage_featured_until")
@@ -38,6 +39,11 @@ export default async function MyListingsPage() {
                   <Badge variant={l.status === "active" ? "default" : "outline"}>{l.status}</Badge>
                   <span className="text-sm text-muted-foreground">{formatPrice(l.price_minor ?? 0, l.currency_code)}</span>
                 </div>
+                {l.status === "paused" && (
+                  <Link href={`/listings/${slugPath(l.title, l.id)}`} className="text-xs text-destructive hover:underline">
+                    {tl("paused.ownerTitle")}
+                  </Link>
+                )}
               </div>
               <ListingRowActions listingId={l.id} status={l.status} publishedAt={l.published_at} homepageFeaturedUntil={l.homepage_featured_until} soldLabels={soldLabels} />
             </li>

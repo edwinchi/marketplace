@@ -277,7 +277,15 @@
       "relistRenew": "Opnieuw plaatsen (60 dagen verlengd)",
       "relisting": "Opnieuw plaatsen…"
     },
-    "soldHereCount": "{count, plural, one {# artikel verkocht op MarketitNow} other {# artikelen verkocht op MarketitNow}}"
+    "soldHereCount": "{count, plural, one {# artikel verkocht op MarketitNow} other {# artikelen verkocht op MarketitNow}}",
+    "paused": {
+      "ownerTitle": "Deze advertentie is gepauzeerd na meerdere meldingen",
+      "ownerBodySms": "Meerdere mensen hebben deze advertentie gemeld, dus kopers zien hem voorlopig niet. Bevestig je telefoonnummer met een sms-code om hem weer online te zetten.",
+      "ownerBodyReview": "Meerdere mensen hebben deze advertentie gemeld, dus kopers zien hem voorlopig niet. MarketitNow bekijkt hem, en we laten je weten wanneer hij terug is.",
+      "confirmPhone": "Mijn telefoonnummer bevestigen",
+      "notifyPaused": "Je advertentie \"{title}\" is gepauzeerd na meerdere meldingen",
+      "notifyRestored": "Je advertentie \"{title}\" staat weer online"
+    }
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",

@@ -1359,6 +1359,7 @@ export type Database = {
           business_id: string | null
           closed_at: string | null
           closed_reason: string | null
+          paused_at: string | null
           category_id: string
           condition_code: string | null
           created_at: string
@@ -1397,6 +1398,7 @@ export type Database = {
           business_id?: string | null
           closed_at?: string | null
           closed_reason?: string | null
+          paused_at?: string | null
           category_id: string
           condition_code?: string | null
           created_at?: string
@@ -1435,6 +1437,7 @@ export type Database = {
           business_id?: string | null
           closed_at?: string | null
           closed_reason?: string | null
+          paused_at?: string | null
           category_id?: string
           condition_code?: string | null
           created_at?: string

@@ -277,7 +277,15 @@
       "relistRenew": "إعادة النشر (تمديد 60 يومًا)",
       "relisting": "جارٍ إعادة النشر…"
     },
-    "soldHereCount": "{count, plural, one {منتج واحد بيع على MarketitNow} two {منتجان بيعا على MarketitNow} few {# منتجات بيعت على MarketitNow} many {# منتجًا بيع على MarketitNow} other {# منتج بيع على MarketitNow}}"
+    "soldHereCount": "{count, plural, one {منتج واحد بيع على MarketitNow} two {منتجان بيعا على MarketitNow} few {# منتجات بيعت على MarketitNow} many {# منتجًا بيع على MarketitNow} other {# منتج بيع على MarketitNow}}",
+    "paused": {
+      "ownerTitle": "تم إيقاف هذا الإعلان مؤقتًا بعد عدة بلاغات",
+      "ownerBodySms": "أبلغ عدة أشخاص عن هذا الإعلان، لذلك لا يراه المشترون حاليًا. أكّد رقم هاتفك برمز SMS لإعادته إلى الموقع.",
+      "ownerBodyReview": "أبلغ عدة أشخاص عن هذا الإعلان، لذلك لا يراه المشترون حاليًا. يراجعه فريق MarketitNow، وسنخبرك عند عودته.",
+      "confirmPhone": "تأكيد رقم هاتفي",
+      "notifyPaused": "تم إيقاف إعلانك \"{title}\" مؤقتًا بعد عدة بلاغات",
+      "notifyRestored": "إعلانك \"{title}\" متاح مرة أخرى"
+    }
   },
   "Home": {
     "metaTitle": "بيع وشراء السيارات والإلكترونيات والأثاث والمزيد",

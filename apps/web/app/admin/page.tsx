@@ -34,6 +34,8 @@ import { getDisabledLocales } from "@/lib/language-settings";
 import { getNumericSetting } from "@/lib/numeric-settings";
 import { slugPath } from "@/lib/slug";
 import { settleOrder } from "@/app/admin/order-actions";
+import { settleReport } from "@/app/admin/report-actions";
+import { PAUSE_AFTER_REPORTS, PAUSE_WINDOW_DAYS } from "@/lib/report-pause";
 
 function AdminLoginScreen() {
   return (
@@ -154,6 +156,28 @@ export default async function AdminDashboardPage() {
     .order("created_at", { ascending: false })
     .limit(50);
   const disputedOrders = (heldOrders ?? []).filter((o) => o.status === "disputed");
+
+  // Reported ads: open reports grouped per ad, paused ones first.
+  const { data: openReports } = await createServiceClient()
+    .from("reports")
+    .select("reported_listing_id, reason_code, description, created_at, listings!reports_reported_listing_id_fkey(id, title, status)")
+    .eq("status", "open")
+    .not("reported_listing_id", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(300);
+  const reportedAds = [
+    ...(openReports ?? [])
+      .reduce((m, r) => {
+        const l = Array.isArray(r.listings) ? r.listings[0] : r.listings;
+        if (!l || l.status === "deleted") return m;
+        const e = m.get(l.id) ?? { id: l.id, title: l.title, status: l.status, reasons: [] as string[], notes: [] as string[], last: r.created_at };
+        e.reasons.push(r.reason_code);
+        if (r.description) e.notes.push(r.description);
+        m.set(l.id, e);
+        return m;
+      }, new Map<string, { id: string; title: string; status: string; reasons: string[]; notes: string[]; last: string }>())
+      .values(),
+  ].sort((a, b) => Number(b.status === "paused") - Number(a.status === "paused") || b.reasons.length - a.reasons.length);
   const aiFallbackProviderStatus = getAiFallbackProviderStatus();
   const maxCategory = Math.max(1, ...stats.topCategories.map(([, c]) => c));
   const maxCity = Math.max(1, ...stats.topCities.map(([, c]) => c));
@@ -289,6 +313,52 @@ export default async function AdminDashboardPage() {
           </ul>
         ) : (
           <p className="text-xs text-muted-foreground">No problems to settle.</p>
+        )}
+      </div>
+
+      {/* Reported ads: scam protection pauses an ad automatically; an admin restores or removes it */}
+      <div className="mt-8 rounded-xl border bg-card p-5 shadow-sm">
+        <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-[#082040]">
+          <Flag className="size-4" /> Reported ads
+        </h2>
+        <p className="mb-4 text-xs text-muted-foreground">
+          {reportedAds.length} ad{reportedAds.length === 1 ? "" : "s"} with open reports · {reportedAds.filter((a) => a.status === "paused").length} paused. An ad pauses
+          automatically after {PAUSE_AFTER_REPORTS} scam, banned-item, spam or offensive reports from different accounts within {PAUSE_WINDOW_DAYS} days.
+          The seller can bring it back by confirming their phone by SMS code, or you decide here.
+        </p>
+        {reportedAds.length ? (
+          <ul className="flex flex-col gap-3">
+            {reportedAds.slice(0, 30).map((a) => (
+              <li key={a.id} className={`flex flex-col gap-2 rounded-md border p-3 text-sm ${a.status === "paused" ? "border-destructive/40 bg-destructive/5" : ""}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium wrap-anywhere">
+                    <Link href={`/listings/${slugPath(a.title, a.id)}`} className="hover:underline">{a.title}</Link>
+                    {a.status !== "active" && <span className="ms-2 rounded bg-muted px-1.5 py-0.5 text-[11px]">{a.status}</span>}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {a.reasons.length} report{a.reasons.length === 1 ? "" : "s"}: {[...new Set(a.reasons)].map((r) => r.replaceAll("_", " ")).join(", ")}
+                  </span>
+                </div>
+                {a.notes.slice(0, 3).map((n, i) => (
+                  <p key={i} className="whitespace-pre-line text-xs wrap-anywhere">“{n}”</p>
+                ))}
+                <div className="flex flex-wrap gap-2">
+                  <form action={settleReport.bind(null, a.id, "restore")}>
+                    <button type="submit" className="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted">
+                      {a.status === "paused" ? "Put the ad back" : "Dismiss reports"}
+                    </button>
+                  </form>
+                  <form action={settleReport.bind(null, a.id, "remove")}>
+                    <button type="submit" className="rounded-md border border-destructive/40 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/5">
+                      Remove the ad
+                    </button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground">No open reports.</p>
         )}
       </div>
 

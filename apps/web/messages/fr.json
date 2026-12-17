@@ -277,7 +277,15 @@
       "relistRenew": "Republier (prolongée de 60 jours)",
       "relisting": "Republication…"
     },
-    "soldHereCount": "{count, plural, one {# article vendu sur MarketitNow} other {# articles vendus sur MarketitNow}}"
+    "soldHereCount": "{count, plural, one {# article vendu sur MarketitNow} other {# articles vendus sur MarketitNow}}",
+    "paused": {
+      "ownerTitle": "Cette annonce est en pause après plusieurs signalements",
+      "ownerBodySms": "Plusieurs personnes ont signalé cette annonce, les acheteurs ne la voient donc plus pour le moment. Confirmez votre numéro de téléphone avec un code SMS pour la remettre en ligne.",
+      "ownerBodyReview": "Plusieurs personnes ont signalé cette annonce, les acheteurs ne la voient donc plus pour le moment. MarketitNow la vérifie, et nous vous préviendrons quand elle sera de retour.",
+      "confirmPhone": "Confirmer mon numéro de téléphone",
+      "notifyPaused": "Votre annonce « {title} » est en pause après plusieurs signalements",
+      "notifyRestored": "Votre annonce « {title} » est de nouveau en ligne"
+    }
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",

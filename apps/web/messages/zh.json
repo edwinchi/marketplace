@@ -277,7 +277,15 @@
       "relistRenew": "重新发布（续期 60 天）",
       "relisting": "正在重新发布…"
     },
-    "soldHereCount": "在 MarketitNow 售出 {count} 件"
+    "soldHereCount": "在 MarketitNow 售出 {count} 件",
+    "paused": {
+      "ownerTitle": "此广告因多次举报已暂停",
+      "ownerBodySms": "多位用户举报了此广告，因此买家暂时看不到它。请用短信验证码确认您的手机号码，即可重新上线。",
+      "ownerBodyReview": "多位用户举报了此广告，因此买家暂时看不到它。MarketitNow 正在审核，恢复后我们会通知您。",
+      "confirmPhone": "确认我的手机号码",
+      "notifyPaused": "您的广告“{title}”因多次举报已暂停",
+      "notifyRestored": "您的广告“{title}”已重新上线"
+    }
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",

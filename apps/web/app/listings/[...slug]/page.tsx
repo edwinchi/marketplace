@@ -46,7 +46,8 @@ import { getSiteOrigin } from "@/lib/site-url";
 import { getStripe } from "@/lib/stripe";
 import { calculateBuyerFeeMinor, isDirectBuyEligible } from "@/lib/payments";
 import { startOrderPayment } from "@/app/listings/payment-actions";
-import { ShieldCheck, Building2, BadgeCheck } from "lucide-react";
+import { ShieldCheck, Building2, BadgeCheck, ShieldAlert } from "lucide-react";
+import { isPhoneVerificationConfigured } from "@/lib/sms-verify";
 import { getSellerTrust, isVerifiedSeller, getSoldHereCount } from "@/lib/seller-trust";
 import { getPriceCheck } from "@/lib/price-check";
 import { getListingChips } from "@/lib/listing-chips";
@@ -476,6 +477,20 @@ export default async function ListingPage({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left: photos, title, details, location, description, actions, share */}
         <div className="flex flex-col gap-4 lg:col-span-2">
+          {isOwner && listing.status === "paused" && (
+            <div role="status" className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+              <ShieldAlert className="mt-0.5 size-5 shrink-0 text-destructive" />
+              <div className="flex flex-col gap-2">
+                <p className="font-semibold">{t("paused.ownerTitle")}</p>
+                <p className="text-muted-foreground">{isPhoneVerificationConfigured() ? t("paused.ownerBodySms") : t("paused.ownerBodyReview")}</p>
+                {isPhoneVerificationConfigured() && (
+                  <Link href="/settings/phone" className={buttonVariants({ size: "sm", className: "w-fit" })}>
+                    {t("paused.confirmPhone")}
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
           <div className="overflow-hidden rounded-xl border bg-card">
             {listing.status !== "active" && (
               <Badge variant="outline" className="m-3 mb-0">

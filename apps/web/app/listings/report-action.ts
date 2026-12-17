@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
+import { maybePauseListing } from "@/lib/report-pause";
 
 export type ReportListingState = { sent: boolean; error: string | null };
 
@@ -24,6 +25,13 @@ export async function reportListing(listingId: string, reasonCode: string, descr
   if (error) {
     console.error("reportListing failed:", error.message);
     return { sent: false, error: "Couldn't send your report — try again in a moment." };
+  }
+  // 3 reports from different accounts within 7 days pause the ad (lib/report-pause.ts). A failure
+  // here must not turn a saved report into an error for the reporter.
+  try {
+    await maybePauseListing(listingId);
+  } catch (e) {
+    console.error("maybePauseListing failed:", e);
   }
   return { sent: true, error: null };
 }
