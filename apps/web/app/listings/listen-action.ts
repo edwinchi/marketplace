@@ -30,15 +30,21 @@ export async function getListingSpeech(listingId: string): Promise<ListingSpeech
     .eq("listing_id", listingId)
     .eq("language_code", locale)
     .maybeSingle();
-  if (saved?.description) return { text: speakableText(`${saved.title}. ${saved.description}`), lang: locale, translatedNow: false };
+  if (saved?.description) return { text: forSpeech(saved.title, saved.description), lang: locale, translatedNow: false };
 
   // A new translation is an AI call: limited per account, so a script can't run up costs.
   if (await checkRateLimit(`listen-translate:${profile.id}`, 30, 3600)) {
     const made = await translateListingInto(listing.id, listing.title, listing.description, locale);
     if (made) {
       revalidatePath("/listings/[...slug]", "page");
-      return { text: speakableText(`${made.title}. ${made.description}`), lang: locale, translatedNow: true };
+      return { text: forSpeech(made.title, made.description), lang: locale, translatedNow: true };
     }
   }
-  return { text: speakableText(`${listing.title}. ${listing.description}`), lang: locale, translatedNow: false };
+  return { text: forSpeech(listing.title, listing.description), lang: locale, translatedNow: false };
+}
+
+// Markdown is stripped per part: joined first, the description's opening "## " would no longer be
+// at the start of a line and would be read out.
+function forSpeech(title: string, description: string): string {
+  return `${speakableText(title)}. ${speakableText(description)}`;
 }
