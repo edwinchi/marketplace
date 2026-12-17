@@ -10,7 +10,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { getCategoriesAndAttributes, getCategoryDescendantIds } from "@/lib/categories";
 import { getTextEmbedding } from "@/lib/embeddings";
-import { HERO_BANNER } from "@/lib/hero-banner";
+import { heroBannerFor } from "@/lib/hero-banner";
 import { slugPath } from "@/lib/slug";
 import { ListingGrid } from "@/components/listing-grid";
 import { DepartmentQuickNav } from "@/components/departments/department-quicknav";
@@ -254,7 +254,7 @@ export default async function HomePage({
     featuredListings = [];
   }
 
-  const [{ categoryOptions, topLevelCategories }, { profile }, departmentList, tDept] = await Promise.all([
+  const [{ categoryOptions, topLevelCategories }, { user, profile }, departmentList, tDept] = await Promise.all([
     categoriesPromise,
     profilePromise,
     getDepartments(),
@@ -322,7 +322,7 @@ export default async function HomePage({
         // and a 1px border under it drew a hard cut line right where it should dissolve.
         className="relative isolate overflow-hidden"
       >
-        <HeroBackdrop src={HERO_BANNER} />
+        <HeroBackdrop src={heroBannerFor(user?.last_sign_in_at)} />
         <div className="hero-enter relative mx-auto flex max-w-[1600px] flex-col gap-5 px-4 py-7 sm:px-6 lg:px-8">
           {/* This was previously just the search form below with no headline or CTA at all --
               anyone landing here (an ad click, a shared link, organic search) saw a functional
