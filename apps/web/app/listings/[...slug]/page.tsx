@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { translateListingInto } from "@/lib/listing-auto-translate";
-import { partnerBuyUrl } from "@/lib/partner-sellers";
+import { keepsOriginalTitle, partnerBuyUrl } from "@/lib/partner-sellers";
 import Link from "next/link";
 import { getTranslations, getLocale } from "next-intl/server";
 import { MessageCircle, Globe, Calendar, Fuel, Cog, Gauge, Tag, Phone, Eye, Heart, MapPin, HandCoins, Languages, ExternalLink } from "lucide-react";
@@ -70,7 +70,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const id = idFromSlugSegments(slug);
   const supabase = await createClient();
   const [{ data: listing }, locale, { data: firstPhoto }] = await Promise.all([
-    supabase.from("listings").select("title, description, source_language").eq("id", id).single(),
+    supabase.from("listings").select("title, description, source_language, seller_id").eq("id", id).single(),
     getLocale(),
     supabase.from("listing_media").select("storage_key").eq("listing_id", id).order("sort_order").limit(1).maybeSingle(),
   ]);
@@ -78,11 +78,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   // Any saved translation for the visitor's language: fr and nl are made for every ad, the others
   // when someone listens in that language (app/listings/listen-action.ts).
-  const { data: translation } =
+  const [{ data: translation }, { data: seller }] = await Promise.all([
     locale === listing.source_language
-      ? { data: null }
-      : await supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle();
-  const displayTitle = translation?.title ?? listing.title;
+      ? Promise.resolve({ data: null })
+      : supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle(),
+    supabase.from("profiles_public").select("username").eq("id", listing.seller_id).maybeSingle(),
+  ]);
+  // Partner sellers' ads (lib/partner-sellers.ts) keep the posted title in every language.
+  const displayTitle = keepsOriginalTitle(seller?.username) ? listing.title : (translation?.title ?? listing.title);
   const displayDescription = translation?.description ?? listing.description;
 
   const origin = await getSiteOrigin();
@@ -251,12 +254,14 @@ export default async function ListingPage({
   // translation identical to the original (the ad was already in this language) isn't labelled.
   // An ad without one for this language yet (older ads, or the free AI was busy when it was posted)
   // gets one in the background, ready for the next visitor; the free text models cost nothing.
-  const translated = !!translation && (translation.title !== listing.title || translation.description !== listing.description);
+  // Partner sellers' ads keep the posted title in every language; only the description is translated.
+  const keepTitle = keepsOriginalTitle(seller?.username);
+  const translated = !!translation && ((!keepTitle && translation.title !== listing.title) || translation.description !== listing.description);
   const showOriginal = translated && original === "1";
   if (!translation && locale !== listing.source_language && listing.status === "active") {
     after(() => translateListingInto(listing.id, listing.title, listing.description, locale).then(() => undefined));
   }
-  const displayTitle = translated && !showOriginal ? translation!.title : listing.title;
+  const displayTitle = translated && !showOriginal && !keepTitle ? translation!.title : listing.title;
   const displayDescription = translated && !showOriginal ? translation!.description : listing.description;
   const buyUrl = partnerBuyUrl(seller?.username, listing.metadata);
 

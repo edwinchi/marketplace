@@ -4,6 +4,12 @@
 // metadata, so a link from anyone else is ignored rather than shown.
 export const PARTNER_SELLER_USERNAMES = new Set(["marketitnow-books"]);
 
+// Their ads show the title exactly as posted in every language (owner, 2026-12-18): a book is
+// known by its printed title, so only the description is translated.
+export function keepsOriginalTitle(sellerUsername: string | null | undefined): boolean {
+  return !!sellerUsername && PARTNER_SELLER_USERNAMES.has(sellerUsername);
+}
+
 // The buy link of a partner seller's ad, or null. https only.
 export function partnerBuyUrl(sellerUsername: string | null | undefined, metadata: unknown): string | null {
   if (!sellerUsername || !PARTNER_SELLER_USERNAMES.has(sellerUsername)) return null;

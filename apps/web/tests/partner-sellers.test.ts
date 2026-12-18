@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { partnerBuyUrl } from "@/lib/partner-sellers";
+import { keepsOriginalTitle, partnerBuyUrl } from "@/lib/partner-sellers";
 
 describe("partnerBuyUrl", () => {
   it("returns the https buy link of a partner seller's ad", () => {
@@ -15,5 +15,13 @@ describe("partnerBuyUrl", () => {
     expect(partnerBuyUrl("marketitnow-books", { buy_url: "not a url" })).toBeNull();
     expect(partnerBuyUrl("marketitnow-books", {})).toBeNull();
     expect(partnerBuyUrl("marketitnow-books", null)).toBeNull();
+  });
+});
+
+describe("keepsOriginalTitle", () => {
+  it("keeps the posted title only on partner sellers' ads", () => {
+    expect(keepsOriginalTitle("marketitnow-books")).toBe(true);
+    expect(keepsOriginalTitle("someone")).toBe(false);
+    expect(keepsOriginalTitle(null)).toBe(false);
   });
 });
