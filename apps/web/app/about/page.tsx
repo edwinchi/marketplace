@@ -81,12 +81,14 @@ export default async function AboutPage() {
             ))}
           </ul>
         </div>
-        {/* The owner's 10-second intro film (720x1280). Not autoplayed: it has sound and is 5 MB. */}
+        {/* The owner's 10-second intro film in the visitor's language (720x1280). Not autoplayed (it has
+            sound); once started it loops until the visitor pauses it. */}
         <div className="mx-auto flex w-full max-w-80 flex-col items-center gap-4">
           <video
             src={film.src}
             poster={film.poster}
             controls
+            loop
             playsInline
             preload="none"
             width={720}

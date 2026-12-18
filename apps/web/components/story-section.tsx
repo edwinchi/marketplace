@@ -39,13 +39,14 @@ export async function StorySection() {
             <ArrowRight className="size-4 rtl:rotate-180" />
           </Link>
         </div>
-        {/* Same 10-second film as the About page (720x1280). Tap to play: it has sound and is 3.7 MB,
-            so nothing downloads until the visitor asks for it. */}
+        {/* Same 10-second film as the About page (720x1280). Tap to play (it has sound), then it loops until paused.
+            Nothing downloads until the visitor asks for it. */}
         <div className="mx-auto flex w-full max-w-80 flex-col items-center gap-4">
           <video
             src={film.src}
             poster={film.poster}
             controls
+            loop
             playsInline
             preload="none"
             width={720}
