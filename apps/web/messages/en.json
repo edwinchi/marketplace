@@ -307,7 +307,12 @@
     "uploadTakePhoto": "Take photo",
     "uploadChoosePhotos": "Choose photos",
     "uploadPhotosUsed": "{used}/{max} photos used. Drag a photo, or use the arrows on it, to reorder. The first one becomes the cover.",
-    "uploadMorePhotos": "Listings with 4 or more photos, shot from a few angles, tend to get more views."
+    "uploadMorePhotos": "Listings with 4 or more photos, shot from a few angles, tend to get more views.",
+    "translatedAuto": "Translated automatically",
+    "seeOriginal": "See original",
+    "showingOriginal": "Original text",
+    "seeTranslation": "See translation",
+    "buyAt": "Buy it at {site}"
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",

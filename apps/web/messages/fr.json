@@ -307,7 +307,12 @@
     "uploadTakePhoto": "Prendre une photo",
     "uploadChoosePhotos": "Choisir des photos",
     "uploadPhotosUsed": "{used}/{max} photos utilisées. Faites glisser une photo, ou utilisez ses flèches, pour changer l'ordre. La première devient la photo principale.",
-    "uploadMorePhotos": "Les annonces avec 4 photos ou plus, prises sous plusieurs angles, sont généralement plus consultées."
+    "uploadMorePhotos": "Les annonces avec 4 photos ou plus, prises sous plusieurs angles, sont généralement plus consultées.",
+    "translatedAuto": "Traduit automatiquement",
+    "seeOriginal": "Voir l'original",
+    "showingOriginal": "Texte original",
+    "seeTranslation": "Voir la traduction",
+    "buyAt": "L'acheter sur {site}"
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",

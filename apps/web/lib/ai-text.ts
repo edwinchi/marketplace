@@ -50,6 +50,7 @@ export async function callFreeTextModel(prompt: string, maxTokens = 800): Promis
   let res: Response | null = null;
   let lastStatus = 0;
   let networkError = false;
+  let emptyAnswer = false;
   for (const attempt of attempts) {
     // reasoning:{exclude:true} is an OpenRouter-specific extension -- some free models there default
     // to burning the whole token budget on internal "thinking" before ever emitting real content.
@@ -72,10 +73,18 @@ export async function callFreeTextModel(prompt: string, maxTokens = 800): Promis
       networkError = true;
       continue;
     }
-    if (res.ok) break;
+    if (res.ok) {
+      // A free model sometimes answers 200 with no text at all (its "thinking" used the whole
+      // budget): try the next model instead of giving up (found 2026-12-18 translating an ad).
+      const text = contentText(await res.json().catch(() => null));
+      if (text) return { text, error: null };
+      emptyAnswer = true;
+      continue;
+    }
     lastStatus = res.status;
   }
 
+  if (emptyAnswer) return { text: null, error: "Couldn't make sense of that — try again." };
   if (!res || !res.ok) {
     if (!res && networkError) return { text: null, error: "Couldn't reach the AI service. Check your connection and try again." };
     if (lastStatus === 429) return { text: null, error: "AI is busy right now — try again in a moment." };
@@ -83,11 +92,14 @@ export async function callFreeTextModel(prompt: string, maxTokens = 800): Promis
     return { text: null, error: `AI request failed (${lastStatus}). Try again in a moment.` };
   }
 
-  const json = await res.json();
-  const content = json?.choices?.[0]?.message?.content;
-  const text: string =
-    typeof content === "string" ? content : Array.isArray(content) ? content.map((p: { text?: string }) => p?.text ?? "").join("") : "";
-  return { text: text.trim() || null, error: text.trim() ? null : "Couldn't make sense of that — try again." };
+  return { text: null, error: "Couldn't make sense of that — try again." };
+}
+
+// The answer text of an OpenAI-compatible chat response (a string, or a list of text parts).
+function contentText(json: unknown): string {
+  const content = (json as { choices?: { message?: { content?: unknown } }[] } | null)?.choices?.[0]?.message?.content;
+  const text = typeof content === "string" ? content : Array.isArray(content) ? content.map((p: { text?: string }) => p?.text ?? "").join("") : "";
+  return text.trim();
 }
 
 export function parseJsonResponse<T>(text: string): T | null {

@@ -307,7 +307,12 @@
     "uploadTakePhoto": "拍照",
     "uploadChoosePhotos": "选择照片",
     "uploadPhotosUsed": "已使用 {used}/{max} 张照片。拖动照片或使用其上的箭头调整顺序，第一张为封面。",
-    "uploadMorePhotos": "带 4 张或以上、多角度拍摄照片的广告通常浏览量更高。"
+    "uploadMorePhotos": "带 4 张或以上、多角度拍摄照片的广告通常浏览量更高。",
+    "translatedAuto": "自动翻译",
+    "seeOriginal": "查看原文",
+    "showingOriginal": "原文",
+    "seeTranslation": "查看译文",
+    "buyAt": "在 {site} 购买"
   },
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",

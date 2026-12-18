@@ -4,9 +4,12 @@ import { headers } from "next/headers";
 import { recordListingEvent, viewerKey } from "@/lib/listing-events";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
+import { translateListingInto } from "@/lib/listing-auto-translate";
+import { partnerBuyUrl } from "@/lib/partner-sellers";
 import Link from "next/link";
 import { getTranslations, getLocale } from "next-intl/server";
-import { MessageCircle, Globe, Calendar, Fuel, Cog, Gauge, Tag, Phone, Eye, Heart, MapPin, HandCoins } from "lucide-react";
+import { MessageCircle, Globe, Calendar, Fuel, Cog, Gauge, Tag, Phone, Eye, Heart, MapPin, HandCoins, Languages, ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
@@ -67,7 +70,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const id = idFromSlugSegments(slug);
   const supabase = await createClient();
   const [{ data: listing }, locale, { data: firstPhoto }] = await Promise.all([
-    supabase.from("listings").select("title, description").eq("id", id).single(),
+    supabase.from("listings").select("title, description, source_language").eq("id", id).single(),
     getLocale(),
     supabase.from("listing_media").select("storage_key").eq("listing_id", id).order("sort_order").limit(1).maybeSingle(),
   ]);
@@ -75,7 +78,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   // Any saved translation for the visitor's language: fr and nl are made for every ad, the others
   // when someone listens in that language (app/listings/listen-action.ts).
-  const { data: translation } = await supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle();
+  const { data: translation } =
+    locale === listing.source_language
+      ? { data: null }
+      : await supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle();
   const displayTitle = translation?.title ?? listing.title;
   const displayDescription = translation?.description ?? listing.description;
 
@@ -124,10 +130,10 @@ export default async function ListingPage({
   searchParams,
 }: {
   params: Promise<{ slug: string[] }>;
-  searchParams: Promise<{ order?: string; error?: string; bump?: string }>;
+  searchParams: Promise<{ order?: string; error?: string; bump?: string; original?: string }>;
 }) {
   const { slug } = await params;
-  const { order: orderResult, error: paymentError, bump: bumpResult } = await searchParams;
+  const { order: orderResult, error: paymentError, bump: bumpResult, original } = await searchParams;
   const id = idFromSlugSegments(slug);
   const supabase = await createClient();
   const { profile } = await getCurrentUserAndProfileForRender();
@@ -137,7 +143,7 @@ export default async function ListingPage({
   const { data: listing } = await supabase
     .from("listings")
     .select(
-      "id, title, description, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, shipping_cost_minor, offers_allowed, status, seller_id, category_id, location_id, created_at, published_at, boost_rank, view_count, price_check, check_reasons",
+      "id, title, description, source_language, metadata, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, shipping_cost_minor, offers_allowed, status, seller_id, category_id, location_id, created_at, published_at, boost_rank, view_count, price_check, check_reasons",
     )
     .eq("id", id)
     .single();
@@ -218,7 +224,9 @@ export default async function ListingPage({
       // Only fetched for a locale we actually have a listing translation for -- this is what
       // actually delivers "for a wider audience": the translation appears automatically on the
       // listing page itself, not just as a draft the seller has to paste in somewhere.
-      supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle(),
+      locale === listing.source_language
+        ? Promise.resolve({ data: null })
+        : supabase.from("listing_translations").select("title, description").eq("listing_id", id).eq("language_code", locale).maybeSingle(),
     ]);
   const [sellerHasPhone, soldHereCount] = await Promise.all([sellerHasPhonePromise, soldHerePromise]);
 
@@ -239,8 +247,18 @@ export default async function ListingPage({
   const similarChips = await getListingChips(supabase, similarListings.map((l) => l.id), locale, (n) => tDept("chipBedrooms", { count: n }));
   const similarWithChips = similarListings.map((l) => ({ ...l, chips: similarChips.get(l.id) ?? [] }));
 
-  const displayTitle = translation?.title ?? listing.title;
-  const displayDescription = translation?.description ?? listing.description;
+  // Automatic translation (lib/listing-auto-translate.ts): shown with a "See original" link; a
+  // translation identical to the original (the ad was already in this language) isn't labelled.
+  // An ad without one for this language yet (older ads, or the free AI was busy when it was posted)
+  // gets one in the background, ready for the next visitor; the free text models cost nothing.
+  const translated = !!translation && (translation.title !== listing.title || translation.description !== listing.description);
+  const showOriginal = translated && original === "1";
+  if (!translation && locale !== listing.source_language && listing.status === "active") {
+    after(() => translateListingInto(listing.id, listing.title, listing.description, locale).then(() => undefined));
+  }
+  const displayTitle = translated && !showOriginal ? translation!.title : listing.title;
+  const displayDescription = translated && !showOriginal ? translation!.description : listing.description;
+  const buyUrl = partnerBuyUrl(seller?.username, listing.metadata);
 
   const reviewCount = sellerReviews?.length ?? 0;
   const reviewAverage = reviewCount ? (sellerReviews!.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1) : null;
@@ -582,7 +600,30 @@ export default async function ListingPage({
                 <div id="listing-description">
                   <RichDescription text={displayDescription ?? ""} />
                 </div>
+                {translated && (
+                  <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground" data-testid="translation-note">
+                    <Languages className="size-3.5" aria-hidden />
+                    {showOriginal ? t("showingOriginal") : t("translatedAuto")}
+                    <span aria-hidden>·</span>
+                    <Link href={showOriginal ? listingPath : `${listingPath}?original=1`} scroll={false} className="underline underline-offset-2 hover:text-foreground">
+                      {showOriginal ? t("seeTranslation") : t("seeOriginal")}
+                    </Link>
+                  </p>
+                )}
               </section>
+
+              {buyUrl && (
+                <a
+                  href={buyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  data-testid="buy-link"
+                  className={buttonVariants({ size: "lg", className: "w-full gap-2" })}
+                >
+                  <ExternalLink className="size-4" aria-hidden />
+                  {t("buyAt", { site: new URL(buyUrl).hostname.replace(/^www\./, "") })}
+                </a>
+              )}
 
               {!isOwner && (
                 <div className="flex flex-wrap gap-2 border-t pt-4">

@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { callFreeTextModel, parseJsonResponse } from "@/lib/ai-text";
 import { slugPath } from "@/lib/slug";
-import { LISTING_TRANSLATION_TARGETS } from "@/lib/listing-translations";
 
 // Deliberately NOT a "use server" module. Everything exported from a "use server" file becomes a
 // publicly POST-able Server Action endpoint, which is how translateListingForAllVisitors used to be
@@ -58,14 +57,40 @@ export function translationRowsFromParsed(
 // not just ones from paying sellers), not a per-seller productivity perk the way the manual
 // button (app/listings/translate-action.ts) still is. No rate limit either -- this runs once per
 // real create/update (createListing itself is rate-limited), not on a clickable button.
+// Sellers post in their own site language (the post-ad form is translated), so the language is
+// detected rather than assumed: one free AI call names the language the ad is written in and
+// translates it into every other site language. The listing's source_language is set to what was
+// found (the ad page then never shows a "translation" into the language it was written in), and a
+// translation row left over for that language is removed.
+export function buildAutoTranslatePrompt(title: string, description: string) {
+  const exampleShape = { source: "fr", ...Object.fromEntries(SITE_LANGUAGES.map((l) => [l, { title: "title in this language", description: "description in this language" }])) };
+  return `This is a classifieds listing. First work out which language it is written in, as a two-letter ISO 639-1 code ("source"). Then give it in each of these languages: ${SITE_LANGUAGES.map((l) => `"${l}" (${LANGUAGE_NAMES[l]})`).join(", ")}. For the language it is already written in, return the text unchanged. Preserve any markdown formatting ("## " headers, "- " bullet points, **bold**) exactly as structure, translating only the text. Keep brand names, model numbers, sizes and prices as they are. Respond with ONLY a JSON object matching exactly this shape (no markdown fences, no commentary):
+${JSON.stringify(exampleShape)}
+
+Title: ${title}
+Description:
+"""
+${description}
+"""`;
+}
+
 export async function translateListingForAllVisitors(listingId: string, title: string, description: string): Promise<{ error: string | null }> {
   const supabase = await createClient();
-  const { text, error } = await callFreeTextModel(buildTranslationPrompt(title, description, LISTING_TRANSLATION_TARGETS), 3600);
+  const { text, error } = await callFreeTextModel(buildAutoTranslatePrompt(title, description), 6000);
   if (error || !text) return { error: error ?? "Couldn't translate that listing." };
 
-  const parsed = parseJsonResponse<Record<string, { title?: string; description?: string }>>(text);
-  const rows = translationRowsFromParsed(parsed, LISTING_TRANSLATION_TARGETS, listingId);
+  const parsed = parseJsonResponse<{ source?: string } & Record<string, { title?: string; description?: string }>>(text);
+  const source = typeof parsed?.source === "string" ? parsed.source.trim().toLowerCase().slice(0, 2) : "";
+  const targets = SITE_LANGUAGES.filter((l) => l !== source);
+  const rows = translationRowsFromParsed(parsed as Record<string, { title?: string; description?: string }> | null, targets, listingId);
   if (rows.length === 0) return { error: "Couldn't make sense of that translation." };
+
+  if ((SITE_LANGUAGES as readonly string[]).includes(source)) {
+    const service = createServiceClient();
+    const { error: sourceError } = await service.from("listings").update({ source_language: source }).eq("id", listingId);
+    if (sourceError) console.error(`Saving the source language of ${listingId} failed:`, sourceError.message);
+    await service.from("listing_translations").delete().eq("listing_id", listingId).eq("language_code", source);
+  }
 
   const { error: upsertError } = await supabase.from("listing_translations").upsert(rows);
   if (upsertError) return { error: upsertError.message };

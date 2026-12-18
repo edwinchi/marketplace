@@ -307,7 +307,12 @@
     "uploadTakePhoto": "Foto maken",
     "uploadChoosePhotos": "Foto's kiezen",
     "uploadPhotosUsed": "{used}/{max} foto's gebruikt. Sleep een foto of gebruik de pijltjes om de volgorde te wijzigen. De eerste wordt de hoofdfoto.",
-    "uploadMorePhotos": "Advertenties met 4 of meer foto's vanuit verschillende hoeken worden vaker bekeken."
+    "uploadMorePhotos": "Advertenties met 4 of meer foto's vanuit verschillende hoeken worden vaker bekeken.",
+    "translatedAuto": "Automatisch vertaald",
+    "seeOriginal": "Bekijk origineel",
+    "showingOriginal": "Originele tekst",
+    "seeTranslation": "Bekijk vertaling",
+    "buyAt": "Koop het bij {site}"
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",

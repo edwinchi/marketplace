@@ -1,0 +1,18 @@
+// Accounts the owner runs to post ads on behalf of others (owner, 2026-12-18: the official
+// textbook list, posted for the authors). Only their ads may carry an outside "buy here" link
+// (listings.metadata.buy_url, set with the service key): any user can write their own listing's
+// metadata, so a link from anyone else is ignored rather than shown.
+export const PARTNER_SELLER_USERNAMES = new Set(["marketitnow-books"]);
+
+// The buy link of a partner seller's ad, or null. https only.
+export function partnerBuyUrl(sellerUsername: string | null | undefined, metadata: unknown): string | null {
+  if (!sellerUsername || !PARTNER_SELLER_USERNAMES.has(sellerUsername)) return null;
+  const raw = metadata && typeof metadata === "object" ? (metadata as Record<string, unknown>).buy_url : null;
+  if (typeof raw !== "string") return null;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
