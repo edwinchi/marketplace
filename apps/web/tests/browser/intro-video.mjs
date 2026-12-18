@@ -1,7 +1,7 @@
 // The intro video (owner's design): on every full page load (arrival, refresh, language change) it
 // pops up centred, in the page's
 // language (a switched-off language gets English), with sound (or, where the browser blocks sound
-// before any interaction, muted until the first tap), looping until closed, with the site
+// before any interaction, muted until the first tap), playing 3 times and then closing by itself, with the site
 // slightly blurred behind it, above the cookie banner, and with no accessibility violations.
 // Close button, Esc and a click on the blurred page each close it; a refresh brings it back, and
 // changing language brings it back in the new language. Reduced motion gets a play button instead of autoplay; admin
@@ -69,7 +69,7 @@ for (const locale of ["en", "nl", "fr", "ar", "zh"]) {
     if (!shown) { await ctx.close(); continue; }
     const v = await page.locator(`${player} video`).evaluate((el) => ({ src: new URL(el.currentSrc || el.src).pathname, muted: el.muted, loop: el.loop }));
     check(v.src === expected, `${tag}: plays ${expected} (got ${v.src})`);
-    check(v.loop, `${tag}: loops`);
+    check(!v.loop, `${tag}: no endless loop`);
     check(v.muted, `${tag}: browser blocked sound, so it plays muted until the first touch`);
     if (codecs) {
       await page.waitForTimeout(2500);
@@ -96,11 +96,6 @@ for (const locale of ["en", "nl", "fr", "ar", "zh"]) {
     check(violations.length === 0, `${tag}: no serious/critical accessibility issues ${violations.length ? JSON.stringify(violations) : ""}`);
 
     if (size === "desktop") {
-      if (codecs) {
-        // Still playing after the 10-second video would have ended: it loops.
-        await page.waitForTimeout(9000);
-        check(await page.locator(`${player} video`).evaluate((el) => !el.paused && !el.ended), `${tag}: keeps playing past the end (loops)`);
-      }
       await page.mouse.click(cx, cy + box.height / 4); // a tap on the video itself
       check(await page.locator(`${player} video`).evaluate((el) => !el.muted && !el.paused && el.volume === 1), `${tag}: first touch turns the sound on`);
       check(await isOpen(page), `${tag}: tapping the video doesn't close it`);
@@ -134,6 +129,23 @@ for (const locale of ["en", "nl", "fr", "ar", "zh"]) {
   }
 }
 
+if (codecs) {
+  // Left alone, it plays 3 times (10 s each) and closes by itself, showing the page.
+  const { ctx, page } = await open("en", "phone");
+  await page.goto(B + "/", { waitUntil: "load" });
+  check(await waitOpen(page), "auto-close: pops up");
+  await page.waitForTimeout(14000);
+  check(await isOpen(page) && await page.locator(`${player} video`).evaluate((el) => !el.paused), "auto-close: plays again after the first time");
+  await page.waitForTimeout(10000);
+  check(await isOpen(page), "auto-close: still open in the third play");
+  let closed = false;
+  for (let i = 0; i < 30 && !closed; i++) { await page.waitForTimeout(500); closed = !(await isOpen(page)); }
+  check(closed, "auto-close: closes by itself after the third play");
+  check(await page.evaluate(() => getComputedStyle(document.documentElement).overflow) !== "hidden", "auto-close: page scrolls again");
+  await page.waitForTimeout(3000);
+  check(!(await isOpen(page)), "auto-close: doesn't come back on its own");
+  await ctx.close();
+}
 {
   const { ctx, page } = await open("en", "desktop", { reducedMotion: "reduce" });
   await page.goto(B + "/", { waitUntil: "load" });

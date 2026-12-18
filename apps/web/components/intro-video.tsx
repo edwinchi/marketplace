@@ -8,8 +8,8 @@ import { introVideoFor } from "@/lib/intro-video";
 
 // The owner's intro video in the visitor's language (owner's design, 2026-11-07): on every full
 // page load (arriving, refreshing, and changing language, since the language switcher reloads the
-// page) it pops up centred, loops until the visitor closes it, and the site behind it is slightly
-// blurred. Moving between pages inside the site doesn't reopen it (the root layout stays mounted). A native <dialog> opened with showModal(): it sits above everything
+// page) it pops up centred with the site behind it slightly blurred, plays 3 times and then closes
+// by itself, so the visitor lands on the page (owner, 2026-12-18: not everyone likes AI video). Moving between pages inside the site doesn't reopen it (the root layout stays mounted). A native <dialog> opened with showModal(): it sits above everything
 // (cookie banner included), keeps keyboard focus inside, and Esc closes it; so do the close
 // button and a click on the blurred page.
 //
@@ -19,6 +19,8 @@ import { introVideoFor } from "@/lib/intro-video";
 // ask for reduced motion or data saving get the poster and a play button instead of autoplay.
 // Not shown on admin pages, nor to automated browsers (navigator.webdriver: test robots, which it
 // would block on every page load; tests/browser/intro-video.mjs turns that flag off to test it).
+
+const PLAYS = 3;
 
 export function IntroVideo() {
   const t = useTranslations("IntroVideo");
@@ -32,6 +34,7 @@ export function IntroVideo() {
   const [autoplay, setAutoplay] = useState(true);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const playsRef = useRef(0); // finished plays; it closes after PLAYS
   // Not on admin pages, nor on /tiktok (those visitors have just watched it on TikTok).
   const excluded = pathname.startsWith("/admin") || pathname.startsWith("/tiktok") || (typeof navigator !== "undefined" && navigator.webdriver === true);
 
@@ -142,13 +145,20 @@ export function IntroVideo() {
           ref={videoRef}
           src={video}
           poster={poster}
-          loop
           playsInline
           preload={autoplay ? "auto" : "none"}
           aria-label={t("label")}
           className="size-full object-cover"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
+          onEnded={(e) => {
+            playsRef.current += 1;
+            if (playsRef.current >= PLAYS) return finish();
+            const v = e.currentTarget;
+            v.currentTime = 0;
+            v.play().catch(() => setPlaying(false));
+          }}
+          onError={finish}
         />
         {!playing && (
           <button
