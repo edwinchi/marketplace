@@ -395,7 +395,7 @@ export default async function HomePage({
             <Button type="submit" className="sm:px-6 transition-transform duration-150 hover:-translate-y-0.5">{t("search")}</Button>
           </form>
 
-          <DepartmentQuickNav className="md:hidden" departments={sidebarDepartments} />
+          <DepartmentQuickNav className="md:hidden" departments={sidebarDepartments} autoScroll />
         </div>
       </div>
 
