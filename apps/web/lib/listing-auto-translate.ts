@@ -13,10 +13,15 @@ import { slugPath } from "@/lib/slug";
 const LANGUAGE_NAMES: Record<string, string> = { fr: "French", nl: "Dutch", en: "English", ar: "Arabic", zh: "Simplified Chinese" };
 export const SITE_LANGUAGES = ["en", "nl", "fr", "ar", "zh"] as const;
 
+// Names a buyer has to find exactly as printed stay untranslated (found 2026-12-18: the textbook
+// "A Pen Kills" became "Un stylo tue" and "Form 2" became "Classe de 4e" in French ad titles).
+const KEEP_NAMES =
+  "Never translate names: keep titles of books, films, music and courses, school class names (such as Form 1 or Lower Sixth), brand names, model names and numbers, sizes and prices exactly as written, including when they appear in the title.";
+
 export function buildTranslationPrompt(title: string, description: string, targets: readonly string[]) {
   const langList = targets.map((l) => `"${l}" (${LANGUAGE_NAMES[l]})`).join(" and ");
   const exampleShape = Object.fromEntries(targets.map((l) => [l, { title: "translated title", description: "translated description" }]));
-  return `Translate the following classifieds listing into ${langList}. Preserve any markdown formatting ("## " headers, "- " bullet points) exactly as structure, translating only the text. Respond with ONLY a JSON object keyed by language code, matching exactly this shape (no markdown fences, no commentary):
+  return `Translate the following classifieds listing into ${langList}. Preserve any markdown formatting ("## " headers, "- " bullet points) exactly as structure, translating only the text. ${KEEP_NAMES} Respond with ONLY a JSON object keyed by language code, matching exactly this shape (no markdown fences, no commentary):
 ${JSON.stringify(exampleShape)}
 
 Title: ${title}
@@ -64,7 +69,7 @@ export function translationRowsFromParsed(
 // translation row left over for that language is removed.
 export function buildAutoTranslatePrompt(title: string, description: string) {
   const exampleShape = { source: "fr", ...Object.fromEntries(SITE_LANGUAGES.map((l) => [l, { title: "title in this language", description: "description in this language" }])) };
-  return `This is a classifieds listing. First work out which language it is written in, as a two-letter ISO 639-1 code ("source"). Then give it in each of these languages: ${SITE_LANGUAGES.map((l) => `"${l}" (${LANGUAGE_NAMES[l]})`).join(", ")}. For the language it is already written in, return the text unchanged. Preserve any markdown formatting ("## " headers, "- " bullet points, **bold**) exactly as structure, translating only the text. Keep brand names, model numbers, sizes and prices as they are. Respond with ONLY a JSON object matching exactly this shape (no markdown fences, no commentary):
+  return `This is a classifieds listing. First work out which language it is written in, as a two-letter ISO 639-1 code ("source"). Then give it in each of these languages: ${SITE_LANGUAGES.map((l) => `"${l}" (${LANGUAGE_NAMES[l]})`).join(", ")}. For the language it is already written in, return the text unchanged. Preserve any markdown formatting ("## " headers, "- " bullet points, **bold**) exactly as structure, translating only the text. ${KEEP_NAMES} Respond with ONLY a JSON object matching exactly this shape (no markdown fences, no commentary):
 ${JSON.stringify(exampleShape)}
 
 Title: ${title}
