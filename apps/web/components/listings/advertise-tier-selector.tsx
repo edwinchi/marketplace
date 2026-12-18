@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
 // Plus/Premium are real now -- platform-charged (no Stripe Connect transfer, same non-transfer
 // pattern as the ad-bump/Business-subscription fees), applied via a Stripe Checkout redirect after
@@ -9,8 +10,8 @@ import { useState } from "react";
 // just copy: every buyer-facing browse/search query orders by listings.boost_rank first
 // (0=free/1=plus/2=premium), then recency -- see categories/[...slug]/page.tsx, cities/[city]/
 // page.tsx, lib/cars-landing.ts.
-function formatCents(cents: number) {
-  return `€${(cents / 100).toFixed(2)}`;
+function formatCents(cents: number, locale: string) {
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(cents / 100);
 }
 
 export function AdvertiseTierSelector({
@@ -25,17 +26,19 @@ export function AdvertiseTierSelector({
   // already paid for Plus/Premium.
   initialTier?: "free" | "plus" | "premium";
 }) {
+  const t = useTranslations("PostAdForm");
+  const locale = useLocale();
   const [selected, setSelected] = useState<"free" | "plus" | "premium">(initialTier);
 
   const TIERS = [
-    { id: "free" as const, name: "Free", priceCents: 0, blurb: "Standard visibility", features: ["Listed for 4 weeks"] },
-    { id: "plus" as const, name: "Plus", priceCents: plusPriceCents, blurb: "Higher visibility", features: ["Listed for 4 weeks", "Shown more often"] },
+    { id: "free" as const, name: t("tierFree"), priceCents: 0, blurb: t("blurbFree"), features: [t("listed4Weeks")] },
+    { id: "plus" as const, name: t("tierPlus"), priceCents: plusPriceCents, blurb: t("blurbPlus"), features: [t("listed4Weeks"), t("shownMore")] },
     {
       id: "premium" as const,
-      name: "Premium",
+      name: t("tierPremium"),
       priceCents: premiumPriceCents,
-      blurb: "Maximum visibility",
-      features: ["Listed for 4 weeks", "Shown most often"],
+      blurb: t("blurbPremium"),
+      features: [t("listed4Weeks"), t("shownMost")],
     },
   ];
 
@@ -56,7 +59,7 @@ export function AdvertiseTierSelector({
               className="sr-only"
             />
             <span className="font-semibold">
-              {tier.name} · {formatCents(tier.priceCents)}
+              {tier.name} · {formatCents(tier.priceCents, locale)}
             </span>
             <span className="text-muted-foreground">{tier.blurb}</span>
             <ul className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
@@ -68,7 +71,7 @@ export function AdvertiseTierSelector({
         ))}
       </div>
       <div className="mt-4 flex items-center justify-between border-t pt-4">
-        <span className="text-lg font-semibold">Total: {formatCents(TIERS.find((t) => t.id === selected)?.priceCents ?? 0)}</span>
+        <span className="text-lg font-semibold">{t("total", { amount: formatCents(TIERS.find((x) => x.id === selected)?.priceCents ?? 0, locale) })}</span>
       </div>
     </div>
   );

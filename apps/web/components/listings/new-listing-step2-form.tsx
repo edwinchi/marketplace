@@ -2,6 +2,7 @@
 
 import { useActionState, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ShieldCheck,
   ChevronRight,
@@ -41,6 +42,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PriceTypeSelect } from "@/components/listings/price-type-select";
 import { PriceRangeHint } from "@/components/listings/price-range-hint";
 import { priceTypeHasAmount, type PriceType } from "@/lib/price-types";
+import { useRegionName } from "@/lib/use-region-name";
 
 type Props = {
   categoryId: string;
@@ -84,6 +86,10 @@ function SectionHeading({ icon: Icon, children }: { icon: React.ComponentType<{ 
 
 export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = true, slideshow = false, title, defaultCountry, attributes, action, seller, initialUsesLeft, unlimited, plusPriceCents, premiumPriceCents }: Props) {
   const [state, formAction, pending] = useActionState(action, { error: null } as ListingFormState);
+  // Every text on this step is in the seller's site language (PostAdForm in messages/*.json).
+  const t = useTranslations("PostAdForm");
+  const locale = useLocale();
+  const regionName = useRegionName(locale);
   const titleRef = useRef<HTMLInputElement>(null);
 
   // Picks up the AI-assist draft (if step 1's photo analysis produced one for this exact
@@ -156,7 +162,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
         ? await searchVehicleByKba(plateInput, plateCountry)
         : await searchVehicleByPlate(plateInput, plateCountry);
       if (error || !data) {
-        setPlateError(error ?? "Couldn't look up that plate.");
+        setPlateError(error ?? t("plateFailed"));
         return;
       }
       if (titleRef.current && !titleRef.current.value.trim()) {
@@ -189,7 +195,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
         const { data, error, usesLeft: left } = await analyzeListingPhoto([image]);
         setUsesLeft(left);
         if (error || !data) {
-          setAnalyzeError(error ?? "Couldn't analyze that photo.");
+          setAnalyzeError(error ?? t("analyzeFailed"));
           return;
         }
         if (titleRef.current) titleRef.current.value = data.title;
@@ -204,7 +210,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
         // with unrelated option ids) getting a wrong default with no visible error.
         if (data.categoryId === categoryId && data.attributes) setAttributeDefaults(data.attributes);
       } catch {
-        setAnalyzeError("Couldn't analyze that photo — try again.");
+        setAnalyzeError(t("analyzeRetry"));
       } finally {
         analyzeInFlight.current = false;
       }
@@ -220,7 +226,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
 
       <div className={`flex items-start justify-between gap-4 ${card} bg-primary/5`}>
         <div className="min-w-0">
-          <p className="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Chosen category</p>
+          <p className="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("chosenCategory")}</p>
           <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm font-medium">
             {categoryPath.map((name, i) => (
               <span key={i} className="flex items-center gap-1">
@@ -230,7 +236,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
             ))}
           </div>
           <Link href="/listings/new" className="mt-1 inline-block text-xs text-muted-foreground underline hover:text-foreground">
-            Change
+            {t("change")}
           </Link>
         </div>
         <Button
@@ -241,18 +247,14 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
           className="shrink-0 gap-1.5 text-xs whitespace-nowrap"
         >
           <CheckCircle2 className="size-4" />
-          Post your free ad
+          {t("postFree")}
         </Button>
       </div>
 
       <section className={card}>
-        <SectionHeading icon={Camera}>Photos (optional, but listings with photos sell faster)</SectionHeading>
+        <SectionHeading icon={Camera}>{t("photos")}</SectionHeading>
         {slideshow && (
-          <p className="mb-3 rounded-md bg-[#e89818]/10 p-3 text-sm">
-            Your photos play as a slideshow on the ad, one page after another. Add the poster first, then
-            the programme pages in order; each page is shown whole, and the first photo is the preview when
-            the ad is shared.
-          </p>
+          <p className="mb-3 rounded-md bg-[#e89818]/10 p-3 text-sm">{t("slideshow")}</p>
         )}
         <PhotoUpload initialFiles={draftPhotoFiles} onFilesChange={handlePhotosChange} />
 
@@ -264,7 +266,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
               onChange={(e) => setUseAi(e.target.checked)}
               className="size-3.5"
             />
-            Use AI to help write the title &amp; description (optional — saves you the typing)
+            {t("useAi")}
           </label>
           {useAi && (
             <div className="flex items-start gap-3">
@@ -277,26 +279,30 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
                 className="shrink-0 gap-1.5"
               >
                 <Sparkles className="size-4 text-primary-ink" />
-                {analyzing ? "Analyzing…" : "Fill in title & description with AI"}
+                {analyzing ? t("analyzing") : t("fillWithAi")}
               </Button>
               <div className="pt-1 text-xs text-muted-foreground">
-                {analyzing && "Looking at your cover photo…"}
+                {analyzing && t("lookingAtCover")}
                 {!analyzing && analyzeError && <span className="text-destructive">{analyzeError}</span>}
-                {!analyzing && !analyzeError && currentPhotos.length === 0 && "Add a photo first, then let AI draft the title and description for you."}
-                {!analyzing && !analyzeError && currentPhotos.length > 0 && "Uses your cover photo (the first one above)."}
+                {!analyzing && !analyzeError && currentPhotos.length === 0 && t("addPhotoFirst")}
+                {!analyzing && !analyzeError && currentPhotos.length > 0 && t("usesCover")}
                 {categoryMismatch && (
                   <p className="mt-1">
-                    This might fit better under <span className="font-medium text-foreground">{categoryMismatch}</span> —{" "}
-                    <Link href="/listings/new" className="underline">change category</Link>.
+                    {t.rich("mismatch", {
+                      category: categoryMismatch,
+                      b: (c) => <span className="font-medium text-foreground">{c}</span>,
+                      link: (c) => <Link href="/listings/new" className="underline">{c}</Link>,
+                    })}
                   </p>
                 )}
                 {usesLeft === 0 ? (
                   <p className="mt-1 text-amber-600">
-                    That was your last free AI use —{" "}
-                    <Link href="/my-account/ai-features" className="underline underline-offset-2">upgrade for more</Link>.
+                    {t.rich("lastFreeUse", {
+                      link: (c) => <Link href="/my-account/ai-features" className="underline underline-offset-2">{c}</Link>,
+                    })}
                   </p>
                 ) : usesLeft !== null && usesLeft <= 2 ? (
-                  <p className="mt-1">{usesLeft} free AI {usesLeft === 1 ? "use" : "uses"} left.</p>
+                  <p className="mt-1">{t("usesLeft", { count: usesLeft })}</p>
                 ) : null}
               </div>
             </div>
@@ -306,12 +312,8 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
 
       {isCarCategory && (
         <section className={card}>
-          <SectionHeading icon={Car}>Have the plate number?</SectionHeading>
-          <p className="-mt-2 mb-3 text-sm text-muted-foreground">
-            Looks up the official vehicle registry and fills in the title, make, model, colour, fuel type, body
-            type, emission class, and every technical spec it has on file — coverage expands over time, real
-            data only.
-          </p>
+          <SectionHeading icon={Car}>{t("plateHeading")}</SectionHeading>
+          <p className="-mt-2 mb-3 text-sm text-muted-foreground">{t("plateIntro")}</p>
           <div className="flex flex-wrap gap-2">
             <Select
               value={plateCountry}
@@ -323,13 +325,12 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
               }}
             >
               <SelectTrigger className="w-40">
-                <SelectValue>{(v: string | null) => VEHICLE_REGISTRY_COUNTRIES.find((c) => c.code === v)?.name}</SelectValue>
+                <SelectValue>{(v: string | null) => { const c = VEHICLE_REGISTRY_COUNTRIES.find((x) => x.code === v); return c ? regionName(c.code, c.name) : null; }}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {VEHICLE_REGISTRY_COUNTRIES.map((c) => (
                   <SelectItem key={c.code} value={c.code}>
-                    {c.name}
-                    {!c.available && " (soon)"}
+                    {c.available ? regionName(c.code, c.name) : t("plateSoon", { country: regionName(c.code, c.name) })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -344,35 +345,32 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
             />
             <Button type="button" variant="outline" onClick={handlePlateSearch} disabled={plateSearching || !plateInput.trim()} className="gap-1.5">
               <Search className="size-4" />
-              {plateSearching ? "Looking up…" : "Look up"}
+              {plateSearching ? t("lookingUp") : t("lookUp")}
             </Button>
           </div>
           {isPlateCountryKbaBased && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Germany doesn&apos;t allow plate lookups — enter the HSN/TSN vehicle-type key number from your
-              Fahrzeugschein instead.
-            </p>
+            <p className="mt-2 text-xs text-muted-foreground">{t("kbaHint")}</p>
           )}
           {plateError && <p className="mt-2 text-sm text-destructive">{plateError}</p>}
           {attributeDefaults && !plateError && (
-            <p className="mt-2 text-sm text-brand-green">Filled in below — review before continuing.</p>
+            <p className="mt-2 text-sm text-brand-green">{t("filledIn")}</p>
           )}
         </section>
       )}
 
       <section className={`${card} flex flex-col gap-4`}>
-        <SectionHeading icon={FileText}>Details</SectionHeading>
+        <SectionHeading icon={FileText}>{t("details")}</SectionHeading>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="title">Title</Label>
+          <Label htmlFor="title">{t("title")}</Label>
           <Input ref={titleRef} id="title" name="title" required maxLength={160} defaultValue={title} />
         </div>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{t("description")}</Label>
             {aiAssisted && draftDescription && (
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Sparkles className="size-3 text-primary-ink" />
-                AI-generated — please review
+                {t("aiReview")}
               </span>
             )}
           </div>
@@ -391,7 +389,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
             className="text-base leading-relaxed md:text-base"
           />
           {analyzing && (
-            <p className="text-xs text-muted-foreground">Description is locked while AI writes a draft — it&apos;ll unlock in a few seconds.</p>
+            <p className="text-xs text-muted-foreground">{t("descLocked")}</p>
           )}
         </div>
       </section>
@@ -401,7 +399,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
       </div>}
 
       {showDelivery && <section className={card}>
-        <SectionHeading icon={Truck}>Delivery</SectionHeading>
+        <SectionHeading icon={Truck}>{t("delivery")}</SectionHeading>
         <DeliveryOptions currencyCode={currencyCode} />
         {/* Direct Buy (app/listings/payment-actions.ts) is real and live -- a buyer-paid
             protection fee via Stripe Connect, Terms of Service §6 -- but it's not a fund hold, and
@@ -411,25 +409,27 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
             specific listing. */}
         <p className="mt-3 flex items-start gap-2 rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-          Buyers can pay securely in-app with Direct Buy (once you&apos;ve set up payouts via{" "}
-          <Link href="/my-account/payments/enable" className="underline">Enable payments</Link>).
-          See our <Link href="/safety" className="underline">Safety Center</Link> for tips on
-          trading safely either way.
+          <span>
+            {t.rich("directBuy", {
+              pay: (c) => <Link href="/my-account/payments/enable" className="underline">{c}</Link>,
+              safety: (c) => <Link href="/safety" className="underline">{c}</Link>,
+            })}
+          </span>
         </p>
       </section>}
 
       <section className={card}>
-        <SectionHeading icon={Tag}>Price</SectionHeading>
+        <SectionHeading icon={Tag}>{t("price")}</SectionHeading>
         <PriceTypeSelect value={priceType} onChange={setPriceType} />
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {priceTypeHasAmount(priceType) && (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="price">{priceType === "bidding" ? "Asking price (bids from)" : "Price"}</Label>
+              <Label htmlFor="price">{priceType === "bidding" ? t("askingPrice") : t("price")}</Label>
               <Input id="price" name="price" type="number" min="0.01" step="0.01" required />
             </div>
           )}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="currency_code">Currency</Label>
+            <Label htmlFor="currency_code">{t("currency")}</Label>
             <Select name="currency_code" value={currencyCode} onValueChange={(v) => v && setCurrencyCode(v as CurrencyCode)}>
               <SelectTrigger id="currency_code" className="w-full">
                 <SelectValue>{currencyCode}</SelectValue>
@@ -447,40 +447,40 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
         {priceTypeHasAmount(priceType) && <PriceRangeHint categoryId={categoryId} currencyCode={currencyCode} />}
         <label className="mt-3 flex items-center gap-2 text-sm">
           <input type="checkbox" name="offers_allowed" defaultChecked />
-          Allow buyers to make offers
+          {t("allowOffers")}
         </label>
       </section>
 
       <section className={card}>
-        <SectionHeading icon={UserRound}>Contact details</SectionHeading>
-        <p className="text-sm text-muted-foreground">Buyers will see you as</p>
+        <SectionHeading icon={UserRound}>{t("contact")}</SectionHeading>
+        <p className="text-sm text-muted-foreground">{t("seenAs")}</p>
         <p className="text-sm font-medium">{seller.name}</p>
-        <p className="mt-2 text-sm text-muted-foreground">Your email (not shown publicly)</p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("yourEmail")}</p>
         <p className="text-sm font-medium">{seller.email}</p>
         <div className="mt-4 flex flex-col gap-1.5">
-          <Label htmlFor="website_url">Website (optional)</Label>
+          <Label htmlFor="website_url">{t("website")}</Label>
           <Input id="website_url" name="website_url" type="text" placeholder="yourshop.com" defaultValue={seller.websiteUrl ?? ""} />
-          <p className="text-xs text-muted-foreground">Shown as a &quot;Visit website&quot; link on all of your listings, not just this one.</p>
+          <p className="text-xs text-muted-foreground">{t("websiteHint")}</p>
         </div>
       </section>
 
       <section className={card}>
-        <SectionHeading icon={MapPin}>Location</SectionHeading>
+        <SectionHeading icon={MapPin}>{t("location")}</SectionHeading>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="city">City</Label>
+            <Label htmlFor="city">{t("city")}</Label>
             <Input id="city" name="city" required />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="country_code">Country</Label>
+            <Label htmlFor="country_code">{t("country")}</Label>
             <Select name="country_code" value={countryCode} onValueChange={(v) => v && setCountryCode(v)}>
               <SelectTrigger id="country_code" className="w-full">
-                <SelectValue>{(value: string | null) => ANCHOR_COUNTRIES.find((c) => c.code === value)?.name}</SelectValue>
+                <SelectValue>{(value: string | null) => { const c = ANCHOR_COUNTRIES.find((x) => x.code === value); return c ? regionName(c.code, c.name) : null; }}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {ANCHOR_COUNTRIES.map((c) => (
                   <SelectItem key={c.code} value={c.code}>
-                    {c.name}
+                    {regionName(c.code, c.name)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -488,14 +488,14 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
           </div>
         </div>
         <div className="mt-4 flex flex-col gap-1.5 sm:w-1/2 sm:pr-2">
-          <Label htmlFor="postal_code">Postal code (optional)</Label>
+          <Label htmlFor="postal_code">{t("postal")}</Label>
           <Input id="postal_code" name="postal_code" />
         </div>
       </section>
 
       <section className={card}>
-        <SectionHeading icon={Megaphone}>How do you want to advertise?</SectionHeading>
-        <p className="mb-3 -mt-2 text-sm text-muted-foreground">Choose a plan that fits your selling needs.</p>
+        <SectionHeading icon={Megaphone}>{t("advertise")}</SectionHeading>
+        <p className="mb-3 -mt-2 text-sm text-muted-foreground">{t("advertiseIntro")}</p>
         <AdvertiseTierSelector plusPriceCents={plusPriceCents} premiumPriceCents={premiumPriceCents} />
       </section>
 
@@ -509,7 +509,7 @@ export function NewListingStep2Form({ categoryId, categoryPath, showDelivery = t
 
       {state.error && <p className="text-sm text-destructive">{state.error}</p>}
       <Button type="submit" disabled={pending} size="lg">
-        {pending ? "Publishing…" : "Post your ad"}
+        {pending ? t("publishing") : t("postAd")}
       </Button>
     </form>
   );

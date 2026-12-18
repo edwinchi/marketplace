@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 type Choice = "both" | "pickup" | "delivery";
 
-const OPTIONS: { value: Choice; label: string }[] = [
-  { value: "both", label: "Pickup or shipping" },
-  { value: "pickup", label: "Pickup only" },
-  { value: "delivery", label: "Shipping only" },
+const OPTIONS: { value: Choice; label: "pickupOrShipping" | "pickupOnly" | "shippingOnly" }[] = [
+  { value: "both", label: "pickupOrShipping" },
+  { value: "pickup", label: "pickupOnly" },
+  { value: "delivery", label: "shippingOnly" },
 ];
 
 // Renders as one 3-way choice (matching the reference) but submits the same two booleans the
@@ -22,6 +23,7 @@ const OPTIONS: { value: Choice; label: string }[] = [
 // documented as out of scope (agents.md Phase 3). Just a plain shipping cost the seller sets
 // themselves, same as the reference's own "Verzendkosten" amount field.
 export function DeliveryOptions({ currencyCode, defaultShippingCost }: { currencyCode: string; defaultShippingCost?: string }) {
+  const t = useTranslations("PostAdForm");
   const [choice, setChoice] = useState<Choice>("both");
   const shipsFromHere = choice === "both" || choice === "delivery";
 
@@ -37,7 +39,7 @@ export function DeliveryOptions({ currencyCode, defaultShippingCost }: { currenc
             )}
           >
             <input type="radio" name="delivery_choice" checked={choice === opt.value} onChange={() => setChoice(opt.value)} />
-            {opt.label}
+            {t(opt.label)}
           </label>
         ))}
       </div>
@@ -45,7 +47,7 @@ export function DeliveryOptions({ currencyCode, defaultShippingCost }: { currenc
       <input type="hidden" name="delivery_available" value={shipsFromHere ? "on" : ""} />
       {shipsFromHere && (
         <div className="mt-3 flex flex-col gap-1.5">
-          <Label htmlFor="shipping_cost">Shipping cost ({currencyCode})</Label>
+          <Label htmlFor="shipping_cost">{t("shippingCost", { currency: currencyCode })}</Label>
           <Input
             id="shipping_cost"
             name="shipping_cost"
@@ -56,7 +58,7 @@ export function DeliveryOptions({ currencyCode, defaultShippingCost }: { currenc
             defaultValue={defaultShippingCost}
             className="sm:w-40"
           />
-          <p className="text-xs text-muted-foreground">Leave blank or 0 for free shipping.</p>
+          <p className="text-xs text-muted-foreground">{t("freeShippingHint")}</p>
         </div>
       )}
     </div>

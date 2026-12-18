@@ -7,6 +7,7 @@ import { getAiUsageStatus } from "@/app/listings/new/analyze-photo-action";
 import { canUseSellerProAi } from "@/lib/seller-pro";
 import { resolveMediaUrl } from "@/lib/media";
 import { ListingForm } from "@/components/listing-form";
+import { EnglishFormMessages } from "@/components/english-form-messages";
 import { LISTING_TRANSLATION_TARGETS } from "@/lib/listing-translations";
 import { slugPath } from "@/lib/slug";
 import { getNumericSetting } from "@/lib/numeric-settings";
@@ -77,6 +78,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-semibold">Edit listing</h1>
       {/* Location is set at creation only for v1 — editing it isn't wired up yet. */}
+      <EnglishFormMessages namespaces={["PostAdForm"]}>
       <ListingForm
         categoryOptions={categoryOptions}
         attributesByCategory={attributesByCategory}
@@ -102,6 +104,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
           websiteUrl: profile.website_url,
         }}
       />
+      </EnglishFormMessages>
     </div>
   );
 }

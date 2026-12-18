@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { AttributeDef } from "@/lib/categories";
 import type { AttributeGroup } from "@/lib/car-attribute-groups";
 import { AttributeField, attributeFieldName } from "@/components/listing-attribute-field";
@@ -36,6 +37,10 @@ export function CharacteristicsSection({
   // category keeps the original flat list.
   groups?: AttributeGroup[];
 }) {
+  const t = useTranslations("PostAdForm");
+  // The car tab names (lib/car-attribute-groups.ts) in the site language.
+  const GROUP_KEYS: Record<string, "groupBasics" | "groupTechnical" | "groupEnvironment" | "groupOptions"> = { Basics: "groupBasics", Technical: "groupTechnical", Environment: "groupEnvironment", Options: "groupOptions" };
+  const groupName = (label: string) => (label === "Other" ? t("groupOther") : GROUP_KEYS[label] ? t(GROUP_KEYS[label]) : label);
   // defaultValues fills fields via the DOM's own defaultValue/defaultChecked, which never fires a
   // change event -- without this, a plate lookup that fills in a dozen fields at once would still
   // show "0/23 filled" until the seller edited something themselves. Applied at mount and again
@@ -99,12 +104,12 @@ export function CharacteristicsSection({
   return (
     <section>
       <div className="mb-3 flex items-start justify-between gap-4">
-        <h2 className="text-lg font-semibold">Characteristics</h2>
+        <h2 className="text-lg font-semibold">{t("characteristics")}</h2>
         {total > 0 && (
           <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
             <Sparkles className="size-3.5 text-primary-ink" />
             <div className="flex flex-col items-end gap-1">
-              <span>Fill these in to sell faster</span>
+              <span>{t("fillToSell")}</span>
               <div className="flex items-center gap-2">
                 <div className="h-1.5 w-24 overflow-hidden rounded-full bg-muted">
                   <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
@@ -126,7 +131,7 @@ export function CharacteristicsSection({
             <TabsList>
               {resolvedGroups.map((g) => (
                 <TabsTrigger key={g.label} value={g.label}>
-                  {g.label}
+                  {groupName(g.label)}
                 </TabsTrigger>
               ))}
             </TabsList>

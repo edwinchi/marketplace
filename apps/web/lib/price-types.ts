@@ -6,15 +6,7 @@
 export const PRICE_TYPES = ["fixed", "bidding", "free", "swap", "see_description", "on_request"] as const;
 export type PriceType = (typeof PRICE_TYPES)[number];
 
-// Seller-facing labels for the posting/edit forms (those forms aren't localized yet).
-export const PRICE_TYPE_FORM_LABELS: Record<PriceType, string> = {
-  fixed: "Fixed price",
-  bidding: "Accepting offers",
-  free: "Free",
-  swap: "Swap",
-  see_description: "See description",
-  on_request: "Price on request",
-};
+// Seller-facing labels for the posting/edit forms: PostAdForm.pt_<type> in messages/*.json.
 
 // Buyer-facing label shown INSTEAD of an amount -- keys in the "Listing" message namespace.
 export const PRICE_TYPE_DISPLAY_KEYS = {

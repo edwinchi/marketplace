@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import type { AttributeDef } from "@/lib/categories";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +28,8 @@ export function attributeFieldName(attr: AttributeDef) {
 // stable_key/label — matches what SelectItem's own value is set to below. For a multi_select, pass
 // an array of already-selected option ids instead of a single string.
 export function AttributeField({ attr, defaultValue }: { attr: AttributeDef; defaultValue?: string | string[] }) {
+  const t = useTranslations("PostAdForm");
+  const locale = useLocale();
   const name = attributeFieldName(attr);
   const label = `${attr.label}${attr.unitCode ? ` (${attr.unitCode})` : ""}`;
 
@@ -67,7 +70,7 @@ export function AttributeField({ attr, defaultValue }: { attr: AttributeDef; def
         <Label htmlFor={name}>{label}</Label>
         <Select name={name} defaultValue={Array.isArray(defaultValue) ? undefined : defaultValue}>
           <SelectTrigger id={name} className="w-full">
-            <SelectValue placeholder={`Select ${attr.label.toLowerCase()}`}>
+            <SelectValue placeholder={t("selectField", { field: attr.label.toLocaleLowerCase(locale) })}>
               {(value: string | null) => attr.options.find((o) => o.id === value)?.label}
             </SelectValue>
           </SelectTrigger>

@@ -10,6 +10,8 @@ import { createListing } from "@/app/listings/actions";
 import { getAiUsageStatus } from "@/app/listings/new/analyze-photo-action";
 import { getNumericSetting } from "@/lib/numeric-settings";
 import { NewListingStep2Form } from "@/components/listings/new-listing-step2-form";
+import { RouteMessages } from "@/components/route-messages";
+import { getTranslations } from "next-intl/server";
 
 export default async function NewListingDetailsPage({
   searchParams,
@@ -27,6 +29,7 @@ export default async function NewListingDetailsPage({
   }
   if (!title || !category) redirect("/listings/new");
 
+  const t = await getTranslations("PostAd");
   const [{ categoryOptions, attributesByCategory }, categoryPath, aiUsage, plusPriceCents, premiumPriceCents] = await Promise.all([
     getCategoriesAndAttributes(),
     getCategoryPath(category),
@@ -47,8 +50,9 @@ export default async function NewListingDetailsPage({
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
-      <h1 className="mb-6 text-center text-2xl font-semibold">Post an ad</h1>
-      <NewListingStep2Form
+      <h1 className="mb-6 text-center text-2xl font-semibold">{t("title")}</h1>
+      <RouteMessages namespaces={["PostAdForm"]}>
+        <NewListingStep2Form
         categoryId={category}
         categoryPath={categoryPath.map((n) => n.name)}
         showDelivery={deliveryApplies(categoryPath)}
@@ -63,6 +67,7 @@ export default async function NewListingDetailsPage({
         plusPriceCents={plusPriceCents}
         premiumPriceCents={premiumPriceCents}
       />
+      </RouteMessages>
     </div>
   );
 }

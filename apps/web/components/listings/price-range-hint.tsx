@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { suggestPrice, type PriceSuggestion } from "@/app/listings/price-suggestion-action";
 import { formatPrice } from "@/lib/money";
 
@@ -8,6 +9,8 @@ import { formatPrice } from "@/lib/money";
 // field while posting. A database query, never an AI guess (app/listings/price-suggestion-action.ts).
 // Shows nothing when there are too few similar ads or the seller's plan doesn't include it.
 export function PriceRangeHint({ categoryId, currencyCode }: { categoryId: string; currencyCode: string }) {
+  const t = useTranslations("PostAdForm");
+  const locale = useLocale();
   const [range, setRange] = useState<{ key: string; value: PriceSuggestion } | null>(null);
   const key = `${categoryId}:${currencyCode}`;
 
@@ -27,8 +30,12 @@ export function PriceRangeHint({ categoryId, currencyCode }: { categoryId: strin
   const r = range.value;
   return (
     <p className="mt-2 text-xs text-muted-foreground" data-testid="price-range-hint">
-      Similar ads here: {formatPrice(r.minMinor, r.currencyCode, "en", false)}–{formatPrice(r.maxMinor, r.currencyCode, "en", false)}, middle price{" "}
-      {formatPrice(r.medianMinor, r.currencyCode, "en", false)} (from {r.count} ads).
+      {t("similarAds", {
+        min: formatPrice(r.minMinor, r.currencyCode, locale, false),
+        max: formatPrice(r.maxMinor, r.currencyCode, locale, false),
+        median: formatPrice(r.medianMinor, r.currencyCode, locale, false),
+        count: r.count,
+      })}
     </p>
   );
 }

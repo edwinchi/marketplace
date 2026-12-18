@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState, useTransition } from "react";
 import { Sparkles, Lock } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { AttributeDef, CategoryOption } from "@/lib/categories";
 import { ANCHOR_COUNTRIES } from "@/lib/countries";
 import type { ListingFormState } from "@/app/listings/actions";
@@ -84,6 +85,8 @@ export function ListingForm({
   initialTier,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, { error: null } as ListingFormState);
+  // Shared field labels; the edit page wraps this form in English texts (EnglishFormMessages).
+  const t = useTranslations("PostAdForm");
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? "");
   // Currency is an explicit, independently editable choice (see createListing/updateListing in
   // app/listings/actions.ts) -- defaults to the listing's current currency, but a seller can change
@@ -253,13 +256,13 @@ export function ListingForm({
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="title">Title</Label>
+        <Label htmlFor="title">{t("title")}</Label>
         <Input ref={titleRef} id="title" name="title" required maxLength={160} defaultValue={initial?.title} />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="description">Description</Label>
+          <Label htmlFor="description">{t("description")}</Label>
           {aiDescription && (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <Sparkles className="size-3 text-primary-ink" />
@@ -339,7 +342,7 @@ export function ListingForm({
           </div>
         )}
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="currency_code">Currency</Label>
+          <Label htmlFor="currency_code">{t("currency")}</Label>
           <Select name="currency_code" value={currencyCode} onValueChange={(v) => v && setCurrencyCode(v as CurrencyCode)}>
             <SelectTrigger id="currency_code" className="w-full">
               <SelectValue>{currencyCode}</SelectValue>

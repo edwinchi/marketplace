@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useImperativeHandle, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { Bold, Italic, Underline as UnderlineIcon, List } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -79,23 +80,24 @@ export const DescriptionEditor = forwardRef<HTMLTextAreaElement, React.Component
   { className, ...props },
   forwardedRef,
 ) {
+  const t = useTranslations("PostAdForm");
   const innerRef = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(forwardedRef, () => innerRef.current as HTMLTextAreaElement);
 
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-0.5 rounded-t-lg border border-b-0 border-input bg-muted/40 p-1">
-        <ToolbarButton label="Bold" onClick={() => innerRef.current && wrapSelection(innerRef.current, "**", "**", "bold text")}>
+        <ToolbarButton label={t("bold")} onClick={() => innerRef.current && wrapSelection(innerRef.current, "**", "**", t("boldText"))}>
           <Bold className="size-3.5" />
         </ToolbarButton>
-        <ToolbarButton label="Italic" onClick={() => innerRef.current && wrapSelection(innerRef.current, "*", "*", "italic text")}>
+        <ToolbarButton label={t("italic")} onClick={() => innerRef.current && wrapSelection(innerRef.current, "*", "*", t("italicText"))}>
           <Italic className="size-3.5" />
         </ToolbarButton>
-        <ToolbarButton label="Underline" onClick={() => innerRef.current && wrapSelection(innerRef.current, "++", "++", "underlined text")}>
+        <ToolbarButton label={t("underline")} onClick={() => innerRef.current && wrapSelection(innerRef.current, "++", "++", t("underlinedText"))}>
           <UnderlineIcon className="size-3.5" />
         </ToolbarButton>
         <div className="mx-1 h-4 w-px bg-border" />
-        <ToolbarButton label="Bullet list" onClick={() => innerRef.current && toggleLinePrefix(innerRef.current, "- ")}>
+        <ToolbarButton label={t("bulletList")} onClick={() => innerRef.current && toggleLinePrefix(innerRef.current, "- ")}>
           <List className="size-3.5" />
         </ToolbarButton>
       </div>

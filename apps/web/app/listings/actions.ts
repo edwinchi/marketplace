@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { randomUUID } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -433,8 +434,10 @@ async function maybeStartTierUpgradeCheckout({
 }
 
 export async function createListing(_prevState: ListingFormState, formData: FormData): Promise<ListingFormState> {
+  // Messages in the seller's site language (the post-ad form is translated; the edit form isn't).
+  const t = await getTranslations("PostAdForm");
   const { user, profile } = await getCurrentUserAndProfile();
-  if (!user || !profile) return { error: "You must be signed in to post a listing." };
+  if (!user || !profile) return { error: t("errSignIn") };
 
   // Per-account, not per-IP -- a genuine seller bulk-posting from their own account is the normal
   // case this shouldn't punish; a scripted spam bot cycling through many accounts is what this
@@ -442,10 +445,10 @@ export async function createListing(_prevState: ListingFormState, formData: Form
   // all before this -- signup already had it (app/signup/actions.ts), posting didn't.
   const ip = clientIpFromHeaders(await headers());
   const allowedToPost = await checkRateLimit(`create-listing:${profile.id}`, 10, 3600);
-  if (!allowedToPost) return { error: "You're posting too quickly — try again in a bit." };
+  if (!allowedToPost) return { error: t("errTooFast") };
 
   const turnstileOk = await verifyTurnstileToken(String(formData.get("cf-turnstile-response") ?? "") || null, ip);
-  if (!turnstileOk) return { error: "Verification failed — please try again." };
+  if (!turnstileOk) return { error: t("errVerification") };
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -470,19 +473,19 @@ export async function createListing(_prevState: ListingFormState, formData: Form
   const websiteUrlRaw = String(formData.get("website_url") ?? "");
 
   if (!title || !description || !categoryId || !city || !countryCode) {
-    return { error: "Please fill in every required field." };
+    return { error: t("errRequired") };
   }
   // Only fixed/bidding need an amount -- free/swap/see-description/on-request don't (see
   // lib/price-types.ts), so a missing price is no longer a blanket "required field" error.
   const pricing = priceMinorFor(priceType, price);
-  if ("error" in pricing) return { error: pricing.error };
+  if ("error" in pricing) return { error: t("errPrice") };
   // Validated against the real country list server-side -- a direct call to this action (bypassing
   // the <select> the UI renders) with a bogus code would otherwise silently store a garbage
   // locations.country_code and price in EUR (getCurrencyForCountry's fallback for an unrecognized
   // code), the same class of bug this whole country/currency fix was about. Same check
   // updateCountry() (my-account/preferences/actions.ts) already applies to the profile-level field.
   if (!ANCHOR_COUNTRIES.some((c) => c.code === countryCode)) {
-    return { error: "Please choose a valid country." };
+    return { error: t("errCountry") };
   }
   // Currency is an explicit seller choice (a dedicated picker under the price field), not derived
   // from country -- per explicit request, reversing an earlier fix that removed a manual picker
@@ -495,7 +498,7 @@ export async function createListing(_prevState: ListingFormState, formData: Form
     ? (submittedCurrency as (typeof SUPPORTED_CURRENCIES)[number])
     : getCurrencyForCountry(countryCode);
   if (websiteUrlRaw.trim() && !normalizeWebsiteUrl(websiteUrlRaw)) {
-    return { error: "That website address doesn't look right." };
+    return { error: t("errWebsite") };
   }
 
   const supabase = await createClient();
@@ -509,7 +512,10 @@ export async function createListing(_prevState: ListingFormState, formData: Form
     .insert({ city, country_code: countryCode, postal_code: postalCode || null })
     .select("id")
     .single();
-  if (locationError || !location) return { error: locationError?.message ?? "Could not save location." };
+  if (locationError || !location) {
+    console.error("createListing: saving the location failed:", locationError?.message);
+    return { error: t("errSave") };
+  }
 
   const { data: listing, error: listingError } = await supabase
     .from("listings")
@@ -539,14 +545,17 @@ export async function createListing(_prevState: ListingFormState, formData: Form
     })
     .select("id")
     .single();
-  if (listingError || !listing) return { error: listingError?.message ?? "Could not create listing." };
+  if (listingError || !listing) {
+    console.error("createListing: saving the listing failed:", listingError?.message);
+    return { error: t("errSave") };
+  }
 
   try {
     await saveAttributeValues(supabase, listing.id, formData);
     const uploaded = await uploadPhotos(supabase, user.id, listing.id, formData);
     await saveFingerprints(listing.id, uploaded);
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Could not save listing details." };
+    return { error: e instanceof Error ? e.message : t("errSave") };
   }
 
   // Checks before the ad goes live (lib/listing-checks.ts). Runs before the redirect so a held ad

@@ -153,7 +153,7 @@ export function PhotoUpload({ initialFiles, onFilesChange }: { initialFiles?: Fi
                 library/gallery for anyone who already has photos ready. */}
             <label className="flex size-24 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-muted-foreground hover:border-foreground/40 hover:text-foreground">
               <Camera className="size-5" />
-              <span className="text-xs">Take photo</span>
+              <span className="text-xs">{t("uploadTakePhoto")}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -167,7 +167,7 @@ export function PhotoUpload({ initialFiles, onFilesChange }: { initialFiles?: Fi
             </label>
             <label className="flex size-24 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-muted-foreground hover:border-foreground/40 hover:text-foreground">
               <ImagePlus className="size-5" />
-              <span className="text-xs">Choose photos</span>
+              <span className="text-xs">{t("uploadChoosePhotos")}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -183,11 +183,11 @@ export function PhotoUpload({ initialFiles, onFilesChange }: { initialFiles?: Fi
         )}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        {files.length}/{MAX_PHOTOS} photos used. Drag a photo, or use the arrows on it, to reorder — the first one becomes the cover.
+        {t("uploadPhotosUsed", { used: files.length, max: MAX_PHOTOS })}
       </p>
       {files.length > 0 && files.length < 4 && (
         <p className="mt-2 rounded-md border bg-muted/40 p-2.5 text-xs text-muted-foreground">
-          Listings with 4 or more photos, shot from a few angles, tend to get more views.
+          {t("uploadMorePhotos")}
         </p>
       )}
       {/* The actual File objects need to reach the <form>'s FormData under a stable field name —
