@@ -1,12 +1,13 @@
 import Link from "next/link";
 import {
   Users, Store, MessageSquare, Heart, Handshake, Star, Sparkles, DollarSign,
-  Building2, User as UserIcon, TrendingUp, MapPin, Tag, Clock, Eye, ShieldAlert, Flag,
+  Building2, User as UserIcon, TrendingUp, MapPin, Tag, Clock, Eye, ShieldAlert, Flag, Megaphone,
 } from "lucide-react";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isAdminEmail } from "@/lib/admin";
 import { getAdminStats } from "@/lib/admin-stats";
+import { getVisitSourceStats } from "@/lib/marketing-stats";
 import { formatPrice } from "@/lib/money";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
 import { RequireLoginToggle } from "@/components/admin/require-login-toggle";
@@ -124,7 +125,7 @@ export default async function AdminDashboardPage() {
   const { user } = await getCurrentUserAndProfileForRender();
   if (!user || !isAdminEmail(user.email)) return <AdminLoginScreen />;
 
-  const [stats, requireLogin, disabledLocales, collapsedLimit, listenFreeAccess, sellerProGlobalUnlock, newListingNotificationsUnlock, buyerFeePercent, buyerFeeMin, buyerFeeMax, adBumpPriceCents, { count: embeddingsRemaining }, { count: flaggedCount }, { count: openAiReportsCount }, openRouterStatus, healthCheck] = await Promise.all([
+  const [stats, requireLogin, disabledLocales, collapsedLimit, listenFreeAccess, sellerProGlobalUnlock, newListingNotificationsUnlock, buyerFeePercent, buyerFeeMin, buyerFeeMax, adBumpPriceCents, { count: embeddingsRemaining }, { count: flaggedCount }, { count: openAiReportsCount }, openRouterStatus, healthCheck, sourceStats] = await Promise.all([
     getAdminStats(),
     getRequireLoginSetting(),
     getDisabledLocales(),
@@ -144,6 +145,7 @@ export default async function AdminDashboardPage() {
     createServiceClient().from("ai_output_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     getOpenRouterStatus(),
     getLatestHealthCheck(),
+    getVisitSourceStats(),
   ]);
   const postnlLabelPriceCents = await getNumericSetting("postnl_label_price_cents");
   const { count: moderationRemaining } = await createServiceClient().from("listings").select("id", { count: "exact", head: true }).eq("moderation_status", "pending").neq("status", "deleted");
@@ -402,6 +404,43 @@ export default async function AdminDashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Where visitors come from (lib/marketing-stats.ts): which channel works. */}
+      <div className="mt-8 rounded-xl border bg-card p-5 shadow-sm" data-testid="visit-sources">
+        <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-[#082040]">
+          <Megaphone className="size-4" /> Where visitors come from, last 30 days
+        </h2>
+        {sourceStats.ready ? (
+          <>
+            <p className="mb-4 text-xs text-muted-foreground">
+              One count per visitor per day. Tag links you send yourself, e.g. https://marketitnow.net/?utm_source=email&amp;utm_campaign=burkina. Links from WhatsApp and email apps without a tag show as &quot;direct&quot;.
+            </p>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {[
+                { title: "Visits by channel", rows: sourceStats.bySource },
+                { title: "Visits by country", rows: sourceStats.byCountry },
+                { title: "New members by channel they came from", rows: sourceStats.signupsBySource },
+                { title: "Tagged campaigns", rows: sourceStats.byCampaign },
+              ].map(({ title, rows }) => (
+                <div key={title}>
+                  <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase">{title}</p>
+                  {rows.length > 0 ? (
+                    <div className="flex flex-col gap-2">
+                      {rows.map((r) => (
+                        <BarRow key={r.label} label={r.label} count={r.count} max={Math.max(1, ...rows.map((x) => x.count))} />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Nothing yet.</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">Not switched on yet: run migration 20260101011700_visit_sources.sql in Supabase.</p>
+        )}
+      </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Top categories */}

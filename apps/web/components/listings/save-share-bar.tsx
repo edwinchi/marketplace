@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { currentPath, signInHref } from "@/lib/auth-intent";
+import { withSource } from "@/lib/visit-source";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Heart, Share2, Check, Link2, Mail, Flag } from "lucide-react";
@@ -198,7 +199,7 @@ function ShareMenu({ title }: { title: string }) {
   }, [open]);
 
   async function copyLink() {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(withSource(window.location.href, "link"));
     setCopied(true);
     setOpen(false);
     setTimeout(() => setCopied(false), 2000);
@@ -215,7 +216,7 @@ function ShareMenu({ title }: { title: string }) {
           // the fallback for desktop browsers that don't support the Web Share API at all.
           if (canNativeShare) {
             try {
-              await navigator.share({ title, text: "via MarketitNow", url: window.location.href });
+              await navigator.share({ title, text: "via MarketitNow", url: withSource(window.location.href, "share") });
               return;
             } catch (err) {
               // AbortError means the user closed the native share sheet themselves — respect
@@ -238,7 +239,7 @@ function ShareMenu({ title }: { title: string }) {
             {SHARE_TARGETS.map((target) => (
               <li key={target.key}>
                 <a
-                  href={target.href(typeof window !== "undefined" ? window.location.href : "", title)}
+                  href={target.href(typeof window !== "undefined" ? withSource(window.location.href, target.key) : "", title)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}

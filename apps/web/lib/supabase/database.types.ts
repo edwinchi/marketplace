@@ -811,6 +811,12 @@ export type Database = {
           },
         ]
       }
+      visit_source_counts: {
+        Row: { day: string; source: string; campaign: string; country: string; visits: number }
+        Insert: { day: string; source: string; campaign?: string; country?: string; visits?: number }
+        Update: { day?: string; source?: string; campaign?: string; country?: string; visits?: number }
+        Relationships: []
+      }
       daily_visitor_counts: {
         Row: {
           count: number
@@ -2031,6 +2037,8 @@ export type Database = {
           account_type: string
           boost_credits: number
           referral_rewarded_at: string | null
+          signup_source: string | null
+          signup_campaign: string | null
           ai_bonus_uses: number
           ai_photo_analysis_uses: number
           ai_subscription_current_period_end: string | null
@@ -2084,6 +2092,8 @@ export type Database = {
           account_type?: string
           boost_credits?: number
           referral_rewarded_at?: string | null
+          signup_source?: string | null
+          signup_campaign?: string | null
           ai_bonus_uses?: number
           ai_photo_analysis_uses?: number
           ai_subscription_current_period_end?: string | null
@@ -2137,6 +2147,8 @@ export type Database = {
           account_type?: string
           boost_credits?: number
           referral_rewarded_at?: string | null
+          signup_source?: string | null
+          signup_campaign?: string | null
           ai_bonus_uses?: number
           ai_photo_analysis_uses?: number
           ai_subscription_current_period_end?: string | null
@@ -2785,6 +2797,7 @@ export type Database = {
       }
       release_ai_photo_analysis_use: { Args: { p_profile_id: string }; Returns: number }
       increment_daily_visitor_count: { Args: { p_day: string }; Returns: undefined }
+      increment_visit_source: { Args: { p_day: string; p_source: string; p_campaign: string; p_country: string }; Returns: undefined }
       increment_listing_view_count: { Args: { p_listing_id: string }; Returns: undefined }
       notify_new_listing: { Args: { p_country_code: string | null; p_listing_id: string; p_seller_id: string; p_title: string }; Returns: undefined }
       listing_ids_within: { Args: { p_lat: number; p_lng: number; p_km: number }; Returns: { id: string; distance_km: number }[] }

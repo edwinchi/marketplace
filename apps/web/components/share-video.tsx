@@ -6,6 +6,7 @@ import { Check, Download, Link as LinkIcon, Share2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { FacebookIcon, WhatsAppIcon } from "@/components/listings/save-share-bar";
 import { cn } from "@/lib/utils";
+import { withSource } from "@/lib/visit-source";
 
 const PAGE = "https://marketitnow.net/about";
 
@@ -36,14 +37,14 @@ export function ShareVideo({ src, downloadName, className }: { src: string; down
     const file = await loadFile();
     try {
       if (file && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], text: `${text}\n${PAGE}` });
+        await navigator.share({ files: [file], text: `${text}\n${withSource(PAGE, "share")}` });
         return;
       }
     } catch (e) {
       if ((e as Error).name === "AbortError") return; // the visitor closed the share sheet
     }
     // Some browsers only allow sharing right after the tap: fall back to the link.
-    await navigator.share({ text, url: PAGE }).catch(() => {});
+    await navigator.share({ text, url: withSource(PAGE, "share") }).catch(() => {});
   };
 
   const btn = buttonVariants({ variant: "outline", size: "sm", className: "gap-1.5" });
@@ -57,11 +58,11 @@ export function ShareVideo({ src, downloadName, className }: { src: string; down
             {t("share")}
           </button>
         )}
-        <a href={`https://wa.me/?text=${encodeURIComponent(`${t("text")}\n${PAGE}`)}`} target="_blank" rel="noopener noreferrer" className={btn}>
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${t("text")}\n${withSource(PAGE, "whatsapp")}`)}`} target="_blank" rel="noopener noreferrer" className={btn}>
           <WhatsAppIcon className="size-4 text-[#25D366]" />
           {t("whatsapp")}
         </a>
-        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(PAGE)}`} target="_blank" rel="noopener noreferrer" className={btn}>
+        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(withSource(PAGE, "facebook"))}`} target="_blank" rel="noopener noreferrer" className={btn}>
           <FacebookIcon className="size-4 text-[#1877F2]" />
           {t("facebook")}
         </a>
@@ -70,7 +71,7 @@ export function ShareVideo({ src, downloadName, className }: { src: string; down
           className={btn}
           onClick={() => {
             navigator.clipboard
-              ?.writeText(PAGE)
+              ?.writeText(withSource(PAGE, "link"))
               .then(() => {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 2000);

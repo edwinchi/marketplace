@@ -1,76 +1,15 @@
 import { getRequestConfig } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { getDisabledLocales } from "@/lib/language-settings";
-
-export const SUPPORTED_LOCALES = ["en", "fr", "ar", "zh", "nl"] as const;
-export type Locale = (typeof SUPPORTED_LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "en";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, pickFirstVisitLocale, type Locale } from "@/lib/locale-detect";
+export { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale };
 export const LOCALE_COOKIE = "afrodeals_locale";
 
-// Countries where a supported non-English language is the practical majority/official language --
-// used as a fallback signal only when the browser's own Accept-Language header doesn't clearly
-// name one of our supported locales (see detectLocale below). Deliberately short and conservative:
-// this only needs to catch the common, unambiguous cases, not attempt a full country->language map.
-const COUNTRY_TO_LOCALE: Record<string, Locale> = {
-  FR: "fr",
-  BE: "fr",
-  NL: "nl",
-  CN: "zh",
-  TW: "zh",
-  HK: "zh",
-  MO: "zh",
-  SG: "zh",
-  SA: "ar",
-  AE: "ar",
-  EG: "ar",
-  MA: "ar",
-  DZ: "ar",
-  TN: "ar",
-  IQ: "ar",
-  JO: "ar",
-  KW: "ar",
-  QA: "ar",
-  BH: "ar",
-  OM: "ar",
-  LB: "ar",
-  LY: "ar",
-  SD: "ar",
-  YE: "ar",
-  SY: "ar",
-  PS: "ar",
-};
-
-// Parses an Accept-Language header ("fr-FR,fr;q=0.9,en;q=0.8") in the browser's own stated
-// preference order and returns the first tag whose base language (before any "-REGION" suffix)
-// matches one of our supported locales.
-function localeFromAcceptLanguage(header: string | null): Locale | null {
-  if (!header) return null;
-  const tags = header
-    .split(",")
-    .map((part) => {
-      const [tag, qPart] = part.trim().split(";q=");
-      return { base: tag.trim().toLowerCase().split("-")[0], q: qPart ? parseFloat(qPart) : 1 };
-    })
-    .sort((a, b) => b.q - a.q);
-  for (const { base } of tags) {
-    if ((SUPPORTED_LOCALES as readonly string[]).includes(base)) return base as Locale;
-  }
-  return null;
-}
-
-// First-visit-only (no cookie yet) language detection: the browser's own language setting is the
-// most direct signal of what someone actually wants to read, so it's tried first; the visitor's
-// country (from Vercel's edge geo header, no external lookup needed) is a fallback for the case
-// where Accept-Language is missing or names an unsupported language. Once a visitor has an actual
-// preference — either detected here or picked from the language switcher — subsequent requests
-// just read the cookie (see below) and never re-run this.
+// First visit only (no cookie yet): see lib/locale-detect.ts for the rules. Once a visitor has a
+// saved preference (detected here or picked in the language switcher), requests read the cookie.
 async function detectLocale(): Promise<Locale> {
   const headersList = await headers();
-  const fromDevice = localeFromAcceptLanguage(headersList.get("accept-language"));
-  if (fromDevice) return fromDevice;
-  const country = headersList.get("x-vercel-ip-country");
-  const fromLocation = country ? COUNTRY_TO_LOCALE[country.toUpperCase()] : undefined;
-  return fromLocation ?? DEFAULT_LOCALE;
+  return pickFirstVisitLocale(headersList.get("accept-language"), headersList.get("x-vercel-ip-country"));
 }
 // Matches the languages table's own direction column (see supabase/migrations/20260101000000_core.sql)
 // -- kept here rather than queried per-request since SUPPORTED_LOCALES itself is already a fixed,
