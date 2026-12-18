@@ -436,18 +436,20 @@ export default async function HomePage({
               <p className="mb-2 font-semibold">Distance</p>
               <div className="flex flex-col gap-2">
                 <Input type="text" name="near" placeholder="Postcode or town" defaultValue={near} className="h-8" />
-                <select
-                  name="radius"
-                  defaultValue={String(radiusKm)}
-                  aria-label={t("distanceLabel")}
-                  className="h-8 rounded-md border bg-background px-2 text-sm"
-                >
-                  {RADIUS_OPTIONS_KM.map((km) => (
-                    <option key={km} value={km}>
-                      Within {km} km
-                    </option>
-                  ))}
-                </select>
+                {/* The site's own select (Base UI), not a raw <select>. items is plain data so it
+                    can cross the Server Component boundary, same as the category select above. */}
+                <Select name="radius" defaultValue={String(radiusKm)} items={RADIUS_OPTIONS_KM.map((km) => ({ value: String(km), label: `Within ${km} km` }))}>
+                  <SelectTrigger aria-label={t("distanceLabel")} className="h-8 w-full text-sm" data-testid="radius-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {RADIUS_OPTIONS_KM.map((km) => (
+                      <SelectItem key={km} value={String(km)}>
+                        Within {km} km
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div>
