@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+import { signInHref } from "@/lib/auth-intent";
 import { createOffer, type OfferFormState } from "@/app/listings/offer-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +18,7 @@ export function OfferBox({
   signedIn: boolean;
 }) {
   const t = useTranslations("Listing");
+  const pathname = usePathname();
   const [state, formAction, pending] = useActionState(createOffer, { error: null } as OfferFormState);
 
   if (state.success) {
@@ -28,7 +31,7 @@ export function OfferBox({
 
   if (!signedIn) {
     return (
-      <a href="/login" className="text-sm text-primary-ink underline transition-colors hover:text-primary-ink/80">
+      <a href={signInHref("offer", pathname)} className="text-sm text-primary-ink underline transition-colors hover:text-primary-ink/80">
         {t("signInToOffer")}
       </a>
     );

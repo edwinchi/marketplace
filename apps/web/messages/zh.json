@@ -102,7 +102,7 @@
     "creatingAccount": "正在创建账户…",
     "forgotPassword": "忘记密码？",
     "welcomeHeading": "欢迎来到 MarketitNow",
-    "welcomeSubtext": "在全球任何地方买卖商品——从汽车、电子产品到时尚用品，应有尽有。",
+    "welcomeSubtext": "好东西舍不得扔？免费卖给需要的人。",
     "benefitDirectTitle": "直接交易",
     "benefitDirectText": "直接与买家和卖家沟通——无需中间商。",
     "benefitReachTitle": "非洲与欧洲",
@@ -112,7 +112,17 @@
     "errorGoogleNotConfigured": "Google 登录目前不可用，请改用邮箱和密码登录。",
     "errorFacebookNotConfigured": "Facebook 登录目前不可用，请改用邮箱和密码登录。",
     "errorAuthCallbackFailed": "该链接无法使用——可能已过期或已被使用。请重试。",
-    "invitedReward": "您已受到邀请。注册并发布第一条广告后，你们双方都将获得免费 7 天推广。"
+    "invitedReward": "您已受到邀请。注册并发布第一条广告后，你们双方都将获得免费 7 天推广。",
+    "why": {
+      "save": "免费注册即可收藏这条广告",
+      "message": "免费注册即可联系卖家",
+      "call": "免费注册即可查看电话号码",
+      "whatsapp": "免费注册即可通过 WhatsApp 聊天",
+      "offer": "免费注册即可出价",
+      "callback": "免费注册即可请求回电",
+      "report": "免费注册即可举报这条广告"
+    },
+    "whyNote": "只需几秒钟，完成后会直接回到这里。"
   },
   "Categories": {
     "home": "首页",
@@ -298,8 +308,8 @@
   "Home": {
     "metaTitle": "买卖汽车、电子产品、家具等",
     "metaDescription": "免费发布广告，寻找汽车、电子产品、家具、服装、工作机会等超值优惠。在 MarketitNow 本地或全球范围内买卖。",
-    "heroHeadline": "所有广告免费发布",
-    "heroSubtext": "随时随地买卖商品并发布广告。开始使用完全免费。",
+    "heroHeadline": "好东西，别扔掉。",
+    "heroSubtext": "把不再用的东西卖给需要它的人——免费，用你的语言，从杜阿拉到阿姆斯特丹。",
     "heroCta": "立即出售 – 免费",
     "searchPlaceholder": "搜索商品…",
     "allCategories": "全部分类",
@@ -321,7 +331,21 @@
     "aiExact": "改为精确搜索“{q}”",
     "aiUnder": "{price} 以下",
     "aiFrom": "{price} 起",
-    "aiBetween": "{min} 至 {max}"
+    "aiBetween": "{min} 至 {max}",
+    "freshTitle": "最新发布",
+    "freshSeeAll": "查看全部",
+    "storyKicker": "我们的故事",
+    "storyTitle": "别扔掉，放上 MarketitNow。",
+    "storyBody": "每天都有好东西被扔进垃圾桶：还能用的手机、孩子长大后用不上的椅子、只穿过两次的外套。而附近恰好有人正在找这些东西。MarketitNow 把双方连在一起，让物品获得第二次生命，而不是变成垃圾。",
+    "storyPoint1Title": "让它远离垃圾桶",
+    "storyPoint1Body": "每一件找到新主人的物品，就少扔掉一件。",
+    "storyPoint2Title": "留住价值",
+    "storyPoint2Body": "免费把不用的东西变成钱。买家也能用更少的钱买到好东西。",
+    "storyPoint3Title": "用你的语言交易",
+    "storyPoint3Body": "在非洲和欧洲，用英语、荷兰语、法语、阿拉伯语或中文买卖。",
+    "storyMore": "阅读我们的故事",
+    "secondLife": "已有 {count} 件物品在 MarketitNow 获得第二次生命",
+    "newThisWeek": "本周新增 {count} 条广告"
   },
   "Profile": {
     "title": "个人资料",
@@ -386,7 +410,7 @@
     "rightsReserved": "版权所有。",
     "companyLine": "MarketitNow 隶属于 Atlantean Globals Services，注册号 KVK {kvk}。",
     "developedBy": "网站开发者：",
-    "tagline": "在非洲和欧洲，用您的语言在本地买卖。",
+    "tagline": "好东西，别扔掉。在非洲和欧洲，用你的语言买卖。",
     "aboutCol": "MarketitNow",
     "legalCol": "法律信息",
     "supportCol": "支持",
@@ -407,7 +431,8 @@
     "saleAgreement": "买卖协议模板",
     "paymentReceipt": "付款收据模板",
     "buyingChecklist": "买家检查清单",
-    "followUs": "关注我们"
+    "followUs": "关注我们",
+    "aboutUs": "关于我们"
   },
   "Safety": {
     "title": "安全中心",
@@ -1279,5 +1304,21 @@
       "sellerPrice": "价格是 {price}，成色很好。",
       "sellerSold": "抱歉，已经卖掉了。"
     }
+  },
+  "About": {
+    "metaTitle": "关于我们",
+    "metaDescription": "MarketitNow 让好东西获得第二次生命：把不再用的东西免费卖给需要的人，用你的语言，在非洲和欧洲。",
+    "kicker": "关于我们",
+    "imageAlt": "非洲和欧洲的邻居们传递相机、吉他、衣服和自行车",
+    "whyTitle": "MarketitNow 为什么存在",
+    "howTitle": "如何使用",
+    "step1Title": "拍张照片",
+    "step1Body": "AI 会建议标题和描述。你检查后免费发布。",
+    "step2Title": "与买家聊天",
+    "step2Body": "谈好价格，然后在附近见面或寄出。",
+    "step3Title": "交给新主人",
+    "step3Body": "你的物品获得第二次生命，钱归你。",
+    "ctaSell": "免费出售物品",
+    "ctaBrowse": "浏览广告"
   }
 }

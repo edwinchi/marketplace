@@ -4,18 +4,21 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { PhoneIncoming } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+import { signInHref } from "@/lib/auth-intent";
 import { OUTLINE_GREEN } from "@/lib/outline-green";
 import { requestCallback } from "@/app/listings/callback-action";
 
 export function RequestCallbackButton({ listingId, title, signedIn }: { listingId: string; title: string; signedIn: boolean }) {
   const t = useTranslations("Listing");
+  const pathname = usePathname();
   const [state, setState] = useState<"idle" | "sent" | "phone" | "limit" | "failed">("idle");
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   if (!signedIn) {
     return (
-      <Link href="/login" className={OUTLINE_GREEN}>
+      <Link href={signInHref("callback", pathname)} className={OUTLINE_GREEN}>
         <PhoneIncoming className="size-4" />
         {t("requestCallback")}
       </Link>

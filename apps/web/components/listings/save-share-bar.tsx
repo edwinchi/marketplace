@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { currentPath, signInHref } from "@/lib/auth-intent";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Heart, Share2, Check, Link2, Mail, Flag } from "lucide-react";
@@ -45,7 +46,7 @@ function ReportButton({ listingId, signedIn }: { listingId: string; signedIn: bo
       open={open}
       onOpenChange={(next) => {
         if (!signedIn && next) {
-          router.push("/login");
+          router.push(signInHref("report", currentPath()));
           return;
         }
         setOpen(next);
@@ -289,7 +290,7 @@ export function SaveShareBar({
         className={cn("flex items-center gap-1.5 hover:underline", favorited && "text-destructive")}
         onClick={() => {
           if (!signedIn) {
-            router.push("/login");
+            router.push(signInHref("save", currentPath()));
             return;
           }
           const next = !favorited;

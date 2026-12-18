@@ -4,14 +4,17 @@ import { Globe2, Handshake, ShieldCheck } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { safeRelativePath } from "@/lib/safe-path";
+import { parseAuthIntent } from "@/lib/auth-intent";
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; next?: string; ref?: string; error?: string }>;
+  searchParams: Promise<{ tab?: string; next?: string; ref?: string; error?: string; why?: string }>;
 }) {
   const { user } = await getCurrentUserAndProfileForRender();
-  const { tab, next, ref, error } = await searchParams;
+  const { tab, next, ref, error, why: whyParam } = await searchParams;
+  // Asked to sign in for something specific (lib/auth-intent.ts): say what, and open on "Create account".
+  const why = parseAuthIntent(whyParam);
   // Only a same-site relative path is honored — "next" comes from a URL query param, so treating
   // it as a trusted redirect target without this check would be an open-redirect hole.
   const safeNext = safeRelativePath(next);
@@ -58,8 +61,15 @@ export default async function LoginPage({
         </h1>
         <p className="mt-3 max-w-md text-center text-sm text-white/60 sm:text-base">{t("welcomeSubtext")}</p>
 
-        <div className="mt-9 w-full max-w-md">
-          <AuthCard initialTab={tab === "signup" || ref ? "signup" : "login"} next={safeNext} referralCode={ref} errorMessage={errorMessage} />
+        {why && (
+          <div role="status" data-testid="auth-why" className="mt-7 w-full max-w-md rounded-2xl border border-[#e89818]/40 bg-[#e89818]/15 px-4 py-3 text-center">
+            <p className="text-sm font-semibold text-white">{t(`why.${why}`)}</p>
+            <p className="mt-0.5 text-xs text-white/70">{t("whyNote")}</p>
+          </div>
+        )}
+
+        <div className={why ? "mt-4 w-full max-w-md" : "mt-9 w-full max-w-md"}>
+          <AuthCard initialTab={tab === "login" ? "login" : tab === "signup" || ref || why ? "signup" : "login"} next={safeNext} referralCode={ref} errorMessage={errorMessage} />
         </div>
 
         <div className="mt-12 grid w-full max-w-3xl grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-3">

@@ -102,7 +102,7 @@
     "creatingAccount": "Création du compte…",
     "forgotPassword": "Mot de passe oublié ?",
     "welcomeHeading": "Bienvenue sur MarketitNow",
-    "welcomeSubtext": "Achetez et vendez partout dans le monde — voitures, électronique, mode et plus encore.",
+    "welcomeSubtext": "Trop bon pour être jeté ? Vendez-le gratuitement à quelqu'un qui en a besoin.",
     "benefitDirectTitle": "Échangez directement",
     "benefitDirectText": "Contactez acheteurs et vendeurs directement, sans intermédiaire.",
     "benefitReachTitle": "Afrique & Europe",
@@ -112,7 +112,17 @@
     "errorGoogleNotConfigured": "La connexion avec Google n'est pas disponible pour le moment — veuillez utiliser votre e-mail et votre mot de passe.",
     "errorFacebookNotConfigured": "La connexion avec Facebook n'est pas disponible pour le moment — veuillez utiliser votre e-mail et votre mot de passe.",
     "errorAuthCallbackFailed": "Ce lien n'a pas fonctionné — il a peut-être expiré ou déjà été utilisé. Veuillez réessayer.",
-    "invitedReward": "Vous avez été invité. Inscrivez-vous, publiez votre première annonce, et vous recevrez tous les deux une mise en avant gratuite de 7 jours."
+    "invitedReward": "Vous avez été invité. Inscrivez-vous, publiez votre première annonce, et vous recevrez tous les deux une mise en avant gratuite de 7 jours.",
+    "why": {
+      "save": "Créez un compte gratuit pour enregistrer cette annonce",
+      "message": "Créez un compte gratuit pour écrire au vendeur",
+      "call": "Créez un compte gratuit pour voir le numéro de téléphone",
+      "whatsapp": "Créez un compte gratuit pour discuter sur WhatsApp",
+      "offer": "Créez un compte gratuit pour faire une offre",
+      "callback": "Créez un compte gratuit pour demander un rappel",
+      "report": "Créez un compte gratuit pour signaler cette annonce"
+    },
+    "whyNote": "Cela prend quelques secondes, et vous reviendrez directement ici."
   },
   "Categories": {
     "home": "Accueil",
@@ -298,8 +308,8 @@
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",
     "metaDescription": "Publiez des annonces gratuites et trouvez de bonnes affaires sur les voitures, l'électronique, les meubles, les vêtements, les emplois et plus. Achetez et vendez localement ou dans le monde entier sur MarketitNow.",
-    "heroHeadline": "Publiez toutes vos annonces — gratuitement",
-    "heroSubtext": "Achetez, vendez et publiez vos annonces, où que vous soyez dans le monde. Aucun frais pour commencer.",
+    "heroHeadline": "Trop bon pour être jeté.",
+    "heroSubtext": "Vendez ce que vous n'utilisez plus à quelqu'un qui en a besoin — gratuitement, dans votre langue, de Douala à Amsterdam.",
     "heroCta": "Vendre maintenant – gratuit",
     "searchPlaceholder": "Rechercher des annonces…",
     "allCategories": "Toutes les catégories",
@@ -321,7 +331,21 @@
     "aiExact": "Chercher exactement « {q} »",
     "aiUnder": "moins de {price}",
     "aiFrom": "à partir de {price}",
-    "aiBetween": "de {min} à {max}"
+    "aiBetween": "de {min} à {max}",
+    "freshTitle": "Tout juste publié",
+    "freshSeeAll": "Tout voir",
+    "storyKicker": "Notre histoire",
+    "storyTitle": "Ne le jetez pas. Vendez-le sur MarketitNow.",
+    "storyBody": "Chaque jour, de bonnes choses finissent à la poubelle : un téléphone qui marche encore, une chaise devenue trop petite pour un enfant, une veste portée deux fois. Quelqu'un, tout près, cherche exactement cela. MarketitNow les réunit, pour que les objets aient une seconde vie au lieu de devenir des déchets.",
+    "storyPoint1Title": "Évitez la poubelle",
+    "storyPoint1Body": "Chaque objet qui trouve un nouveau propriétaire, c'est un objet de moins jeté.",
+    "storyPoint2Title": "Gardez la valeur",
+    "storyPoint2Body": "Transformez gratuitement ce que vous n'utilisez plus en argent. Les acheteurs paient moins pour de bonnes choses.",
+    "storyPoint3Title": "Échangez dans votre langue",
+    "storyPoint3Body": "Achetez et vendez en anglais, néerlandais, français, arabe ou chinois, en Afrique et en Europe.",
+    "storyMore": "Lire notre histoire",
+    "secondLife": "{count} objets ont trouvé une seconde vie sur MarketitNow",
+    "newThisWeek": "{count} nouvelles annonces cette semaine"
   },
   "Profile": {
     "title": "Profil",
@@ -386,7 +410,7 @@
     "rightsReserved": "Tous droits réservés.",
     "companyLine": "MarketitNow appartient à Atlantean Globals Services, immatriculée sous le numéro KVK {kvk}.",
     "developedBy": "Site développé par",
-    "tagline": "Achetez et vendez près de chez vous, dans votre langue, en Afrique et en Europe.",
+    "tagline": "Trop bon pour être jeté. Achetez et vendez dans votre langue, en Afrique et en Europe.",
     "aboutCol": "MarketitNow",
     "legalCol": "Mentions légales",
     "supportCol": "Assistance",
@@ -407,7 +431,8 @@
     "saleAgreement": "Modèle de contrat de vente",
     "paymentReceipt": "Modèle de reçu de paiement",
     "buyingChecklist": "Liste de contrôle de l’acheteur",
-    "followUs": "Suivez-nous"
+    "followUs": "Suivez-nous",
+    "aboutUs": "À propos"
   },
   "Safety": {
     "title": "Centre de sécurité",
@@ -1279,5 +1304,21 @@
       "sellerPrice": "Le prix est de {price}. Il est en bon état.",
       "sellerSold": "Désolé, c'est déjà vendu."
     }
+  },
+  "About": {
+    "metaTitle": "À propos",
+    "metaDescription": "MarketitNow donne une seconde vie aux bonnes choses : vendez ce que vous n'utilisez plus à quelqu'un qui en a besoin, gratuitement, dans votre langue, en Afrique et en Europe.",
+    "kicker": "À propos",
+    "imageAlt": "Des voisins en Afrique et en Europe qui se transmettent un appareil photo, une guitare, des vêtements et un vélo",
+    "whyTitle": "Pourquoi MarketitNow existe",
+    "howTitle": "Comment ça marche",
+    "step1Title": "Prenez une photo",
+    "step1Body": "Notre IA propose un titre et une description. Vous vérifiez et publiez, gratuitement.",
+    "step2Title": "Discutez avec les acheteurs",
+    "step2Body": "Mettez-vous d'accord sur un prix, puis rencontrez-vous près de chez vous ou envoyez l'objet.",
+    "step3Title": "Remettez l'objet",
+    "step3Body": "Votre objet a une seconde vie, et vous gardez l'argent.",
+    "ctaSell": "Vendre quelque chose — gratuit",
+    "ctaBrowse": "Voir les annonces"
   }
 }

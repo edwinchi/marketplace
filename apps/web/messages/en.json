@@ -102,7 +102,7 @@
     "creatingAccount": "Creating account…",
     "forgotPassword": "Forgot password?",
     "welcomeHeading": "Welcome to MarketitNow",
-    "welcomeSubtext": "Buy and sell from anywhere in the world — from cars and electronics to fashion and more.",
+    "welcomeSubtext": "Too good to throw away? Sell it to someone who needs it — free.",
     "benefitDirectTitle": "Deal directly",
     "benefitDirectText": "Message buyers and sellers directly — no middleman.",
     "benefitReachTitle": "Africa & Europe",
@@ -112,7 +112,17 @@
     "errorGoogleNotConfigured": "Google sign-in isn't available right now — please use your email and password instead.",
     "errorFacebookNotConfigured": "Facebook sign-in isn't available right now — please use your email and password instead.",
     "errorAuthCallbackFailed": "That link didn't work — it may have expired or already been used. Please try again.",
-    "invitedReward": "You've been invited. Sign up, post your first ad, and you'll both get a free 7-day boost."
+    "invitedReward": "You've been invited. Sign up, post your first ad, and you'll both get a free 7-day boost.",
+    "why": {
+      "save": "Create a free account to save this ad",
+      "message": "Create a free account to message the seller",
+      "call": "Create a free account to see the phone number",
+      "whatsapp": "Create a free account to chat on WhatsApp",
+      "offer": "Create a free account to make an offer",
+      "callback": "Create a free account to ask for a call back",
+      "report": "Create a free account to report this ad"
+    },
+    "whyNote": "It takes a few seconds, and you'll come straight back here."
   },
   "Categories": {
     "home": "Home",
@@ -298,8 +308,8 @@
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",
     "metaDescription": "Post free ads and find great deals on cars, electronics, furniture, clothing, jobs and more. Buy and sell locally or worldwide on MarketitNow.",
-    "heroHeadline": "Post all your ads — free",
-    "heroSubtext": "Buy, sell and advertise — market it now from anywhere in the world. No fee to get started.",
+    "heroHeadline": "Too good to throw away.",
+    "heroSubtext": "Sell what you no longer use to someone who needs it — free, in your language, from Douala to Amsterdam.",
     "heroCta": "Sell now – it's free",
     "searchPlaceholder": "Search listings…",
     "allCategories": "All categories",
@@ -321,7 +331,21 @@
     "aiExact": "Search exactly “{q}” instead",
     "aiUnder": "under {price}",
     "aiFrom": "from {price}",
-    "aiBetween": "{min} to {max}"
+    "aiBetween": "{min} to {max}",
+    "freshTitle": "Just listed",
+    "freshSeeAll": "See all",
+    "storyKicker": "Our story",
+    "storyTitle": "Don't throw it away. Market it now.",
+    "storyBody": "Good things end up in the bin every day: a phone that still works, a chair a child outgrew, a jacket worn twice. Someone nearby is looking for exactly that. MarketitNow brings the two together, so things get a second life instead of becoming waste.",
+    "storyPoint1Title": "Keep it out of the bin",
+    "storyPoint1Body": "Every item that finds a new owner is one less thing thrown away.",
+    "storyPoint2Title": "Keep the value",
+    "storyPoint2Body": "Turn what you no longer use into money, free of charge. Buyers get good things for less.",
+    "storyPoint3Title": "Trade in your own language",
+    "storyPoint3Body": "Buy and sell in English, Dutch, French, Arabic or Chinese, across Africa and Europe.",
+    "storyMore": "Read our story",
+    "secondLife": "{count} things given a second life on MarketitNow",
+    "newThisWeek": "{count} new ads this week"
   },
   "Profile": {
     "title": "Profile",
@@ -386,7 +410,7 @@
     "rightsReserved": "All rights reserved.",
     "companyLine": "MarketitNow belongs to Atlantean Globals Services, registered with KVK number {kvk}.",
     "developedBy": "Site developed by",
-    "tagline": "Buy and sell locally, in your own language, across Africa and Europe.",
+    "tagline": "Too good to throw away. Buy and sell in your own language, across Africa and Europe.",
     "aboutCol": "MarketitNow",
     "legalCol": "Legal",
     "supportCol": "Support",
@@ -407,7 +431,8 @@
     "saleAgreement": "Sale agreement template",
     "paymentReceipt": "Payment receipt template",
     "buyingChecklist": "Buying checklist",
-    "followUs": "Follow us"
+    "followUs": "Follow us",
+    "aboutUs": "About us"
   },
   "Safety": {
     "title": "Safety Center",
@@ -1279,5 +1304,21 @@
       "sellerPrice": "The price is {price}. It's in good condition.",
       "sellerSold": "Sorry, it's already sold."
     }
+  },
+  "About": {
+    "metaTitle": "About us",
+    "metaDescription": "MarketitNow helps good things get a second life: sell what you no longer use to someone who needs it, free, in your own language, across Africa and Europe.",
+    "kicker": "About us",
+    "imageAlt": "Neighbours in Africa and Europe passing on a camera, a guitar, clothes and a bike",
+    "whyTitle": "Why MarketitNow exists",
+    "howTitle": "How it works",
+    "step1Title": "Take a photo",
+    "step1Body": "Our AI suggests a title and description. You check it and publish, free.",
+    "step2Title": "Chat with buyers",
+    "step2Body": "Agree on a price, then meet nearby or send it.",
+    "step3Title": "Hand it over",
+    "step3Body": "Your item gets a second life, and you keep the money.",
+    "ctaSell": "Sell something — free",
+    "ctaBrowse": "Browse ads"
   }
 }

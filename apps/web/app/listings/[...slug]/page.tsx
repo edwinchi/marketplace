@@ -55,6 +55,7 @@ import { WhatsAppButton } from "@/components/listings/whatsapp-button";
 import { RequestCallbackButton } from "@/components/listings/request-callback-button";
 import { StoreAddressBlock } from "@/components/business/store-address-block";
 import { OUTLINE_GREEN } from "@/lib/outline-green";
+import { signInHref } from "@/lib/auth-intent";
 import type { BusinessStore } from "@/lib/business-stores";
 
 // Drives the rich preview card WhatsApp/Facebook/X/iMessage/Slack generate when someone shares a
@@ -591,7 +592,7 @@ export default async function ListingPage({
                         <PhoneRevealButton listingId={listing.id} />
                       </div>
                     ) : (
-                      <a href="/login" className={buttonVariants({ className: "gap-1.5" })}>
+                      <a href={signInHref("call", listingPath)} className={buttonVariants({ className: "gap-1.5" })}>
                         <Phone className="size-4" />
                         {t("signInToViewNumber")}
                       </a>
@@ -688,7 +689,7 @@ export default async function ListingPage({
                 (profile ? (
                   <WhatsAppButton listingId={listing.id} title={displayTitle} />
                 ) : (
-                  <a href="/login" className={buttonVariants({ variant: "outline", className: "w-full gap-1.5" })}>
+                  <a href={signInHref("whatsapp", listingPath)} className={buttonVariants({ variant: "outline", className: "w-full gap-1.5" })}>
                     <MessageCircle className="size-4" />
                     {t("signInForWhatsapp")}
                   </a>
@@ -809,7 +810,7 @@ export default async function ListingPage({
                   (profile ? (
                     <PhoneRevealButton listingId={listing.id} />
                   ) : (
-                    <a href="/login" className={buttonVariants({ className: "w-full gap-1.5" })}>
+                    <a href={signInHref("call", listingPath)} className={buttonVariants({ className: "w-full gap-1.5" })}>
                       <Phone className="size-4" />
                       {t("signInToViewNumber")}
                     </a>
@@ -824,7 +825,7 @@ export default async function ListingPage({
                     </Button>
                   </form>
                 ) : (
-                  <a href="/login" className={buttonVariants({ variant: sellerHasPhone ? "outline" : "default", className: "w-full gap-1.5" })}>
+                  <a href={signInHref("message", listingPath)} className={buttonVariants({ variant: sellerHasPhone ? "outline" : "default", className: "w-full gap-1.5" })}>
                     <MessageCircle className="size-4" />
                     {t("signInToMessage")}
                   </a>

@@ -129,7 +129,7 @@ export async function ListingCard({
           <ListingPrice priceType={priceType} minorUnits={priceMinor} currency={currencyCode} displayCurrency={displayCurrency} rates={rates?.rates ?? null} />
         </p>
         <p className="line-clamp-2 text-xs leading-snug font-medium text-foreground/80 transition-colors group-hover:text-foreground">{title}</p>
-        {description && <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">{description.replace(/[#*_>`]/g, "").slice(0, 160)}</p>}
+        {description && <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">{cardSnippet(description)}</p>}
         {meta && <p className="truncate text-[11px] text-muted-foreground">{meta}</p>}
         {((condition && (CONDITION_KEYS as readonly string[]).includes(condition)) || (chips && chips.length > 0)) && (
           <div className="mt-0.5 flex flex-wrap gap-1">
@@ -148,4 +148,15 @@ export async function ListingCard({
       </div>
     </Link>
   );
+}
+
+// The ad text on a card: without markdown headers ("## Ergonomic design"), so it starts with
+// the first real sentence instead of a header run into it.
+function cardSnippet(description: string): string {
+  return description
+    .replace(/^#{1,6}\s.*$/gm, "")
+    .replace(/[#*_>`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
 }

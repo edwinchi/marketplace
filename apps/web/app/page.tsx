@@ -12,6 +12,8 @@ import { getCategoriesAndAttributes, getCategoryDescendantIds } from "@/lib/cate
 import { getTextEmbedding } from "@/lib/embeddings";
 import { HERO_LAST_COOKIE, HERO_ROTATION, pickHeroIndex } from "@/lib/hero-banner";
 import { HeroSeen } from "@/components/hero-seen";
+import { FreshStrip } from "@/components/fresh-strip";
+import { StorySection } from "@/components/story-section";
 import { randomInt } from "node:crypto";
 import { cookies } from "next/headers";
 import { slugPath } from "@/lib/slug";
@@ -331,7 +333,7 @@ export default async function HomePage({
       >
         <HeroBackdrop src={hero.src} mobileSrc={hero.mobileSrc} />
         <HeroSeen index={heroIndex} />
-        <div className="hero-enter relative mx-auto flex max-w-[1600px] flex-col gap-5 px-4 py-7 sm:px-6 lg:px-8">
+        <div className="hero-enter relative mx-auto flex max-w-[1600px] flex-col gap-3 px-4 py-4 sm:gap-5 sm:px-6 sm:py-7 lg:px-8">
           {/* This was previously just the search form below with no headline or CTA at all --
               anyone landing here (an ad click, a shared link, organic search) saw a functional
               search bar and nothing telling them MarketitNow is also where they'd sell. Solid brand
@@ -339,12 +341,12 @@ export default async function HomePage({
               classifieds marketplace, not a SaaS landing page. The real-photo collage behind it
               (components/hero-backdrop.tsx) is the actual differentiator from a
               plain header band. */}
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
             <div>
-              <h1 className="hero-text-halo text-brand-gold text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <h1 className="hero-text-halo text-brand-gold text-balance text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl">
                 {t("heroHeadline")}
               </h1>
-              <p className="hero-text-halo mt-1.5 text-base font-medium text-[#046637] sm:text-lg">{t("heroSubtext")}</p>
+              <p className="hero-text-halo mt-1.5 max-w-3xl text-sm font-medium text-pretty text-[#046637] sm:text-lg">{t("heroSubtext")}</p>
             </div>
             {/* No whitespace-nowrap/shrink-0 safety valve previously -- a long translated CTA
                 (French "Publier une annonce gratuite") on a narrow phone had nowhere to go but
@@ -356,7 +358,9 @@ export default async function HomePage({
             </Link>
           </div>
 
-          <form className="flex flex-col gap-2 rounded-xl border bg-background p-2 shadow-sm sm:flex-row sm:items-center">
+          {/* Phones: one row (search + button). Category and city are on larger screens only; on a
+              phone the category icons below and plain-language search ("chair in Douala") cover them. */}
+          <form className="flex flex-row items-center gap-2 rounded-xl border bg-background p-2 shadow-sm">
             <SearchQueryInput name="q" placeholder={t("searchPlaceholder")} defaultValue={q} />
             {/* items (plain data, not a render function) is required here because this Select is
                 rendered from a Server Component — a function child can't cross that boundary.
@@ -373,7 +377,7 @@ export default async function HomePage({
               defaultValue={category ?? "all"}
               items={[{ value: "all", label: t("allCategories") }, ...topLevelCategories.map((c) => ({ value: c.id, label: c.label }))]}
             >
-              <SelectTrigger aria-label={t("categoryLabel")} className="border-0 shadow-none sm:w-56">
+              <SelectTrigger aria-label={t("categoryLabel")} className="hidden border-0 shadow-none sm:flex sm:w-56">
                 <SelectValue placeholder={t("allCategories")} />
               </SelectTrigger>
               <SelectContent>
@@ -385,12 +389,14 @@ export default async function HomePage({
                 ))}
               </SelectContent>
             </Select>
-            <Input type="text" name="city" placeholder={t("city")} defaultValue={city} className="border-0 shadow-none sm:w-40" />
+            <Input type="text" name="city" placeholder={t("city")} defaultValue={city} className="hidden border-0 shadow-none sm:block sm:w-40" />
             {/* A new keyword search keeps the buyer's distance filter, like Marktplaats does. */}
             {near && <input type="hidden" name="near" value={near} />}
             {near && <input type="hidden" name="radius" value={radiusKm} />}
             <Button type="submit" className="sm:px-6 transition-transform duration-150 hover:-translate-y-0.5">{t("search")}</Button>
           </form>
+
+          {isDefaultHomeView && <FreshStrip listings={(listings ?? []).slice(0, 10)} />}
 
           <DepartmentQuickNav className="md:hidden" departments={sidebarDepartments} />
         </div>
@@ -476,7 +482,7 @@ export default async function HomePage({
         {/* Results */}
         <div className="min-w-0 flex-1">
           {!q && !selectedCategory && <QuickTiles />}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+          <div id="recent" className="mb-5 flex scroll-mt-20 flex-wrap items-center justify-between gap-3 border-b pb-4">
             <div>
               {/* h2, not h1 -- the hero above already carries the page's one h1 (t("heroHeadline")). */}
               <h2 className="text-xl font-bold tracking-tight">{selectedCategory ? selectedCategory.label : q ? t("resultsFor", { q }) : t("recentListings")}</h2>
@@ -617,6 +623,8 @@ export default async function HomePage({
           )}
         </div>
       </div>
+
+      {isDefaultHomeView && <StorySection />}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toggleFavorite } from "@/app/listings/favorite-actions";
 import { cn } from "@/lib/utils";
+import { currentPath, signInHref } from "@/lib/auth-intent";
 
 export function FavoriteButton({ listingId, initialFavorited, signedIn }: { listingId: string; initialFavorited: boolean; signedIn: boolean }) {
   const router = useRouter();
@@ -22,7 +23,7 @@ export function FavoriteButton({ listingId, initialFavorited, signedIn }: { list
         e.preventDefault();
         e.stopPropagation();
         if (!signedIn) {
-          router.push("/login");
+          router.push(signInHref("save", currentPath()));
           return;
         }
         const next = !favorited;
