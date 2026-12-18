@@ -7,7 +7,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { FacebookIcon, WhatsAppIcon } from "@/components/listings/save-share-bar";
 import { cn } from "@/lib/utils";
 
-const VIDEO = "/about/intro.mp4";
 const PAGE = "https://marketitnow.net/about";
 
 const noSubscribe = () => () => {};
@@ -17,7 +16,7 @@ const noSubscribe = () => () => {};
 //   Instagram or TikTok as a real video. Falls back to sharing the link if files can't be shared.
 // - WhatsApp / Facebook: the About page link (its preview picture is set in app/about/page.tsx).
 // - Copy link, Download: for everything else.
-export function ShareVideo({ className }: { className?: string }) {
+export function ShareVideo({ src, downloadName, className }: { src: string; downloadName: string; className?: string }) {
   const t = useTranslations("ShareVideo");
   const canShare = useSyncExternalStore(noSubscribe, () => typeof navigator.share === "function", () => false);
   const [copied, setCopied] = useState(false);
@@ -25,9 +24,9 @@ export function ShareVideo({ className }: { className?: string }) {
 
   // Started on press (pointerdown), so the 3.7 MB file is usually ready by the time the tap ends.
   const loadFile = () => {
-    fileRef.current ??= fetch(VIDEO)
+    fileRef.current ??= fetch(src)
       .then((r) => (r.ok ? r.blob() : null))
-      .then((b) => (b ? new File([b], "MarketitNow.mp4", { type: "video/mp4" }) : null))
+      .then((b) => (b ? new File([b], downloadName, { type: "video/mp4" }) : null))
       .catch(() => null);
     return fileRef.current;
   };
@@ -82,7 +81,7 @@ export function ShareVideo({ className }: { className?: string }) {
           {copied ? <Check className="size-4 text-brand-green" /> : <LinkIcon className="size-4" />}
           {copied ? t("copied") : t("copy")}
         </button>
-        <a href={VIDEO} download="MarketitNow.mp4" className={btn}>
+        <a href={src} download={downloadName} className={btn}>
           <Download className="size-4" />
           {t("download")}
         </a>

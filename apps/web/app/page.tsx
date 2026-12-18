@@ -480,12 +480,8 @@ export default async function HomePage({
 
         {/* Results */}
         <div className="min-w-0 flex-1">
-          {/* Phones: the ads come first, the four shortcut tiles go under them (below). */}
-          {!q && !selectedCategory && (
-            <div className="hidden md:block">
-              <QuickTiles />
-            </div>
-          )}
+          {/* The four shortcut tiles sit right above "Recent listings" on every screen size. */}
+          {!q && !selectedCategory && <QuickTiles />}
           <div id="recent" className="mb-5 flex scroll-mt-20 flex-wrap items-center justify-between gap-3 border-b pb-4">
             <div>
               {/* h2, not h1 -- the hero above already carries the page's one h1 (t("heroHeadline")). */}
@@ -551,12 +547,6 @@ export default async function HomePage({
           </div>
 
           <ListingGrid layout="roomy" listings={withChips(listings ?? [])} favoritedIds={favoritedIds} signedIn={!!profile} />
-
-          {!q && !selectedCategory && (
-            <div className="mt-6 md:hidden">
-              <QuickTiles />
-            </div>
-          )}
 
           {relatedListings.length > 0 && (
             <div className="mt-8">

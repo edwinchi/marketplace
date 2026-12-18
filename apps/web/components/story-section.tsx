@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { introFilmFor } from "@/lib/intro-film";
 import { ArrowRight } from "lucide-react";
 import { getSitePulse, pulseToShow } from "@/lib/site-pulse";
 import { ShareVideo } from "@/components/share-video";
@@ -8,7 +9,8 @@ import { ShareVideo } from "@/components/share-video";
 // going in the bin), the owner's intro film, and real counts only once they're big enough
 // (lib/site-pulse.ts).
 export async function StorySection() {
-  const [t, pulse] = await Promise.all([getTranslations("Home"), getSitePulse()]);
+  const [t, pulse, locale] = await Promise.all([getTranslations("Home"), getSitePulse(), getLocale()]);
+  const film = introFilmFor(locale);
   const shown = pulseToShow(pulse);
   const points = [1, 2, 3].map((n) => ({ title: t(`storyPoint${n}Title`), body: t(`storyPoint${n}Body`) }));
   return (
@@ -41,8 +43,8 @@ export async function StorySection() {
             so nothing downloads until the visitor asks for it. */}
         <div className="mx-auto flex w-full max-w-80 flex-col items-center gap-4">
           <video
-            src="/about/intro.mp4"
-            poster="/about/intro-poster.jpg"
+            src={film.src}
+            poster={film.poster}
             controls
             playsInline
             preload="none"
@@ -51,7 +53,7 @@ export async function StorySection() {
             data-testid="home-video"
             className="aspect-9/16 w-full max-w-64 rounded-2xl bg-black shadow-lg"
           />
-          <ShareVideo />
+          <ShareVideo src={film.src} downloadName={film.downloadName} />
         </div>
       </div>
     </section>

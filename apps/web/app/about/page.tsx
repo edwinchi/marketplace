@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Camera, MessagesSquare, HeartHandshake, PackagePlus, Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ShareVideo } from "@/components/share-video";
+import { cn } from "@/lib/utils";
+import { introFilmFor } from "@/lib/intro-film";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("About");
@@ -12,16 +14,16 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("metaTitle"),
     description: t("metaDescription"),
     alternates: { canonical: "/about" },
-    // Link previews on Facebook, WhatsApp and X: the illustration, plus the film for apps that play it.
+    // Link previews on Facebook, WhatsApp and X: the banner, plus the film for apps that play it.
     openGraph: {
       title: t("metaTitle"),
       description: t("metaDescription"),
       url: "/about",
       type: "website",
-      images: [{ url: "/about/story.jpg", width: 1400, height: 740, alt: t("imageAlt") }],
-      videos: [{ url: "https://marketitnow.net/about/intro.mp4", width: 720, height: 1280, type: "video/mp4" }],
+      images: [{ url: "/about/banner.jpg", width: 1536, height: 1024, alt: t("imageAlt") }],
+      videos: [{ url: `https://marketitnow.net${introFilmFor(await getLocale()).src}`, width: 720, height: 1280, type: "video/mp4" }],
     },
-    twitter: { card: "summary_large_image", title: t("metaTitle"), description: t("metaDescription"), images: ["/about/story.jpg"] },
+    twitter: { card: "summary_large_image", title: t("metaTitle"), description: t("metaDescription"), images: ["/about/banner.jpg"] },
   };
 }
 
@@ -29,7 +31,9 @@ export async function generateMetadata(): Promise<Metadata> {
 // bin), the owner's illustration and "more human" intro video, and how it works in three steps.
 // The headline lines are real text, not baked into the picture, so they're translated and readable.
 export default async function AboutPage() {
-  const [t, tHome, tFooter] = await Promise.all([getTranslations("About"), getTranslations("Home"), getTranslations("Footer")]);
+  const [t, tHome, tFooter, locale] = await Promise.all([getTranslations("About"), getTranslations("Home"), getTranslations("Footer"), getLocale()]);
+  const isEn = locale === "en";
+  const film = introFilmFor(locale);
   const steps = [
     { icon: Camera, title: t("step1Title"), body: t("step1Body") },
     { icon: MessagesSquare, title: t("step2Title"), body: t("step2Body") },
@@ -39,22 +43,29 @@ export default async function AboutPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <section className="mx-auto w-full max-w-5xl px-4 pt-10 text-center sm:px-6">
-        <p className="text-xs font-semibold tracking-wider text-brand-green uppercase">{t("kicker")}</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-balance text-brand-navy sm:text-6xl">{tHome("heroHeadline")}</h1>
-        <Image
-          src="/about/story.jpg"
-          alt={t("imageAlt")}
-          width={1400}
-          height={740}
-          priority
-          sizes="(min-width: 1024px) 1000px, 100vw"
-          className="mx-auto mt-6 h-auto w-full max-w-4xl"
-        />
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-pretty sm:text-xl">{tHome("heroSubtext")}</p>
-        <p className="mx-auto mt-5 inline-block rounded-md border-2 border-brand-navy/80 bg-card px-5 py-2 text-lg font-bold shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand-green)_25%,transparent)]">
-          {tHome("storyTitle")}
-        </p>
+      {/* Full-width banner (the owner's artwork). Its words are part of the picture and in English,
+          so the real headline is always on the page too: visible under the banner on phones (where
+          the picture's text gets too small) and in every other language, screen-reader-only for
+          English on larger screens. The picture's green button is a real link via the overlay. */}
+      <section className="w-full">
+        <div className="relative w-full">
+          <Image src="/about/banner.jpg" alt={t("imageAlt")} width={1536} height={1024} priority sizes="100vw" className="h-auto w-full" />
+          <Link
+            href="/listings/new"
+            aria-label={tHome("storyTitle")}
+            data-testid="banner-cta"
+            className="absolute top-[89.5%] left-[28.6%] h-[7%] w-[42.8%] rounded-full outline-none focus-visible:ring-4 focus-visible:ring-brand-gold"
+          />
+        </div>
+        <div className="mx-auto max-w-3xl px-4 pt-6 text-center">
+          <p className={cn("text-xs font-semibold tracking-wider text-brand-green uppercase", isEn && "sm:hidden")}>{t("kicker")}</p>
+          <h1 className={cn("mt-2 text-3xl font-extrabold tracking-tight text-balance text-brand-navy sm:text-5xl", isEn && "sm:sr-only")}>{tHome("heroHeadline")}</h1>
+          <p className={cn("mx-auto mt-3 max-w-2xl text-lg text-pretty", isEn && "sm:hidden")}>{tHome("heroSubtext")}</p>
+          <Link href="/listings/new" className={cn(buttonVariants({ size: "lg", className: "mt-5 gap-1.5" }), isEn && "sm:hidden")}>
+            <PackagePlus className="size-4" />
+            {tHome("storyTitle")}
+          </Link>
+        </div>
       </section>
 
       <section className="mx-auto grid w-full max-w-5xl items-center gap-8 px-4 py-14 sm:px-6 md:grid-cols-[1fr_auto]">
@@ -73,8 +84,8 @@ export default async function AboutPage() {
         {/* The owner's 10-second intro film (720x1280). Not autoplayed: it has sound and is 5 MB. */}
         <div className="mx-auto flex w-full max-w-80 flex-col items-center gap-4">
           <video
-            src="/about/intro.mp4"
-            poster="/about/intro-poster.jpg"
+            src={film.src}
+            poster={film.poster}
             controls
             playsInline
             preload="none"
@@ -83,7 +94,7 @@ export default async function AboutPage() {
             data-testid="about-video"
             className="aspect-9/16 w-full max-w-72 rounded-2xl bg-black shadow-lg"
           />
-          <ShareVideo />
+          <ShareVideo src={film.src} downloadName={film.downloadName} />
         </div>
       </section>
 
