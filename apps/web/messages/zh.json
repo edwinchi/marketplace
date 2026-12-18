@@ -332,8 +332,6 @@
     "aiUnder": "{price} 以下",
     "aiFrom": "{price} 起",
     "aiBetween": "{min} 至 {max}",
-    "freshTitle": "最新发布",
-    "freshSeeAll": "查看全部",
     "storyKicker": "我们的故事",
     "storyTitle": "别扔掉，放上 MarketitNow。",
     "storyBody": "每天都有好东西被扔进垃圾桶：还能用的手机、孩子长大后用不上的椅子、只穿过两次的外套。而附近恰好有人正在找这些东西。MarketitNow 把双方连在一起，让物品获得第二次生命，而不是变成垃圾。",
@@ -1320,5 +1318,15 @@
     "step3Body": "你的物品获得第二次生命，钱归你。",
     "ctaSell": "免费出售物品",
     "ctaBrowse": "浏览广告"
+  },
+  "ShareVideo": {
+    "label": "分享这个视频",
+    "share": "分享",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "copy": "复制链接",
+    "copied": "链接已复制",
+    "download": "下载",
+    "text": "好东西舍不得扔？在 MarketitNow 免费出售，用你的语言。"
   }
 }

@@ -332,8 +332,6 @@
     "aiUnder": "under {price}",
     "aiFrom": "from {price}",
     "aiBetween": "{min} to {max}",
-    "freshTitle": "Just listed",
-    "freshSeeAll": "See all",
     "storyKicker": "Our story",
     "storyTitle": "Don't throw it away. Market it now.",
     "storyBody": "Good things end up in the bin every day: a phone that still works, a chair a child outgrew, a jacket worn twice. Someone nearby is looking for exactly that. MarketitNow brings the two together, so things get a second life instead of becoming waste.",
@@ -1320,5 +1318,15 @@
     "step3Body": "Your item gets a second life, and you keep the money.",
     "ctaSell": "Sell something — free",
     "ctaBrowse": "Browse ads"
+  },
+  "ShareVideo": {
+    "label": "Share this video",
+    "share": "Share",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "download": "Download",
+    "text": "Too good to throw away? Sell it on MarketitNow: free, in your own language."
   }
 }

@@ -332,8 +332,6 @@
     "aiUnder": "moins de {price}",
     "aiFrom": "à partir de {price}",
     "aiBetween": "de {min} à {max}",
-    "freshTitle": "Tout juste publié",
-    "freshSeeAll": "Tout voir",
     "storyKicker": "Notre histoire",
     "storyTitle": "Ne le jetez pas. Vendez-le sur MarketitNow.",
     "storyBody": "Chaque jour, de bonnes choses finissent à la poubelle : un téléphone qui marche encore, une chaise devenue trop petite pour un enfant, une veste portée deux fois. Quelqu'un, tout près, cherche exactement cela. MarketitNow les réunit, pour que les objets aient une seconde vie au lieu de devenir des déchets.",
@@ -1320,5 +1318,15 @@
     "step3Body": "Votre objet a une seconde vie, et vous gardez l'argent.",
     "ctaSell": "Vendre quelque chose — gratuit",
     "ctaBrowse": "Voir les annonces"
+  },
+  "ShareVideo": {
+    "label": "Partager cette vidéo",
+    "share": "Partager",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "download": "Télécharger",
+    "text": "Trop bon pour être jeté ? Vendez-le sur MarketitNow : gratuitement, dans votre langue."
   }
 }

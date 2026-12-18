@@ -332,8 +332,6 @@
     "aiUnder": "tot {price}",
     "aiFrom": "vanaf {price}",
     "aiBetween": "{min} tot {max}",
-    "freshTitle": "Net geplaatst",
-    "freshSeeAll": "Alles bekijken",
     "storyKicker": "Ons verhaal",
     "storyTitle": "Niet weggooien. Zet het op MarketitNow.",
     "storyBody": "Elke dag belanden goede spullen in de prullenbak: een telefoon die het nog doet, een stoel waar een kind uitgegroeid is, een jas die twee keer gedragen is. Iemand in de buurt zoekt precies dat. MarketitNow brengt die twee samen, zodat spullen een tweede leven krijgen in plaats van afval te worden.",
@@ -1320,5 +1318,15 @@
     "step3Body": "Je spullen krijgen een tweede leven en jij houdt het geld.",
     "ctaSell": "Verkoop iets — gratis",
     "ctaBrowse": "Advertenties bekijken"
+  },
+  "ShareVideo": {
+    "label": "Deel deze video",
+    "share": "Delen",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "copy": "Link kopiëren",
+    "copied": "Link gekopieerd",
+    "download": "Downloaden",
+    "text": "Te goed om weg te gooien? Verkoop het op MarketitNow: gratis, in je eigen taal."
   }
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Camera, MessagesSquare, HeartHandshake, PackagePlus, Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { ShareVideo } from "@/components/share-video";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("About");
@@ -11,7 +12,16 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("metaTitle"),
     description: t("metaDescription"),
     alternates: { canonical: "/about" },
-    openGraph: { title: t("metaTitle"), description: t("metaDescription"), url: "/about", images: ["/about/story.jpg"] },
+    // Link previews on Facebook, WhatsApp and X: the illustration, plus the film for apps that play it.
+    openGraph: {
+      title: t("metaTitle"),
+      description: t("metaDescription"),
+      url: "/about",
+      type: "website",
+      images: [{ url: "/about/story.jpg", width: 1400, height: 740, alt: t("imageAlt") }],
+      videos: [{ url: "https://marketitnow.net/about/intro.mp4", width: 720, height: 1280, type: "video/mp4" }],
+    },
+    twitter: { card: "summary_large_image", title: t("metaTitle"), description: t("metaDescription"), images: ["/about/story.jpg"] },
   };
 }
 
@@ -61,17 +71,20 @@ export default async function AboutPage() {
           </ul>
         </div>
         {/* The owner's 10-second intro film (720x1280). Not autoplayed: it has sound and is 5 MB. */}
-        <video
-          src="/about/intro.mp4"
-          poster="/about/intro-poster.jpg"
-          controls
-          playsInline
-          preload="none"
-          width={720}
-          height={1280}
-          data-testid="about-video"
-          className="mx-auto aspect-9/16 w-full max-w-72 rounded-2xl bg-black shadow-lg"
-        />
+        <div className="mx-auto flex w-full max-w-80 flex-col items-center gap-4">
+          <video
+            src="/about/intro.mp4"
+            poster="/about/intro-poster.jpg"
+            controls
+            playsInline
+            preload="none"
+            width={720}
+            height={1280}
+            data-testid="about-video"
+            className="aspect-9/16 w-full max-w-72 rounded-2xl bg-black shadow-lg"
+          />
+          <ShareVideo />
+        </div>
       </section>
 
       <section className="border-t bg-brand-green/5">

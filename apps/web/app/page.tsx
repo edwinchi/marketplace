@@ -12,7 +12,6 @@ import { getCategoriesAndAttributes, getCategoryDescendantIds } from "@/lib/cate
 import { getTextEmbedding } from "@/lib/embeddings";
 import { HERO_LAST_COOKIE, HERO_ROTATION, pickHeroIndex } from "@/lib/hero-banner";
 import { HeroSeen } from "@/components/hero-seen";
-import { FreshStrip } from "@/components/fresh-strip";
 import { StorySection } from "@/components/story-section";
 import { randomInt } from "node:crypto";
 import { cookies } from "next/headers";
@@ -396,8 +395,6 @@ export default async function HomePage({
             <Button type="submit" className="sm:px-6 transition-transform duration-150 hover:-translate-y-0.5">{t("search")}</Button>
           </form>
 
-          {isDefaultHomeView && <FreshStrip listings={(listings ?? []).slice(0, 10)} />}
-
           <DepartmentQuickNav className="md:hidden" departments={sidebarDepartments} />
         </div>
       </div>
@@ -483,7 +480,12 @@ export default async function HomePage({
 
         {/* Results */}
         <div className="min-w-0 flex-1">
-          {!q && !selectedCategory && <QuickTiles />}
+          {/* Phones: the ads come first, the four shortcut tiles go under them (below). */}
+          {!q && !selectedCategory && (
+            <div className="hidden md:block">
+              <QuickTiles />
+            </div>
+          )}
           <div id="recent" className="mb-5 flex scroll-mt-20 flex-wrap items-center justify-between gap-3 border-b pb-4">
             <div>
               {/* h2, not h1 -- the hero above already carries the page's one h1 (t("heroHeadline")). */}
@@ -549,6 +551,12 @@ export default async function HomePage({
           </div>
 
           <ListingGrid layout="roomy" listings={withChips(listings ?? [])} favoritedIds={favoritedIds} signedIn={!!profile} />
+
+          {!q && !selectedCategory && (
+            <div className="mt-6 md:hidden">
+              <QuickTiles />
+            </div>
+          )}
 
           {relatedListings.length > 0 && (
             <div className="mt-8">

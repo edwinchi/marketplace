@@ -15,6 +15,7 @@ export const CLIENT_NAMESPACES = [
   "Listen",
   "Listing",
   "Nav",
+  "ShareVideo", // components/share-video: homepage and About page (0.4 KB)
 ] as const;
 
 // Namespaces whose client components live on ONE route only: sent just there, via a nested
