@@ -39,7 +39,7 @@ const GROUPS: Item[][] = [
 
 const ROW = "flex items-center justify-between gap-2 px-4 py-3 text-sm transition-colors hover:bg-brand-green/5 focus-visible:bg-brand-green/10 focus-visible:outline-none";
 
-export function SettingsNav({ labels }: { labels: Record<string, string> }) {
+export function SettingsNav({ labels, partner = false }: { labels: Record<string, string>; partner?: boolean }) {
   const pathname = usePathname();
   const t = (k: string) => labels[k] ?? k;
   const isActive = (href: string) => pathname === href;
@@ -47,7 +47,7 @@ export function SettingsNav({ labels }: { labels: Record<string, string> }) {
   return (
     <nav aria-label={t("title")} className="overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-foreground/10">
       <p className="bg-muted/60 px-4 py-3 text-sm font-semibold">{t("title")}</p>
-      {GROUPS.map((group, gi) => (
+      {(partner ? [[{ href: "/settings/buy-links", key: "buyLinks" }], ...GROUPS] : GROUPS).map((group, gi) => (
         <ul key={gi} className="divide-y border-b-8 border-muted/60 last:border-b-0">
           {group.map((item) => {
             const open = item.sub && pathname.startsWith(item.href);

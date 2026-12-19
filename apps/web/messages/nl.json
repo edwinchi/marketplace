@@ -989,7 +989,8 @@
       "notifications": "Meldingen beheren",
       "password": "Wachtwoord wijzigen",
       "delete": "Mijn account definitief verwijderen",
-      "logout": "Uitloggen"
+      "logout": "Uitloggen",
+      "buyLinks": "Kooplinks"
     },
     "status": {
       "saved": "Opgeslagen",
@@ -1090,6 +1091,31 @@
       "errSend": "We konden geen code naar dit nummer sturen. Controleer het en probeer het opnieuw.",
       "errCode": "Die code klopt niet of is verlopen. Probeer het opnieuw of vraag een nieuwe code aan.",
       "errUnavailable": "Telefoonverificatie is nu niet beschikbaar."
+    },
+    "buyLinks": {
+      "title": "Kooplinks",
+      "intro": "De knop “Koop het bij …” in je advertenties stuurt lezers naar een webwinkel. Pas de link van één advertentie aan in de rij, of vink meerdere advertenties aan en pas ze in één keer aan. Er verandert pas iets als je opslaat.",
+      "search": "Zoek in je advertenties",
+      "site": "Winkel",
+      "all": "Alle",
+      "noLink": "Geen link",
+      "pickFirst": "Vink hieronder de advertenties aan die je wilt aanpassen.",
+      "selected": "{n} advertenties geselecteerd",
+      "newLink": "Nieuwe link voor de geselecteerde advertenties",
+      "apply": "Link instellen",
+      "remove": "Link verwijderen",
+      "find": "Deel van de link vervangen",
+      "with": "door",
+      "replace": "Vervangen",
+      "selectAll": "Alles selecteren wat zichtbaar is",
+      "empty": "Geen advertenties gevonden.",
+      "link": "Kooplink",
+      "viewAd": "Advertentie bekijken",
+      "invalidUrl": "Sommige links zijn niet geldig. Gebruik een volledige link die begint met https://",
+      "changes": "{n} niet-opgeslagen wijzigingen",
+      "noChanges": "Nog geen wijzigingen",
+      "undo": "Alles ongedaan maken",
+      "save": "Wijzigingen opslaan"
     }
   },
   "Stores": {

@@ -989,7 +989,8 @@
       "notifications": "Manage notifications",
       "password": "Change password",
       "delete": "Delete my account permanently",
-      "logout": "Log out"
+      "logout": "Log out",
+      "buyLinks": "Buy links"
     },
     "status": {
       "saved": "Saved",
@@ -1090,6 +1091,31 @@
       "errSend": "We couldn't send a code to this number. Check it and try again.",
       "errCode": "That code isn't right, or it has expired. Try again or send a new code.",
       "errUnavailable": "Phone verification isn't available right now."
+    },
+    "buyLinks": {
+      "title": "Buy links",
+      "intro": "The “Buy it at …” button on your ads sends readers to an online shop. Change the link on one ad in its row, or tick several ads and change them all at once. Nothing changes until you save.",
+      "search": "Search your ads",
+      "site": "Shop",
+      "all": "All",
+      "noLink": "No link",
+      "pickFirst": "Tick the ads you want to change below.",
+      "selected": "{n} ads selected",
+      "newLink": "New link for the selected ads",
+      "apply": "Set link",
+      "remove": "Remove link",
+      "find": "Replace part of the link",
+      "with": "with",
+      "replace": "Replace",
+      "selectAll": "Select all shown",
+      "empty": "No ads match your search.",
+      "link": "Buy link",
+      "viewAd": "View ad",
+      "invalidUrl": "Some links aren't valid. Use a full link that starts with https://",
+      "changes": "{n} unsaved changes",
+      "noChanges": "No changes yet",
+      "undo": "Undo all",
+      "save": "Save changes"
     }
   },
   "Stores": {

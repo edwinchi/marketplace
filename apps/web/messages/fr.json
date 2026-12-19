@@ -989,7 +989,8 @@
       "notifications": "Gérer les notifications",
       "password": "Changer le mot de passe",
       "delete": "Supprimer définitivement mon compte",
-      "logout": "Se déconnecter"
+      "logout": "Se déconnecter",
+      "buyLinks": "Liens d'achat"
     },
     "status": {
       "saved": "Enregistré",
@@ -1090,6 +1091,31 @@
       "errSend": "Nous n'avons pas pu envoyer de code à ce numéro. Vérifiez-le et réessayez.",
       "errCode": "Ce code est incorrect ou a expiré. Réessayez ou demandez un nouveau code.",
       "errUnavailable": "La vérification du téléphone n'est pas disponible pour le moment."
+    },
+    "buyLinks": {
+      "title": "Liens d'achat",
+      "intro": "Le bouton « Acheter sur … » de vos annonces envoie les lecteurs vers une boutique en ligne. Modifiez le lien d'une annonce dans sa ligne, ou cochez plusieurs annonces pour les modifier toutes à la fois. Rien ne change tant que vous n'enregistrez pas.",
+      "search": "Rechercher dans vos annonces",
+      "site": "Boutique",
+      "all": "Toutes",
+      "noLink": "Aucun lien",
+      "pickFirst": "Cochez ci-dessous les annonces à modifier.",
+      "selected": "{n} annonces sélectionnées",
+      "newLink": "Nouveau lien pour les annonces sélectionnées",
+      "apply": "Définir le lien",
+      "remove": "Supprimer le lien",
+      "find": "Remplacer une partie du lien",
+      "with": "par",
+      "replace": "Remplacer",
+      "selectAll": "Tout sélectionner (affichées)",
+      "empty": "Aucune annonce ne correspond à votre recherche.",
+      "link": "Lien d'achat",
+      "viewAd": "Voir l'annonce",
+      "invalidUrl": "Certains liens ne sont pas valides. Utilisez un lien complet commençant par https://",
+      "changes": "{n} modifications non enregistrées",
+      "noChanges": "Aucune modification pour l'instant",
+      "undo": "Tout annuler",
+      "save": "Enregistrer les modifications"
     }
   },
   "Stores": {

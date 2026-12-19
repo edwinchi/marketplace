@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepsOriginalTitle, partnerBuyUrl } from "@/lib/partner-sellers";
+import { keepsOriginalTitle, partnerBuyUrl, cleanBuyUrl, isPartnerSeller } from "@/lib/partner-sellers";
 
 describe("partnerBuyUrl", () => {
   it("returns the https buy link of a partner seller's ad", () => {
@@ -23,5 +23,24 @@ describe("keepsOriginalTitle", () => {
     expect(keepsOriginalTitle("marketitnow-books")).toBe(true);
     expect(keepsOriginalTitle("someone")).toBe(false);
     expect(keepsOriginalTitle(null)).toBe(false);
+  });
+});
+
+describe("cleanBuyUrl", () => {
+  it("keeps full https links and refuses the rest", () => {
+    expect(cleanBuyUrl(" https://cameroonbooks.com/product/x/ ")).toBe("https://cameroonbooks.com/product/x/");
+    expect(cleanBuyUrl("http://cameroonbooks.com/")).toBeNull();
+    expect(cleanBuyUrl("javascript:alert(1)")).toBeNull();
+    expect(cleanBuyUrl("https://localhost/")).toBeNull();
+    expect(cleanBuyUrl("")).toBeNull();
+    expect(cleanBuyUrl(42)).toBeNull();
+  });
+});
+
+describe("isPartnerSeller", () => {
+  it("is true only for partner accounts", () => {
+    expect(isPartnerSeller("marketitnow-books")).toBe(true);
+    expect(isPartnerSeller("someone")).toBe(false);
+    expect(isPartnerSeller(null)).toBe(false);
   });
 });

@@ -10,15 +10,24 @@ export function keepsOriginalTitle(sellerUsername: string | null | undefined): b
   return !!sellerUsername && PARTNER_SELLER_USERNAMES.has(sellerUsername);
 }
 
-// The buy link of a partner seller's ad, or null. https only.
-export function partnerBuyUrl(sellerUsername: string | null | undefined, metadata: unknown): string | null {
-  if (!sellerUsername || !PARTNER_SELLER_USERNAMES.has(sellerUsername)) return null;
-  const raw = metadata && typeof metadata === "object" ? (metadata as Record<string, unknown>).buy_url : null;
-  if (typeof raw !== "string") return null;
+export function isPartnerSeller(sellerUsername: string | null | undefined): boolean {
+  return !!sellerUsername && PARTNER_SELLER_USERNAMES.has(sellerUsername);
+}
+
+// A buy link as stored: a full https URL, or null for anything else.
+export function cleanBuyUrl(raw: unknown): string | null {
+  if (typeof raw !== "string" || raw.length > 2000) return null;
   try {
-    const url = new URL(raw);
-    return url.protocol === "https:" ? url.toString() : null;
+    const url = new URL(raw.trim());
+    return url.protocol === "https:" && url.hostname.includes(".") ? url.toString() : null;
   } catch {
     return null;
   }
+}
+
+// The buy link of a partner seller's ad, or null. https only.
+export function partnerBuyUrl(sellerUsername: string | null | undefined, metadata: unknown): string | null {
+  if (!isPartnerSeller(sellerUsername)) return null;
+  const raw = metadata && typeof metadata === "object" ? (metadata as Record<string, unknown>).buy_url : null;
+  return cleanBuyUrl(raw);
 }
