@@ -392,10 +392,14 @@ export default async function HomePage({
                 (French "Publier une annonce gratuite") on a narrow phone had nowhere to go but
                 past the container edge, causing horizontal page scroll. max-w-full plus letting
                 the text wrap if it truly has to is a much smaller cosmetic cost than that. */}
-            <Link href="/listings/new" className={buttonVariants({ size: "lg", className: "max-w-full gap-1.5" })}>
-              <PackagePlus className="size-4 shrink-0" />
-              {t("heroCta")}
-            </Link>
+            {/* Not rendered during a search: the headline area is screen-reader-only then, and a
+                focusable button nobody can see would trap keyboard users. */}
+            {isDefaultHomeView && (
+              <Link href="/listings/new" className={buttonVariants({ size: "lg", className: "max-w-full gap-1.5" })}>
+                <PackagePlus className="size-4 shrink-0" />
+                {t("heroCta")}
+              </Link>
+            )}
           </div>
 
           {/* Phones: one row (search + button). Category and city are on larger screens only; on a
@@ -548,7 +552,10 @@ export default async function HomePage({
           <div id="recent" className="mb-5 flex scroll-mt-20 flex-wrap items-center justify-between gap-3 border-b pb-4">
             <div>
               {/* h2, not h1 -- the hero above already carries the page's one h1 (t("heroHeadline")). */}
-              <h2 className="text-xl font-bold tracking-tight">{selectedCategory ? selectedCategory.label : q ? t("resultsFor", { q }) : t("recentListings")}</h2>
+              <h2 className="flex items-center gap-2.5 text-xl font-bold tracking-tight">
+                <span aria-hidden className="h-6 w-1 shrink-0 rounded-full bg-[#008200]" />
+                {selectedCategory ? selectedCategory.label : q ? t("resultsFor", { q }) : t("recentListings")}
+              </h2>
               {!isDefaultHomeView && !near && countriesWithAds.length > 1 && (
                 <div className="mt-2">
                   <CountrySwitcher
@@ -620,6 +627,15 @@ export default async function HomePage({
             </div>
           </div>
 
+          {!listings?.length && searchCountry && (q || selectedCategory) && (
+            <p className="mb-6 rounded-lg border border-dashed p-4 text-sm text-muted-foreground" data-testid="no-results-in-country">
+              {t("noResultsInCountry", { country: countryName(searchCountry, locale) })}{" "}
+              <Link href={`/?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), country: "all" }).toString()}`} className="font-medium text-primary-ink underline underline-offset-4">
+                {t("showAllCountries")}
+              </Link>
+            </p>
+          )}
+
           <ListingGrid layout="roomy" listings={withChips(listings ?? [])} favoritedIds={favoritedIds} signedIn={!!profile} />
 
           {relatedListings.length > 0 && (
@@ -629,14 +645,6 @@ export default async function HomePage({
             </div>
           )}
 
-          {!listings?.length && searchCountry && (q || selectedCategory) && (
-            <p className="mt-6 rounded-lg border border-dashed p-4 text-sm text-muted-foreground" data-testid="no-results-in-country">
-              {t("noResultsInCountry", { country: countryName(searchCountry, locale) })}{" "}
-              <Link href={`/?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), country: "all" }).toString()}`} className="font-medium text-primary-ink underline underline-offset-4">
-                {t("showAllCountries")}
-              </Link>
-            </p>
-          )}
 
           {!listings?.length && !relatedListings.length && !searchCountry && (
             <div className="mt-8 flex flex-col items-center gap-2 rounded-xl border border-dashed py-12 text-center">

@@ -249,7 +249,7 @@ function FooterColumn({ title, icon, wide, children }: { title: string; icon: Re
 
 // Underline grows from the start edge on hover/focus (background-size animation, no layout shift).
 const LINK_CLASS =
-  "bg-linear-to-r from-current to-current bg-size-[0%_1px] bg-bottom-left bg-no-repeat pb-0.5 text-white/80 transition-[color,background-size] duration-300 hover:bg-size-[100%_1px] hover:text-white focus-visible:bg-size-[100%_1px] focus-visible:text-white focus-visible:outline-none rtl:bg-bottom-right";
+  "inline-block bg-linear-to-r from-current to-current bg-size-[0%_1px] bg-bottom-left bg-no-repeat py-1 text-white/80 transition-[color,background-size] duration-300 hover:bg-size-[100%_1px] hover:text-white focus-visible:bg-size-[100%_1px] focus-visible:text-white focus-visible:outline-none rtl:bg-bottom-right";
 
 function FooterLink({ href, external, children }: { href: string; external?: boolean; children: ReactNode }) {
   return (

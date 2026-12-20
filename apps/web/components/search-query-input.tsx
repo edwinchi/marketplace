@@ -23,14 +23,14 @@ export function SearchQueryInput({ name, placeholder, defaultValue }: { name: st
         placeholder={placeholder}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="border-0 pr-8 shadow-none [&::-webkit-search-cancel-button]:appearance-none"
+        className="border-0 pr-10 shadow-none [&::-webkit-search-cancel-button]:appearance-none"
       />
       {value && (
         <button
           type="button"
           onClick={() => setValue("")}
           aria-label={t("clearSearch")}
-          className="absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-brand-green/10 hover:text-foreground"
+          className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-brand-green/10 hover:text-foreground"
         >
           <X className="size-3.5" />
         </button>

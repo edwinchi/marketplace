@@ -849,7 +849,7 @@ export default async function ListingPage({
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {reviewCount ? t("reviewSummary", { rating: reviewAverage ?? "0.0", count: reviewCount }) : t("noReviewsYet")}{" "}
                       {(reviewCount || !sellerReviewsOff) && (
-                        <Link href={`/experiences/${listing.seller_id}`} className="underline hover:text-foreground">
+                        <Link href={`/experiences/${listing.seller_id}`} className="inline-block py-1 underline hover:text-foreground">
                           {reviewCount ? t("seeAll") : t("beTheFirstReview")}
                         </Link>
                       )}
