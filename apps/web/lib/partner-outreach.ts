@@ -45,17 +45,50 @@ export function normalizeEmail(raw: string | null | undefined): string | null {
 function optOutKey(): string {
   return process.env.OUTREACH_OPTOUT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 }
-export function optOutToken(leadId: string, key = optOutKey()): string {
-  return crypto.createHmac("sha256", `partner-opt-out:${key}`).update(leadId).digest("hex").slice(0, 32);
+type LinkPurpose = "opt-out" | "preview";
+function signLead(purpose: LinkPurpose, leadId: string, key: string): string {
+  return crypto.createHmac("sha256", `partner-${purpose}:${key}`).update(leadId).digest("hex").slice(0, 32);
 }
-export function validOptOutToken(leadId: string, token: string | null | undefined, key = optOutKey()): boolean {
+function validSignature(purpose: LinkPurpose, leadId: string, token: string | null | undefined, key: string): boolean {
   if (!key || !token || !/^[0-9a-f]{32}$/.test(token)) return false;
-  const a = Buffer.from(optOutToken(leadId, key));
+  const a = Buffer.from(signLead(purpose, leadId, key));
   const b = Buffer.from(token);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+export function optOutToken(leadId: string, key = optOutKey()): string {
+  return signLead("opt-out", leadId, key);
+}
+export function validOptOutToken(leadId: string, token: string | null | undefined, key = optOutKey()): boolean {
+  return validSignature("opt-out", leadId, token, key);
+}
 export function optOutUrl(leadId: string): string {
   return `${SITE}/partners/opt-out?id=${leadId}&t=${optOutToken(leadId)}`;
+}
+
+// The private preview of the page we'd publish for a lead (app/partners/preview). Signed like the
+// opt-out link, and a different signature, so one can't be turned into the other.
+export function previewToken(leadId: string, key = optOutKey()): string {
+  return signLead("preview", leadId, key);
+}
+export function validPreviewToken(leadId: string, token: string | null | undefined, key = optOutKey()): boolean {
+  return validSignature("preview", leadId, token, key);
+}
+export function previewUrl(leadId: string): string {
+  return `${SITE}/partners/preview?id=${leadId}&t=${previewToken(leadId)}`;
+}
+
+// The ad we'd publish for a business, from the lead's own details. Plain and factual: no
+// "official", nothing said on the business's behalf. Shown first as a private preview; published
+// only after the business says yes (owner's choice, 2026-12-20).
+export function buildListingDraft(lead: { name: string; language: string; cities: string[]; email: string | null; whatsapp_phone: string | null }): { title: string; description: string } {
+  const fr = lead.language === "fr";
+  const cities = lead.cities.length ? lead.cities.join(", ") : fr ? "Cameroun" : "Cameroon";
+  const contact = [lead.whatsapp_phone ? `WhatsApp: +${lead.whatsapp_phone}` : null, lead.email ? `E-mail: ${lead.email}` : null].filter(Boolean).join("\n");
+  const title = (fr ? `${lead.name} – Transport interurbain et envoi de colis` : `${lead.name} – Intercity transport and parcel delivery`).slice(0, 160);
+  const description = fr
+    ? `${lead.name} propose le transport de passagers et l'envoi de colis entre villes.\n\nVilles desservies : ${cities}.\n\n${contact ? `Contact :\n${contact}\n\n` : ""}Pour envoyer un colis ou réserver un trajet, contactez directement ${lead.name}.`
+    : `${lead.name} offers passenger transport and parcel delivery between cities.\n\nCities served: ${cities}.\n\n${contact ? `Contact:\n${contact}\n\n` : ""}To send a parcel or book a trip, contact ${lead.name} directly.`;
+  return { title, description };
 }
 
 function escapeHtml(s: string): string {
@@ -66,7 +99,7 @@ export type Pitch = { subject: string; text: string; html: string; whatsapp: str
 
 // The pitch, in the lead's language. `companyLine` (OUTREACH_COMPANY_LINE, e.g. the registered
 // name and KVK number) is added to the footer when set.
-export function buildPitch(name: string, lang: LeadLanguage, optOut: string, companyLine?: string | null): Pitch {
+export function buildPitch(name: string, lang: LeadLanguage, optOut: string, companyLine?: string | null, preview?: string | null): Pitch {
   const post = `${SITE}/listings/new`;
   const fr = lang === "fr";
   const paragraphs = fr
@@ -74,7 +107,9 @@ export function buildPitch(name: string, lang: LeadLanguage, optOut: string, com
         `Bonjour l'équipe ${name},`,
         `Je vous contacte au nom de MarketitNow (${SITE}), une plateforme d'annonces gratuite où l'on achète et vend au Cameroun et ailleurs en Afrique.`,
         `Beaucoup de nos vendeurs et acheteurs sont dans des villes différentes et ont besoin d'agences fiables comme ${name} pour envoyer leurs colis.`,
-        `Nous vous invitons à publier gratuitement vos services de transport et de colis dans notre catégorie Services : ${post}`,
+        preview
+          ? `Nous avons préparé une page gratuite pour ${name}. Elle n'est pas publiée : voyez à quoi elle ressemblerait, et si elle vous convient, cliquez sur « Oui, publier ma page » : ${preview}`
+          : `Nous vous invitons à publier gratuitement vos services de transport et de colis dans notre catégorie Services : ${post}`,
         `Si vous souhaitez en discuter, répondez simplement à cet e-mail.`,
         `Cordialement,\nL'équipe MarketitNow`,
       ]
@@ -82,7 +117,9 @@ export function buildPitch(name: string, lang: LeadLanguage, optOut: string, com
         `Hello ${name} team,`,
         `I'm writing from MarketitNow (${SITE}), a free online marketplace where people buy and sell across Cameroon and the rest of Africa.`,
         `Many of our sellers and buyers are in different cities and need reliable parcel and transport companies like ${name} to send their items.`,
-        `We'd like to invite you to list your parcel and transport services in our Services category, completely free: ${post}`,
+        preview
+          ? `We've prepared a free page for ${name}. It isn't published: see how it would look, and if you like it, click "Yes, publish my page": ${preview}`
+          : `We'd like to invite you to list your parcel and transport services in our Services category, completely free: ${post}`,
         `If you'd like to talk about working together, just reply to this email.`,
         `Kind regards,\nThe MarketitNow team`,
       ];
@@ -104,8 +141,8 @@ export function buildPitch(name: string, lang: LeadLanguage, optOut: string, com
     text,
     html,
     whatsapp: fr
-      ? `Bonjour l'équipe ${name}, nous vous avons envoyé un e-mail de MarketitNow (marketitnow.net) : vous pouvez y publier gratuitement vos services de colis et de transport pour nos acheteurs et vendeurs au Cameroun. Qui est la bonne personne pour en parler ?`
-      : `Hello ${name} team, we've sent you an email from MarketitNow (marketitnow.net): you can list your parcel and transport services there for free, for our buyers and sellers in Cameroon. Who is the best person to talk to about this?`,
+      ? `Bonjour l'équipe ${name}, ici MarketitNow (marketitnow.net). Nous avons préparé une page gratuite pour vos services de colis et de transport, pour nos acheteurs et vendeurs au Cameroun. Elle n'est pas publiée : ${preview ?? SITE} Qui est la bonne personne pour en parler ?`
+      : `Hello ${name} team, this is MarketitNow (marketitnow.net). We've prepared a free page for your parcel and transport services, for our buyers and sellers in Cameroon. It isn't published: ${preview ?? SITE} Who is the best person to talk to about this?`,
   };
 }
 

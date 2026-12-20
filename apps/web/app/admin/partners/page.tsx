@@ -8,8 +8,8 @@ import { isResendConfigured } from "@/lib/resend";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { LEAD_STATUSES, OUTREACH_DAILY_LIMIT, dailyWindowStart, buildPitch, optOutUrl, whatsappUrl } from "@/lib/partner-outreach";
-import { addLead, importLeads, markWhatsappSent, saveLeadNotes, sendLeadEmail, setLeadStatus } from "./actions";
+import { LEAD_STATUSES, OUTREACH_DAILY_LIMIT, dailyWindowStart, buildPitch, optOutUrl, previewUrl, whatsappUrl } from "@/lib/partner-outreach";
+import { addLead, importLeads, markWhatsappSent, publishLeadListing, saveLeadNotes, sendLeadEmail, setLeadStatus } from "./actions";
 
 // Outreach & partner CRM (lib/partner-outreach.ts): invite businesses to list on MarketitNow.
 // Admin only, English only (like the rest of /admin). Email = one click per lead through Resend;
@@ -40,6 +40,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
   const shown = filter ? all.filter((l) => l.status === filter) : all;
   const counts = Object.fromEntries(LEAD_STATUSES.map((s) => [s, all.filter((l) => l.status === s).length]));
   const emailReady = isResendConfigured() && !!process.env.OUTREACH_FROM_EMAIL;
+  const publishReady = !!process.env.PARTNER_LISTINGS_PROFILE_ID;
   const left = Math.max(0, OUTREACH_DAILY_LIMIT - (sentToday ?? 0));
 
   const chip = (href: string, label: string, active: boolean) => (
@@ -82,7 +83,9 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
           <li>
             At most {OUTREACH_DAILY_LIMIT} emails in 24 hours ({left} left now), one per lead per day. Every email carries an opt-out link; opted-out leads are never contacted again.
           </li>
+          <li>Each email links to a private preview of the page we&apos;d publish. Nothing goes public until the business clicks &quot;Yes, publish my page&quot; there and you then click Publish page.</li>
           {!emailReady && <li className="text-destructive">Email is off: add OUTREACH_FROM_EMAIL (a sender on a domain verified in Resend) in Vercel.</li>}
+          {!publishReady && <li className="text-destructive">Publishing is off: set PARTNER_LISTINGS_PROFILE_ID (the MarketitNow account that posts partner pages) in Vercel.</li>}
         </ul>
       </div>
 
@@ -94,7 +97,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
       {shown.length ? (
         <ul className="flex flex-col divide-y rounded-lg border" data-testid="leads">
           {shown.map((lead) => {
-            const pitch = buildPitch(lead.name, lead.language === "fr" ? "fr" : "en", optOutUrl(lead.id));
+            const pitch = buildPitch(lead.name, lead.language === "fr" ? "fr" : "en", optOutUrl(lead.id), null, lead.listing_id ? null : previewUrl(lead.id));
             const optedOut = lead.status === "opted_out";
             const emailedToday = !!lead.last_emailed_at && lead.last_emailed_at > since;
             return (
@@ -118,6 +121,16 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                       <AlertTriangle className="size-3.5" /> No source: check this is the company&apos;s own published contact before sending.
                     </p>
                   )}
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    {lead.listing_id ? (
+                      <Link href={`/listings/x-${lead.listing_id}`} className="font-medium text-primary-ink underline">Published page</Link>
+                    ) : (
+                      <a href={previewUrl(lead.id)} target="_blank" rel="noopener noreferrer" className="text-primary-ink underline">Private preview</a>
+                    )}
+                    {lead.publish_consent_at && !lead.listing_id && (
+                      <span className="rounded-full bg-[#008200]/10 px-2 py-0.5 font-medium text-[#046637]">Said yes to publishing ({new Date(lead.publish_consent_at).toLocaleDateString("en-GB")})</span>
+                    )}
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Emails sent: {lead.emails_sent}
                     {lead.last_contacted_at ? ` · last contact ${new Date(lead.last_contacted_at).toLocaleDateString("en-GB")}` : ""}
@@ -128,6 +141,11 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                   </form>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 lg:max-w-sm lg:justify-end">
+                  {lead.publish_consent_at && !lead.listing_id && !optedOut && (
+                    <form action={publishLeadListing.bind(null, lead.id)}>
+                      <Button type="submit" size="sm" disabled={!publishReady}>Publish page</Button>
+                    </form>
+                  )}
                   {lead.email && (
                     <form action={sendLeadEmail.bind(null, lead.id)}>
                       <Button type="submit" size="sm" className="gap-1.5" disabled={optedOut || !emailReady || emailedToday || left === 0}>

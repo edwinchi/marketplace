@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPitch, normalizeEmail, normalizeWhatsapp, optOutToken, parseLeadsCsv, validOptOutToken, whatsappUrl } from "@/lib/partner-outreach";
+import { buildListingDraft, buildPitch, normalizeEmail, normalizeWhatsapp, optOutToken, parseLeadsCsv, previewToken, validOptOutToken, validPreviewToken, whatsappUrl } from "@/lib/partner-outreach";
 
 describe("WhatsApp numbers and links", () => {
   it("keeps digits with the country code, whatever people paste", () => {
@@ -73,5 +73,35 @@ No Contact Ltd,transport_courier,CM,"{Douala}",,,en,new,nothing
   it("accepts ; separated cities and quoted commas", () => {
     const { leads } = parseLeadsCsv(`name,email,whatsapp,cities,source_url\n"Example, Ltd",a@b.cm,+237 600 000 000,Douala;Yaoundé,https://b.cm/contact`);
     expect(leads[0]).toMatchObject({ name: "Example, Ltd", cities: ["Douala", "Yaoundé"], source_url: "https://b.cm/contact", whatsapp_phone: "237600000000" });
+  });
+});
+
+describe("private previews", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  it("are signed per lead, and an opt-out token doesn't open a preview (or the other way round)", () => {
+    expect(validPreviewToken(id, previewToken(id, "k"), "k")).toBe(true);
+    expect(validPreviewToken(id, optOutToken(id, "k"), "k")).toBe(false);
+    expect(validOptOutToken(id, previewToken(id, "k"), "k")).toBe(false);
+    expect(validPreviewToken("22222222-2222-4222-8222-222222222222", previewToken(id, "k"), "k")).toBe(false);
+  });
+  it("show a plain, factual page in the lead's language, with nothing said on their behalf", () => {
+    const en = buildListingDraft({ name: "Amour Mezam Express", language: "en", cities: ["Bamenda", "Douala"], email: "contact@amourmezam.com", whatsapp_phone: "237233363755" });
+    expect(en.title).toBe("Amour Mezam Express – Intercity transport and parcel delivery");
+    expect(en.description).toContain("Cities served: Bamenda, Douala.");
+    expect(en.description).toContain("WhatsApp: +237233363755\nE-mail: contact@amourmezam.com");
+    expect(`${en.title} ${en.description}`).not.toMatch(/official|on behalf/i);
+    const fr = buildListingDraft({ name: "Buca Voyages", language: "fr", cities: [], email: null, whatsapp_phone: null });
+    expect(fr.title).toContain("Transport interurbain");
+    expect(fr.description).toContain("Villes desservies : Cameroun.");
+    expect(fr.description).not.toContain("Contact");
+  });
+  it("are linked from the email and WhatsApp text, which say the page isn't published", () => {
+    const p = buildPitch("Finexs Voyages", "fr", "https://o", null, "https://marketitnow.net/partners/preview?id=x&t=y");
+    expect(p.text).toContain("Elle n'est pas publiée");
+    expect(p.text).toContain("https://marketitnow.net/partners/preview?id=x&t=y");
+    expect(p.whatsapp).toContain("https://marketitnow.net/partners/preview?id=x&t=y");
+    const en = buildPitch("Nso Boyz Express", "en", "https://o", null, "https://p");
+    expect(en.text).toContain("It isn't published");
+    expect(en.html).toContain('<a href="https://p">');
   });
 });

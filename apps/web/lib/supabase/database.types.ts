@@ -2489,9 +2489,11 @@ export type Database = {
           language: string
           last_contacted_at: string | null
           last_emailed_at: string | null
+          listing_id: string | null
           name: string
           notes: string | null
           opted_out_at: string | null
+          publish_consent_at: string | null
           source_url: string | null
           status: string
           updated_at: string
@@ -2508,9 +2510,11 @@ export type Database = {
           language?: string
           last_contacted_at?: string | null
           last_emailed_at?: string | null
+          listing_id?: string | null
           name: string
           notes?: string | null
           opted_out_at?: string | null
+          publish_consent_at?: string | null
           source_url?: string | null
           status?: string
           updated_at?: string
@@ -2527,9 +2531,11 @@ export type Database = {
           language?: string
           last_contacted_at?: string | null
           last_emailed_at?: string | null
+          listing_id?: string | null
           name?: string
           notes?: string | null
           opted_out_at?: string | null
+          publish_consent_at?: string | null
           source_url?: string | null
           status?: string
           updated_at?: string

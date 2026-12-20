@@ -7,7 +7,9 @@ import { isAdminEmail } from "@/lib/admin";
 import { recordAdminAction } from "@/lib/audit";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isResendConfigured, sendEmail } from "@/lib/resend";
-import { LEAD_STATUSES, OUTREACH_DAILY_LIMIT, dailyWindowStart, buildPitch, optOutUrl, parseLeadsCsv, toLeadInput, type LeadInput, type LeadStatus } from "@/lib/partner-outreach";
+import { LEAD_STATUSES, OUTREACH_DAILY_LIMIT, dailyWindowStart, buildListingDraft, buildPitch, optOutUrl, parseLeadsCsv, previewUrl, toLeadInput, type LeadInput, type LeadStatus } from "@/lib/partner-outreach";
+import { getCurrencyForCountry } from "@/lib/countries";
+import { geocodeLocation } from "@/lib/geocode";
 
 // Outreach & partner CRM actions (lib/partner-outreach.ts). Admin only; partner_leads is
 // service-role only (supabase/migrations/20260101012100_partner_leads.sql).
@@ -82,7 +84,7 @@ export async function sendLeadEmail(leadId: string) {
   if ((count ?? 0) >= OUTREACH_DAILY_LIMIT) done(`Daily limit reached (${OUTREACH_DAILY_LIMIT} emails in 24 hours). Try again tomorrow.`);
   if (lead.last_emailed_at && lead.last_emailed_at > since) done(`${lead.name} was already emailed in the last 24 hours.`);
 
-  const pitch = buildPitch(lead.name, lead.language === "fr" ? "fr" : "en", optOutUrl(lead.id), process.env.OUTREACH_COMPANY_LINE);
+  const pitch = buildPitch(lead.name, lead.language === "fr" ? "fr" : "en", optOutUrl(lead.id), process.env.OUTREACH_COMPANY_LINE, lead.listing_id ? null : previewUrl(lead.id));
   const ok = await sendEmail({ from, to: lead.email, subject: pitch.subject, html: pitch.html, replyTo: process.env.OUTREACH_REPLY_TO || undefined });
   if (!ok) done(`Resend refused the email to ${lead.name}. Nothing changed.`);
 
@@ -129,4 +131,59 @@ export async function saveLeadNotes(leadId: string, formData: FormData) {
     .update({ notes: String(formData.get("notes") ?? "").slice(0, 2000) || null, updated_at: new Date().toISOString() })
     .eq("id", leadId);
   done("Notes saved.");
+}
+
+// Publishes the page a business said yes to on its preview (publish_consent_at). Never without
+// that consent. Posted from the MarketitNow account in PARTNER_LISTINGS_PROFILE_ID, in Services >
+// Logistics & courier, price on request, with exactly the text the business saw in the preview.
+export async function publishLeadListing(leadId: string) {
+  const adminId = await requireAdmin();
+  const sellerId = process.env.PARTNER_LISTINGS_PROFILE_ID;
+  if (!sellerId) done("Publishing is off: set PARTNER_LISTINGS_PROFILE_ID (the MarketitNow account that posts partner pages) in Vercel.");
+
+  const supabase = createServiceClient();
+  const { data: lead } = await supabase.from("partner_leads").select("*").eq("id", leadId).single();
+  if (!lead) done("Lead not found.");
+  if (lead.status === "opted_out") done(`${lead.name} has opted out. Nothing was published.`);
+  if (!lead.publish_consent_at) done(`${lead.name} hasn't said yes on their preview yet. Nothing was published.`);
+  if (lead.listing_id) done(`${lead.name} is already published.`);
+
+  const { data: category } = await supabase.from("categories").select("id").eq("stable_key", "services-trades-logistics-courier").single();
+  if (!category) done("The Logistics & courier category wasn't found.");
+
+  const city = lead.cities[0] ?? null;
+  const { data: location, error: locError } = await supabase.from("locations").insert({ city, country_code: lead.country }).select("id").single();
+  if (locError || !location) done(`Location not saved: ${locError?.message ?? "unknown"}`);
+  const point = city ? await geocodeLocation({ city, postalCode: null, countryCode: lead.country }) : null;
+  if (point) await supabase.from("locations").update({ latitude: point.lat, longitude: point.lng }).eq("id", location.id);
+
+  const draft = buildListingDraft(lead);
+  const now = new Date();
+  const { data: listing, error } = await supabase
+    .from("listings")
+    .insert({
+      seller_id: sellerId,
+      category_id: category.id,
+      location_id: location.id,
+      source_language: lead.language === "fr" ? "fr" : "en",
+      title: draft.title,
+      description: draft.description,
+      price_type: "on_request",
+      price_minor: null,
+      currency_code: getCurrencyForCountry(lead.country),
+      status: "active",
+      moderation_status: "clear",
+      published_at: now.toISOString(),
+      expires_at: new Date(now.getTime() + 365 * 24 * 3600 * 1000).toISOString(),
+      metadata: { partner_lead_id: lead.id },
+    })
+    .select("id")
+    .single();
+  if (error || !listing) {
+    await supabase.from("locations").delete().eq("id", location.id);
+    done(`Not published: ${error?.message ?? "unknown error"}`);
+  }
+  await supabase.from("partner_leads").update({ listing_id: listing.id, status: "onboarded", updated_at: now.toISOString() }).eq("id", lead.id);
+  await recordAdminAction({ actorProfileId: adminId, action: "partner_lead.publish", entityType: "partner_lead", entityId: lead.id, next: { listing_id: listing.id } });
+  done(`Published ${lead.name}'s page. Let them know it's live.`);
 }
