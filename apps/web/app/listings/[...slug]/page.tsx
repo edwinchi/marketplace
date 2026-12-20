@@ -771,6 +771,9 @@ export default async function ListingPage({
             <p className="rounded-md border border-[#008200]/30 bg-[#008200]/5 p-3 text-sm text-[#008200]">Bumped! This listing is back at the top of the results.</p>
           )}
           {bumpResult === "canceled" && <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">Bump canceled — nothing was charged.</p>}
+          {bumpResult === "paid_not_applied" && (
+            <p className="rounded-md border border-dashed p-3 text-sm text-destructive">Your payment went through, but the ad couldn&apos;t be bumped (it may be inactive). Contact support and we&apos;ll fix it or refund you.</p>
+          )}
 
           {canDirectBuy && (
             <Card size="sm" className="border-[#008200]/30 bg-[#008200]/5">

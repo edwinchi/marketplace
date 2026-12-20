@@ -12,7 +12,8 @@ import { slugPath } from "@/lib/slug";
 import { getTranslations } from "next-intl/server";
 import { markSoldLabels } from "@/lib/mark-sold-labels";
 
-export default async function MyListingsPage() {
+export default async function MyListingsPage({ searchParams }: { searchParams: Promise<{ bump?: string }> }) {
+  const { bump } = await searchParams;
   const { profile } = await getCurrentUserAndProfileForRender();
   if (!profile) redirect("/login");
 
@@ -33,6 +34,9 @@ export default async function MyListingsPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-semibold">My listings</h1>
+      {bump === "notpaid" && (
+        <p className="mb-4 rounded-md border border-dashed p-3 text-sm text-muted-foreground">The bump payment wasn&apos;t completed, so nothing was charged and the ad wasn&apos;t bumped.</p>
+      )}
       {credits > 0 && (
         <p className="mb-4 flex items-center gap-2 rounded-lg border border-[#008848]/30 bg-[#008848]/5 px-3 py-2 text-sm text-[#046637]">
           <Rocket className="size-4 shrink-0" />
