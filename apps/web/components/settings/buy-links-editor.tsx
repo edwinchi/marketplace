@@ -202,7 +202,7 @@ export function BuyLinksEditor({
       <input type="hidden" name="changes" value={changes} />
       {invalid.length > 0 && <p role="alert" className="text-sm text-destructive">{t("invalidUrl")}</p>}
       <div className="sticky bottom-0 -mx-5 flex flex-col gap-2 border-t bg-card px-5 py-3 sm:-mx-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p className="text-sm text-muted-foreground">{changed.length ? t("changes", changed.length) : t("noChanges")}</p>
+        <p className="text-sm text-muted-foreground">{changed.length === 1 ? t("changeOne") : changed.length ? t("changes", changed.length) : t("noChanges")}</p>
         <div className="flex gap-2">
           <Button type="button" variant="outline" className="h-11" disabled={!changed.length} onClick={() => setUrls(Object.fromEntries(ads.map((a) => [a.id, a.url])))}>
             {t("undo")}

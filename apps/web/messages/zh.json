@@ -1114,6 +1114,7 @@
       "viewAd": "查看广告",
       "invalidUrl": "部分链接无效。请使用以 https:// 开头的完整链接",
       "changes": "{n} 项未保存的修改",
+      "changeOne": "1 项未保存的修改",
       "noChanges": "暂无修改",
       "undo": "全部撤销",
       "save": "保存修改",

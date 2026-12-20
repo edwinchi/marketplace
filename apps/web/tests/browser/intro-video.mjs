@@ -1,10 +1,10 @@
-// The intro video (owner's design): on every full page load (arrival, refresh, language change) it
-// pops up centred, in the page's
+// The intro video (owner's design): on a visitor's first visit only it pops up centred, in the page's
 // language (a switched-off language gets English), with sound (or, where the browser blocks sound
 // before any interaction, muted until the first tap), playing 3 times and then closing by itself, with the site
 // slightly blurred behind it, above the cookie banner, and with no accessibility violations.
-// Close button, Esc and a click on the blurred page each close it; a refresh brings it back, and
-// changing language brings it back in the new language. Reduced motion gets a play button instead of autoplay; admin
+// Close button, Esc and a click on the blurred page each close it. After that first time it never
+// comes back: not on a refresh, a search (a full page load to /?q=…), another page, or a language
+// change; a brand-new visitor still gets it. Reduced motion gets a play button instead of autoplay; admin
 // pages never show it.
 // Uses installed Chrome when it's there (Playwright's own Chromium can't decode H.264).
 // usage (from apps/web): node tests/browser/intro-video.mjs [baseUrl]
@@ -104,15 +104,18 @@ for (const locale of ["en", "nl", "fr", "ar", "zh"]) {
       await page.getByRole("button", { name: t.close, exact: true }).click();
       check(!(await isOpen(page)), `${tag}: close button closes it`);
       check(await page.evaluate(() => getComputedStyle(document.documentElement).overflow) !== "hidden", `${tag}: page scrolls again`);
+      check(await page.evaluate(() => localStorage.getItem("marketitnow-intro-seen") !== null), `${tag}: the browser remembers it was shown`);
       await page.reload({ waitUntil: "load" });
-      check(await waitOpen(page), `${tag}: a refresh shows it again`);
+      check(!(await waitOpen(page)), `${tag}: a refresh doesn't show it again`);
+      await page.goto(B + "/?q=book", { waitUntil: "load" });
+      check(!(await waitOpen(page)), `${tag}: a search doesn't show it again`);
+      await page.goto(B + "/safety", { waitUntil: "load" });
+      check(!(await waitOpen(page)), `${tag}: another page doesn't show it again`);
       if (locale === "en") {
         // Change language the way the switcher does (cookie, then a full reload).
         await ctx.addCookies([{ name: "afrodeals_locale", value: "fr", url: B }]);
         await page.reload({ waitUntil: "load" });
-        const opened = await waitOpen(page);
-        const src = opened ? await page.locator(`${player} video`).evaluate((el) => new URL(el.currentSrc || el.src).pathname) : "";
-        check(opened && src === MAP.fr.video, `${tag}: switching to French shows the French video (${src})`);
+        check(!(await waitOpen(page)), `${tag}: switching language doesn't show it again`);
       }
     } else if (locale === "fr") {
       // Sound button as the very first touch: one click must end up with sound on, not off again.

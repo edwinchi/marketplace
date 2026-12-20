@@ -6,12 +6,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { Play, Volume2, VolumeX, X } from "lucide-react";
 import { introVideoFor } from "@/lib/intro-video";
 
-// The owner's intro video in the visitor's language (owner's design, 2026-11-07): on every full
-// page load (arriving, refreshing, and changing language, since the language switcher reloads the
-// page) it pops up centred with the site behind it slightly blurred, plays 3 times and then closes
-// by itself, so the visitor lands on the page (owner, 2026-12-18: not everyone likes AI video). Moving between pages inside the site doesn't reopen it (the root layout stays mounted). A native <dialog> opened with showModal(): it sits above everything
-// (cookie banner included), keeps keyboard focus inside, and Esc closes it; so do the close
-// button and a click on the blurred page.
+// The owner's intro video in the visitor's language (owner's design, 2026-11-07): on a visitor's
+// first visit it pops up centred with the site behind it slightly blurred, plays 3 times and then
+// closes by itself, so the visitor lands on the page (owner, 2026-12-18: not everyone likes AI video).
+// Only that first time (owner, 2026-12-20): once it has opened, the browser remembers it (localStorage,
+// SEEN_KEY), so it never reopens while they browse, search, refresh or change language. A native
+// <dialog> opened with showModal(): it sits above everything (cookie banner included), keeps keyboard
+// focus inside, and Esc closes it; so do the close button and a click on the blurred page.
 //
 // It opens only after the page has loaded, so it never slows the page itself. It plays with sound
 // (owner's request). Browsers often refuse sound before the visitor has touched the page; then it
@@ -21,6 +22,22 @@ import { introVideoFor } from "@/lib/intro-video";
 // would block on every page load; tests/browser/intro-video.mjs turns that flag off to test it).
 
 const PLAYS = 3;
+const SEEN_KEY = "marketitnow-intro-seen";
+
+// True when this browser has already had the intro. If storage is blocked we can't remember it,
+// so we don't show it at all rather than show it on every page.
+function alreadySeen(): boolean {
+  try {
+    return window.localStorage.getItem(SEEN_KEY) !== null;
+  } catch {
+    return true;
+  }
+}
+function markSeen() {
+  try {
+    window.localStorage.setItem(SEEN_KEY, new Date().toISOString());
+  } catch {}
+}
 
 export function IntroVideo() {
   const t = useTranslations("IntroVideo");
@@ -38,14 +55,16 @@ export function IntroVideo() {
   // Not on admin pages, nor on /tiktok (those visitors have just watched it on TikTok).
   const excluded = pathname.startsWith("/admin") || pathname.startsWith("/tiktok") || (typeof navigator !== "undefined" && navigator.webdriver === true);
 
-  // Open a moment after the page has finished loading.
+  // Open a moment after the page has finished loading, on the first visit only.
   useEffect(() => {
-    if (open || done || excluded) return;
+    if (open || done || excluded || alreadySeen()) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const show = () => {
       timer = setTimeout(() => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+        if (alreadySeen()) return; // another tab got there first
+        markSeen();
         setAutoplay(!reduce && !saveData);
         setOpen(true);
       }, 800);

@@ -1114,6 +1114,7 @@
       "viewAd": "Voir l'annonce",
       "invalidUrl": "Certains liens ne sont pas valides. Utilisez un lien complet commençant par https://",
       "changes": "{n} modifications non enregistrées",
+      "changeOne": "1 modification non enregistrée",
       "noChanges": "Aucune modification pour l'instant",
       "undo": "Tout annuler",
       "save": "Enregistrer les modifications",

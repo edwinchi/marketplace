@@ -1114,6 +1114,7 @@
       "viewAd": "Advertentie bekijken",
       "invalidUrl": "Sommige links zijn niet geldig. Gebruik een volledige link die begint met https://",
       "changes": "{n} niet-opgeslagen wijzigingen",
+      "changeOne": "1 niet-opgeslagen wijziging",
       "noChanges": "Nog geen wijzigingen",
       "undo": "Alles ongedaan maken",
       "save": "Wijzigingen opslaan",
