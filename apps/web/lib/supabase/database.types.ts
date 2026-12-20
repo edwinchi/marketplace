@@ -2496,6 +2496,7 @@ export type Database = {
           publish_consent_at: string | null
           source_url: string | null
           status: string
+          travel_listed: boolean
           updated_at: string
           whatsapp_phone: string | null
         }
@@ -2517,6 +2518,7 @@ export type Database = {
           publish_consent_at?: string | null
           source_url?: string | null
           status?: string
+          travel_listed?: boolean
           updated_at?: string
           whatsapp_phone?: string | null
         }
@@ -2538,8 +2540,48 @@ export type Database = {
           publish_consent_at?: string | null
           source_url?: string | null
           status?: string
+          travel_listed?: boolean
           updated_at?: string
           whatsapp_phone?: string | null
+        }
+        Relationships: []
+      }
+      travel_requests: {
+        Row: {
+          created_at: string
+          from_city: string | null
+          id: string
+          kind: string
+          lead_id: string | null
+          locale: string | null
+          passengers: number | null
+          service: string | null
+          to_city: string | null
+          travel_date: string | null
+        }
+        Insert: {
+          created_at?: string
+          from_city?: string | null
+          id?: string
+          kind?: string
+          lead_id?: string | null
+          locale?: string | null
+          passengers?: number | null
+          service?: string | null
+          to_city?: string | null
+          travel_date?: string | null
+        }
+        Update: {
+          created_at?: string
+          from_city?: string | null
+          id?: string
+          kind?: string
+          lead_id?: string | null
+          locale?: string | null
+          passengers?: number | null
+          service?: string | null
+          to_city?: string | null
+          travel_date?: string | null
         }
         Relationships: []
       }

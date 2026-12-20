@@ -9,7 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LEAD_STATUSES, OUTREACH_DAILY_LIMIT, dailyWindowStart, buildPitch, optOutUrl, previewUrl, whatsappUrl } from "@/lib/partner-outreach";
-import { addLead, importLeads, markWhatsappSent, publishLeadListing, saveLeadNotes, sendLeadEmail, setLeadStatus, setupSendingDomain, verifySendingDomain } from "./actions";
+import { addLead, importLeads, markWhatsappSent, publishLeadListing, saveLeadNotes, sendLeadEmail, setLeadStatus, setupSendingDomain, toggleTravelListed, verifySendingDomain } from "./actions";
 
 // Outreach & partner CRM (lib/partner-outreach.ts): invite businesses to list on MarketitNow.
 // Admin only, English only (like the rest of /admin). Email = one click per lead through Resend;
@@ -32,10 +32,20 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
 
   const supabase = createServiceClient();
   const since = dailyWindowStart();
-  const [{ data: leads, error }, { count: sentToday }] = await Promise.all([
+  const [{ data: leads, error }, { count: sentToday }, { data: travelRows }] = await Promise.all([
     supabase.from("partner_leads").select("*").order("created_at", { ascending: false }).limit(500),
     supabase.from("partner_leads").select("id", { count: "exact", head: true }).gte("last_emailed_at", since),
+    // Booking/parcel requests sent through /travel, per company (no traveller details are stored).
+    supabase.from("travel_requests").select("lead_id, kind").limit(20000),
   ]);
+  const travelCount = new Map<string, { booking: number; parcel: number }>();
+  for (const r of travelRows ?? []) {
+    if (!r.lead_id) continue;
+    const c = travelCount.get(r.lead_id) ?? { booking: 0, parcel: 0 };
+    if (r.kind === "parcel") c.parcel++;
+    else c.booking++;
+    travelCount.set(r.lead_id, c);
+  }
   const all = leads ?? [];
   const shown = filter ? all.filter((l) => l.status === filter) : all;
   const counts = Object.fromEntries(LEAD_STATUSES.map((s) => [s, all.filter((l) => l.status === s).length]));
@@ -179,6 +189,19 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                       <span className="rounded-full bg-[#008200]/10 px-2 py-0.5 font-medium text-[#046637]">Said yes to publishing ({new Date(lead.publish_consent_at).toLocaleDateString("en-GB")})</span>
                     )}
                   </p>
+                  {lead.category === "transport_courier" && (
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                      <span className={lead.travel_listed && lead.whatsapp_phone && !optedOut ? "font-medium text-[#046637]" : "text-muted-foreground"}>
+                        {lead.travel_listed && lead.whatsapp_phone && !optedOut ? "Shown on /travel" : lead.whatsapp_phone ? "Hidden from /travel" : "Not on /travel (no WhatsApp)"}
+                      </span>
+                      {lead.whatsapp_phone && !optedOut && (
+                        <form action={toggleTravelListed.bind(null, lead.id)}>
+                          <button type="submit" className="underline">{lead.travel_listed ? "Hide" : "Show"}</button>
+                        </form>
+                      )}
+                      <span className="text-muted-foreground">· via /travel: {travelCount.get(lead.id)?.booking ?? 0} booking request(s), {travelCount.get(lead.id)?.parcel ?? 0} parcel request(s)</span>
+                    </div>
+                  )}
                   <p className="mt-1 text-xs text-muted-foreground">
                     Emails sent: {lead.emails_sent}
                     {lead.last_contacted_at ? ` · last contact ${new Date(lead.last_contacted_at).toLocaleDateString("en-GB")}` : ""}

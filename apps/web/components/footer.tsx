@@ -15,10 +15,11 @@ import { FooterSkyline } from "@/components/footer-skyline";
 // MarketitNow installs as a web app from /app, so every link here leads somewhere real.
 export async function Footer() {
   const { user } = await getCurrentUserAndProfileForRender();
-  const [t, tNav, tDept, locale] = await Promise.all([
+  const [t, tNav, tDept, tTravel, locale] = await Promise.all([
     getTranslations("Footer"),
     getTranslations("Nav"),
     getTranslations("Departments"),
+    getTranslations("Travel"),
     getLocale(),
   ]);
   const regionNames = new Intl.DisplayNames([locale], { type: "region" });
@@ -105,6 +106,7 @@ export async function Footer() {
             <FooterColumn title={t("resourcesCol")} icon={<BookOpen />}>
               <FooterLink href="/about">{t("aboutUs")}</FooterLink>
               <FooterLink href="/welcome">{tNav("howItWorks")}</FooterLink>
+              <FooterLink href="/travel">{tTravel("footerLink")}</FooterLink>
               <FooterLink href="/documents/car-sale-agreement">{t("saleAgreement")}</FooterLink>
               <FooterLink href="/documents/car-sale-receipt">{t("paymentReceipt")}</FooterLink>
               <FooterLink href="/documents/buying-checklist">{t("buyingChecklist")}</FooterLink>

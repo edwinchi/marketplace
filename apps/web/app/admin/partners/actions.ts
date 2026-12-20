@@ -209,3 +209,15 @@ export async function verifySendingDomain() {
   await recordAdminAction({ actorProfileId: adminId, action: "email_domain.verify", entityType: "email_domain", next: { domain: OUTREACH_DOMAIN, status: after.domain?.status ?? null } });
   done(`Verification requested. Status now: ${after.domain?.status ?? "unknown"} (it can take a few minutes; refresh to see).`);
 }
+
+// Shows or hides a transport company on the public /travel page.
+export async function toggleTravelListed(leadId: string) {
+  const adminId = await requireAdmin();
+  const supabase = createServiceClient();
+  const { data: lead } = await supabase.from("partner_leads").select("name, travel_listed").eq("id", leadId).single();
+  if (!lead) done("Lead not found.");
+  await supabase.from("partner_leads").update({ travel_listed: !lead.travel_listed, updated_at: new Date().toISOString() }).eq("id", leadId);
+  await recordAdminAction({ actorProfileId: adminId, action: "partner_lead.travel", entityType: "partner_lead", entityId: leadId, next: { travel_listed: !lead.travel_listed } });
+  revalidatePath("/travel");
+  done(`${lead.name} is now ${lead.travel_listed ? "hidden from" : "shown on"} /travel.`);
+}
