@@ -1,5 +1,7 @@
 "use server";
 
+import { getExchangeRates } from "@/lib/exchange-rates";
+import { paystackSecret, startPaystackPayment } from "@/lib/paystack";
 import { deliveryApplies, getCategoryPath } from "@/lib/categories";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -382,11 +384,29 @@ async function maybeStartTierUpgradeCheckout({
   advertiseTier: string;
 }): Promise<void> {
   if (advertiseTier !== "plus" && advertiseTier !== "premium") return;
-  const stripe = getStripe();
-  if (!stripe) return;
-
   const priceCents = await getNumericSetting(advertiseTier === "plus" ? "listing_tier_plus_price_cents" : "listing_tier_premium_price_cents");
   const origin = await getSiteOrigin();
+
+  // Paystack when it is set up (lib/paystack.ts: Africa and Europe), else Stripe.
+  if (paystackSecret()) {
+    const { data: row } = await supabase.from("listings").select("currency_code").eq("id", listingId).single();
+    const url = await startPaystackPayment({
+      email: user.email,
+      profileId: profile.id,
+      listingId,
+      listingCurrency: row?.currency_code,
+      eurCents: priceCents,
+      type: "listing_tier_upgrade",
+      tier: advertiseTier,
+      origin,
+      rates: (await getExchangeRates())?.rates ?? null,
+    });
+    if (url) redirect(url);
+    return;
+  }
+
+  const stripe = getStripe();
+  if (!stripe) return;
   const { data: buyerRow } = await supabase.from("profiles").select("stripe_customer_id").eq("id", profile.id).single();
   let customerId = buyerRow?.stripe_customer_id ?? undefined;
   // A stored id only resolves under the mode (test/live) it was created in -- same guard as every

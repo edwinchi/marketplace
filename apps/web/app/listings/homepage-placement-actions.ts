@@ -1,5 +1,7 @@
 "use server";
 
+import { getExchangeRates } from "@/lib/exchange-rates";
+import { paystackSecret, startPaystackPayment } from "@/lib/paystack";
 import { redirect } from "next/navigation";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -19,13 +21,15 @@ export async function homepagePlacementCheckout(listingId: string) {
   const { user, profile } = await getCurrentUserAndProfile();
   if (!user || !profile) redirect("/login");
 
-  const stripe = getStripe();
-  if (!stripe) redirect(`/listings/x-${listingId}?error=payments_not_configured`);
+  // Paystack when it is set up (lib/paystack.ts: Africa and Europe), else Stripe.
+  const paystack = !!paystackSecret();
+  const stripe = paystack ? null : getStripe();
+  if (!paystack && !stripe) redirect(`/listings/x-${listingId}?error=payments_not_configured`);
 
   const supabase = await createClient();
   const { data: listing } = await supabase
     .from("listings")
-    .select("id, title, seller_id, status")
+    .select("id, title, seller_id, status, currency_code")
     .eq("id", listingId)
     .single();
   if (!listing) redirect(`/listings/x-${listingId}`);
@@ -34,6 +38,22 @@ export async function homepagePlacementCheckout(listingId: string) {
 
   const listingPath = `/listings/${slugPath(listing.title, listing.id)}`;
   const priceCents = await getNumericSetting("homepage_placement_price_cents");
+
+  if (paystack) {
+    const url = await startPaystackPayment({
+      email: user.email,
+      profileId: profile.id,
+      listingId: listing.id,
+      listingCurrency: listing.currency_code,
+      eurCents: priceCents,
+      type: "homepage_placement",
+      origin: await getSiteOrigin(),
+      rates: (await getExchangeRates())?.rates ?? null,
+    });
+    if (!url) redirect(`${listingPath}?error=checkout_failed`);
+    redirect(url);
+  }
+  if (!stripe) redirect(`${listingPath}?error=payments_not_configured`);
 
   const { data: buyerRow } = await supabase.from("profiles").select("stripe_customer_id").eq("id", profile.id).single();
   let customerId = buyerRow?.stripe_customer_id ?? undefined;

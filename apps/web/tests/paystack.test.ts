@@ -4,11 +4,13 @@ import {
   chargeAmountMinor,
   chargeCurrency,
   cleanChargeMinor,
-  fulfilPaystackBump,
+  fulfilPaystackPayment,
+  parseMetadata,
   paystackCurrencies,
+  startPaystackPayment,
   validPaystackSignature,
   verifyPaystack,
-  withinPaymentWindow,
+  type PaystackStore,
 } from "@/lib/paystack";
 
 describe("which currency a bump is charged in", () => {
@@ -60,13 +62,38 @@ describe("webhook signature", () => {
   });
 });
 
-describe("payment window", () => {
-  const now = Date.parse("2026-12-20T12:00:00Z");
-  it("honours a payment for 12 hours only", () => {
-    expect(withinPaymentWindow(new Date(now - 60_000), now)).toBe(true);
-    expect(withinPaymentWindow(new Date(now - 11.9 * 3600_000), now)).toBe(true);
-    expect(withinPaymentWindow(new Date(now - 12.1 * 3600_000), now)).toBe(false);
-    expect(withinPaymentWindow(new Date("nonsense"), now)).toBe(false);
+describe("metadata", () => {
+  it("accepts only our three paid features", () => {
+    expect(parseMetadata({ type: "listing_bump", listing_id: "l", profile_id: "p" })?.type).toBe("listing_bump");
+    expect(parseMetadata(JSON.stringify({ type: "homepage_placement", listing_id: "l", profile_id: "p" }))?.type).toBe("homepage_placement");
+    expect(parseMetadata({ type: "listing_tier_upgrade", listing_id: "l", profile_id: "p", tier: "premium" })?.tier).toBe("premium");
+    expect(parseMetadata({ type: "listing_tier_upgrade", listing_id: "l", profile_id: "p", tier: "gold" })).toBeNull();
+    expect(parseMetadata({ type: "refund", listing_id: "l", profile_id: "p" })).toBeNull();
+    expect(parseMetadata("not json")).toBeNull();
+  });
+});
+
+describe("starting a payment", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+  it("sends Paystack the converted price, currency, feature and return URL", async () => {
+    vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_test_x");
+    vi.stubEnv("PAYSTACK_CURRENCIES", "NGN,USD");
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response(JSON.stringify({ status: true, data: { authorization_url: "https://checkout.paystack.com/abc" } })));
+    vi.stubGlobal("fetch", fetchMock);
+    const url = await startPaystackPayment({ email: "", profileId: "p1", listingId: "l1", listingCurrency: "EUR", eurCents: 499, type: "homepage_placement", origin: "https://marketitnow.net", rates: { USD: 1, EUR: 0.92 } });
+    expect(url).toBe("https://checkout.paystack.com/abc");
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body).toMatchObject({ currency: "USD", amount: 550, email: "seller-p1@users.marketitnow.net", callback_url: "https://marketitnow.net/api/paystack/callback", metadata: { type: "homepage_placement", listing_id: "l1", profile_id: "p1" } });
+    expect(body.reference).toMatch(/^home_[0-9a-f]{32}$/);
+  });
+  it("returns null without a key or a rate", async () => {
+    vi.stubEnv("PAYSTACK_SECRET_KEY", "");
+    expect(await startPaystackPayment({ email: "a@b.c", profileId: "p", listingId: "l", listingCurrency: "NGN", eurCents: 199, type: "listing_bump", origin: "o", rates: { NGN: 1 } })).toBeNull();
+    vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_test_x");
+    expect(await startPaystackPayment({ email: "a@b.c", profileId: "p", listingId: "l", listingCurrency: "NGN", eurCents: 199, type: "listing_bump", origin: "o", rates: null })).toBeNull();
   });
 });
 
@@ -81,19 +108,19 @@ describe("verifying with Paystack", () => {
 
   it("returns a recent successful bump payment", async () => {
     vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_test_x");
-    reply({ status: "success", reference: "bump_a", amount: 342000, currency: "NGN", paid_at: new Date().toISOString(), metadata: meta });
+    reply({ status: "success", reference: "bump_a", amount: 342000, currency: "NGN", metadata: meta });
     const p = await verifyPaystack("bump_a");
     expect(p?.metadata.listing_id).toBe(meta.listing_id);
     expect(p?.amountMinor).toBe(342000);
   });
-  it("refuses failed, foreign, old or odd references", async () => {
+  it("refuses failed, foreign, mismatched or odd references", async () => {
     vi.stubEnv("PAYSTACK_SECRET_KEY", "sk_test_x");
-    reply({ status: "abandoned", reference: "bump_a", paid_at: new Date().toISOString(), metadata: meta });
+    reply({ status: "abandoned", reference: "bump_a", metadata: meta });
     expect(await verifyPaystack("bump_a")).toBeNull();
-    reply({ status: "success", reference: "x", paid_at: new Date().toISOString(), metadata: { type: "other" } });
+    reply({ status: "success", reference: "x", metadata: { type: "other" } });
     expect(await verifyPaystack("x")).toBeNull();
-    reply({ status: "success", reference: "bump_old", paid_at: "2026-01-01T00:00:00Z", metadata: meta });
-    expect(await verifyPaystack("bump_old")).toBeNull();
+    reply({ status: "success", reference: "bump_other", metadata: meta });
+    expect(await verifyPaystack("bump_a")).toBeNull();
     expect(await verifyPaystack("../../transfer")).toBeNull();
   });
   it("does nothing without a secret key", async () => {
@@ -102,16 +129,35 @@ describe("verifying with Paystack", () => {
   });
 });
 
-describe("applying the bump", () => {
-  const payment = { reference: "r", amountMinor: 1, currency: "NGN", paidAt: new Date(), metadata: { type: "listing_bump" as const, listing_id: "l1", profile_id: "p1" } };
-  it("bumps once; a second delivery is reported as already done", async () => {
-    const ok = vi.fn(async () => ({ error: null }));
-    expect(await fulfilPaystackBump(ok, payment)).toBe("bumped");
-    expect(ok).toHaveBeenCalledWith("l1");
-    const again = async () => ({ error: { message: "This listing was already bumped in the last 24 hours" } });
-    expect(await fulfilPaystackBump(again, payment)).toBe("already");
-    const gone = async () => ({ error: { message: "Listing must be active to be bumped" } });
+describe("applying a payment", () => {
+  const payment = { reference: "r1", amountMinor: 1, currency: "NGN", metadata: { type: "homepage_placement" as const, listing_id: "l1", profile_id: "p1" } };
+  // An in-memory stand-in for stripe_webhook_events with its unique id.
+  const memoryStore = (applyError: string | null = null) => {
+    const used = new Set<string>();
+    const applied: string[] = [];
+    const store: PaystackStore = {
+      claim: async (ref) => (used.has(ref) ? "used" : (used.add(ref), "new")),
+      release: async (ref) => void used.delete(ref),
+      apply: async (m) => (applyError ? applyError : (applied.push(m.listing_id), null)),
+    };
+    return { store, used, applied };
+  };
+  it("applies once, however many times the return and the webhook arrive", async () => {
+    const { store, applied } = memoryStore();
+    expect(await fulfilPaystackPayment(store, payment)).toBe("applied");
+    expect(await fulfilPaystackPayment(store, payment)).toBe("already");
+    expect(await fulfilPaystackPayment(store, payment)).toBe("already");
+    expect(applied).toEqual(["l1"]);
+  });
+  it("releases the reference when it can't be applied, so a webhook retry can try again", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await fulfilPaystackBump(gone, payment)).toBe("failed");
+    const { store, used } = memoryStore("Listing must be active to be featured");
+    expect(await fulfilPaystackPayment(store, payment)).toBe("failed");
+    expect(used.size).toBe(0);
+  });
+  it("fails safe when the database can't record the payment", async () => {
+    const store: PaystackStore = { claim: async () => "error", release: async () => {}, apply: vi.fn(async () => null) };
+    expect(await fulfilPaystackPayment(store, payment)).toBe("failed");
+    expect(store.apply).not.toHaveBeenCalled();
   });
 });

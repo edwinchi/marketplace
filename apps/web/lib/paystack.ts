@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
 import { convertMinorUnits } from "@/lib/money";
+import type { createServiceClient } from "@/lib/supabase/service";
 
-// Paystack (owner, 2026-12-20: "paystack payments for bumps in Africa and Europe"). Paystack has
+// Paystack (owner, 2026-12-20: "paystack payments for bumps in Africa and Europe", then "move
+// homepage placement and boosts to paystack too"): bumps, homepage placement, Plus/Premium boosts. Paystack has
 // no EUR and no XAF: a business can only charge the currencies its Paystack account is enabled
 // for -- NGN (and USD) in Nigeria, GHS in Ghana, KES (and USD) in Kenya, ZAR in South Africa, XOF
 // in Côte d'Ivoire. So a seller pays in their own currency when the account has it, and everyone
@@ -58,7 +60,19 @@ export function chargeAmountMinor(eurCents: number, currency: string, rates: Rec
   return cleanChargeMinor(converted, currency);
 }
 
-export type PaystackMetadata = { type: "listing_bump"; listing_id: string; profile_id: string };
+export type PaidFeature = "listing_bump" | "homepage_placement" | "listing_tier_upgrade";
+export type PaystackMetadata = { type: PaidFeature; listing_id: string; profile_id: string; tier?: "plus" | "premium" };
+
+// Parses the metadata Paystack hands back; only our own three features pass.
+export function parseMetadata(raw: unknown): PaystackMetadata | null {
+  const m = (typeof raw === "string" ? safeJson(raw) : raw) as Record<string, unknown> | null;
+  if (!m || typeof m.listing_id !== "string" || typeof m.profile_id !== "string") return null;
+  if (m.type === "listing_bump" || m.type === "homepage_placement") return { type: m.type, listing_id: m.listing_id, profile_id: m.profile_id };
+  if (m.type === "listing_tier_upgrade" && (m.tier === "plus" || m.tier === "premium")) {
+    return { type: m.type, listing_id: m.listing_id, profile_id: m.profile_id, tier: m.tier };
+  }
+  return null;
+}
 
 export async function initializePaystack(opts: {
   email: string;
@@ -96,16 +110,37 @@ export async function initializePaystack(opts: {
   }
 }
 
-export type VerifiedPayment = { reference: string; amountMinor: number; currency: string; paidAt: Date; metadata: PaystackMetadata };
-
-// A payment is only honoured for 12 hours after it was paid. bump_listing allows one bump per 24
-// hours, so within that window a payment can bump an ad once, and an old reference replayed to
-// the return URL later can't buy a second, free bump. (No table of used references needed.)
-export const PAYMENT_WINDOW_MS = 12 * 60 * 60 * 1000;
-export function withinPaymentWindow(paidAt: Date, now = Date.now()): boolean {
-  const t = paidAt.getTime();
-  return Number.isFinite(t) && now - t >= -5 * 60 * 1000 && now - t <= PAYMENT_WINDOW_MS;
+// One call for every paid feature: picks the currency, converts the EUR price from Admin and opens
+// a Paystack payment. Returns Paystack's payment page URL, or null (not configured, no rate, or
+// Paystack refused). Nothing is applied here: only after Paystack confirms (fulfilPaystackPayment).
+export async function startPaystackPayment(opts: {
+  email: string | null | undefined;
+  profileId: string;
+  listingId: string;
+  listingCurrency: string | null | undefined;
+  eurCents: number;
+  type: PaidFeature;
+  tier?: "plus" | "premium";
+  origin: string;
+  rates: Record<string, number> | null;
+}): Promise<string | null> {
+  if (!paystackSecret()) return null;
+  const currency = chargeCurrency(opts.listingCurrency ?? "EUR", paystackCurrencies());
+  const amountMinor = chargeAmountMinor(opts.eurCents, currency, opts.rates);
+  if (!amountMinor) return null;
+  const prefix = opts.type === "listing_bump" ? "bump" : opts.type === "homepage_placement" ? "home" : "boost";
+  return initializePaystack({
+    // Paystack needs an email; accounts made with a phone number have none.
+    email: opts.email || `seller-${opts.profileId}@users.marketitnow.net`,
+    amountMinor,
+    currency,
+    reference: `${prefix}_${crypto.randomUUID().replace(/-/g, "")}`,
+    callbackUrl: `${opts.origin}/api/paystack/callback`,
+    metadata: { type: opts.type, listing_id: opts.listingId, profile_id: opts.profileId, ...(opts.tier ? { tier: opts.tier } : {}) },
+  });
 }
+
+export type VerifiedPayment = { reference: string; amountMinor: number; currency: string; metadata: PaystackMetadata };
 
 // Asks Paystack itself about a reference -- never trust a redirect or a webhook body alone.
 // Returns the payment only when it succeeded and carries our own metadata.
@@ -119,12 +154,10 @@ export async function verifyPaystack(reference: string): Promise<VerifiedPayment
     });
     const json = await res.json().catch(() => null);
     const d = json?.data;
-    if (!res.ok || !json?.status || d?.status !== "success") return null;
-    const m = typeof d.metadata === "string" ? safeJson(d.metadata) : d.metadata;
-    if (m?.type !== "listing_bump" || typeof m.listing_id !== "string" || typeof m.profile_id !== "string") return null;
-    const paidAt = new Date(d.paid_at ?? d.paidAt ?? d.transaction_date);
-    if (!withinPaymentWindow(paidAt)) return null;
-    return { reference: d.reference, amountMinor: Number(d.amount), currency: String(d.currency), paidAt, metadata: { type: "listing_bump", listing_id: m.listing_id, profile_id: m.profile_id } };
+    if (!res.ok || !json?.status || d?.status !== "success" || d.reference !== reference) return null;
+    const metadata = parseMetadata(d.metadata);
+    if (!metadata) return null;
+    return { reference: d.reference, amountMinor: Number(d.amount), currency: String(d.currency), metadata };
   } catch (err) {
     console.error("Paystack verify error:", err);
     return null;
@@ -149,16 +182,46 @@ export function validPaystackSignature(rawBody: string, signature: string | null
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// Applies a verified bump. bump_listing (service-role only) refuses a second bump within 24 hours,
-// so the return from Paystack and its webhook can both call this and the ad is bumped once.
-// `bump` calls bump_listing with the service client: (id) => service.rpc("bump_listing", { p_listing_id: id }).
-export async function fulfilPaystackBump(
-  bump: (listingId: string) => PromiseLike<{ error: { message: string } | null }>,
-  payment: VerifiedPayment,
-): Promise<"bumped" | "already" | "failed"> {
-  const { error } = await bump(payment.metadata.listing_id);
-  if (!error) return "bumped";
-  if (/already bumped/i.test(error.message)) return "already";
-  console.error(`Paystack bump ${payment.reference} for listing ${payment.metadata.listing_id} failed:`, error.message);
+// What fulfilment needs from the database; paystackStore() is the real one (service role).
+export type PaystackStore = {
+  claim(reference: string): Promise<"new" | "used" | "error">;
+  release(reference: string): Promise<void>;
+  apply(m: PaystackMetadata): Promise<string | null>; // error message, or null when applied
+};
+
+// Each payment reference is recorded once in stripe_webhook_events (the existing dedupe table,
+// id text primary key) as "paystack:<reference>". The seller's return and Paystack's webhook both
+// arrive, and webhooks are retried: the unique key makes sure a payment is applied exactly once
+// (homepage placement adds 3 days each time, so this matters), and an old reference replayed later
+// does nothing.
+export function paystackStore(supabase: ReturnType<typeof createServiceClient>): PaystackStore {
+  return {
+    async claim(reference) {
+      const { error } = await supabase.from("stripe_webhook_events").insert({ id: `paystack:${reference}` });
+      if (!error) return "new";
+      return error.code === "23505" ? "used" : "error";
+    },
+    async release(reference) {
+      await supabase.from("stripe_webhook_events").delete().eq("id", `paystack:${reference}`);
+    },
+    async apply(m) {
+      if (m.type === "listing_bump") return (await supabase.rpc("bump_listing", { p_listing_id: m.listing_id })).error?.message ?? null;
+      if (m.type === "homepage_placement") return (await supabase.rpc("extend_homepage_placement", { p_listing_id: m.listing_id })).error?.message ?? null;
+      const { error } = await supabase.from("listings").update({ boost_rank: m.tier === "premium" ? 2 : 1, boost_until: null }).eq("id", m.listing_id);
+      return error?.message ?? null;
+    },
+  };
+}
+
+// Applies a verified payment once. "failed" releases the reference again, so Paystack's next
+// webhook retry can try once more (same pattern as the Stripe webhook).
+export async function fulfilPaystackPayment(store: PaystackStore, payment: VerifiedPayment): Promise<"applied" | "already" | "failed"> {
+  const claim = await store.claim(payment.reference);
+  if (claim === "used") return "already";
+  if (claim === "error") return "failed";
+  const error = await store.apply(payment.metadata);
+  if (!error) return "applied";
+  await store.release(payment.reference);
+  console.error(`Paystack ${payment.metadata.type} ${payment.reference} for listing ${payment.metadata.listing_id} failed:`, error);
   return "failed";
 }

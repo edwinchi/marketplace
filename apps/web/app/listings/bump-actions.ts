@@ -9,9 +9,8 @@ import { getStripe, EUR_CHECKOUT_PAYMENT_METHOD_TYPES } from "@/lib/stripe";
 import { getNumericSetting } from "@/lib/numeric-settings";
 import { slugPath } from "@/lib/slug";
 import { BUMP_COOLDOWN_MS } from "@/lib/listing-bump";
-import { randomUUID } from "node:crypto";
 import { getExchangeRates } from "@/lib/exchange-rates";
-import { chargeAmountMinor, chargeCurrency, initializePaystack, paystackCurrencies, paystackSecret } from "@/lib/paystack";
+import { paystackSecret, startPaystackPayment } from "@/lib/paystack";
 
 // Platform-charged fee, not a Direct Buy-style transfer -- no transfer_data/application_fee here,
 // so this doesn't depend on the seller having completed Stripe Connect onboarding the way Direct
@@ -48,18 +47,15 @@ export async function bumpListingCheckout(listingId: string) {
   // Paystack account has it, else USD by card. The bump itself only happens after Paystack
   // confirms the payment (app/api/paystack/callback and webhook).
   if (paystack) {
-    const currency = chargeCurrency(listing.currency_code ?? "EUR", paystackCurrencies());
-    const amountMinor = chargeAmountMinor(priceCents, currency, (await getExchangeRates())?.rates ?? null);
-    if (!amountMinor) redirect(`${listingPath}?error=checkout_failed`);
-    const origin = await getSiteOrigin();
-    const url = await initializePaystack({
-      // Paystack needs an email; accounts made with a phone number have none.
-      email: user.email || `seller-${profile.id}@users.marketitnow.net`,
-      amountMinor,
-      currency,
-      reference: `bump_${randomUUID().replace(/-/g, "")}`,
-      callbackUrl: `${origin}/api/paystack/callback`,
-      metadata: { type: "listing_bump", listing_id: listing.id, profile_id: profile.id },
+    const url = await startPaystackPayment({
+      email: user.email,
+      profileId: profile.id,
+      listingId: listing.id,
+      listingCurrency: listing.currency_code,
+      eurCents: priceCents,
+      type: "listing_bump",
+      origin: await getSiteOrigin(),
+      rates: (await getExchangeRates())?.rates ?? null,
     });
     if (!url) redirect(`${listingPath}?error=checkout_failed`);
     redirect(url);

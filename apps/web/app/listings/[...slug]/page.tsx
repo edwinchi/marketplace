@@ -133,10 +133,10 @@ export default async function ListingPage({
   searchParams,
 }: {
   params: Promise<{ slug: string[] }>;
-  searchParams: Promise<{ order?: string; error?: string; bump?: string; original?: string }>;
+  searchParams: Promise<{ order?: string; error?: string; bump?: string; paid?: string; original?: string }>;
 }) {
   const { slug } = await params;
-  const { order: orderResult, error: paymentError, bump: bumpResult, original } = await searchParams;
+  const { order: orderResult, error: paymentError, bump: bumpResult, paid, original } = await searchParams;
   const id = idFromSlugSegments(slug);
   const supabase = await createClient();
   const { profile } = await getCurrentUserAndProfileForRender();
@@ -771,8 +771,17 @@ export default async function ListingPage({
             <p className="rounded-md border border-[#008200]/30 bg-[#008200]/5 p-3 text-sm text-[#008200]">Bumped! This listing is back at the top of the results.</p>
           )}
           {bumpResult === "canceled" && <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">Bump canceled — nothing was charged.</p>}
-          {bumpResult === "paid_not_applied" && (
-            <p className="rounded-md border border-dashed p-3 text-sm text-destructive">Your payment went through, but the ad couldn&apos;t be bumped (it may be inactive). Contact support and we&apos;ll fix it or refund you.</p>
+          {paid === "bump" && (
+            <p className="rounded-md border border-[#008200]/30 bg-[#008200]/5 p-3 text-sm text-[#008200]">Paid. This ad is back at the top of the results.</p>
+          )}
+          {paid === "home" && (
+            <p className="rounded-md border border-[#008200]/30 bg-[#008200]/5 p-3 text-sm text-[#008200]">Paid. This ad is now featured on the homepage.</p>
+          )}
+          {paid === "boost" && (
+            <p className="rounded-md border border-[#008200]/30 bg-[#008200]/5 p-3 text-sm text-[#008200]">Paid. Your boost is now active on this ad.</p>
+          )}
+          {paid === "not_applied" && (
+            <p className="rounded-md border border-dashed p-3 text-sm text-destructive">Your payment went through, but we couldn&apos;t apply it to this ad (it may be inactive, or was bumped in the last 24 hours). Contact support and we&apos;ll fix it or refund you.</p>
           )}
 
           {canDirectBuy && (
