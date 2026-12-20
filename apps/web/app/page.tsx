@@ -3,6 +3,8 @@ import { HeroBackdrop } from "@/components/hero-backdrop";
 import Link from "next/link";
 import { PackagePlus } from "lucide-react";
 import { HomeTabs } from "@/components/home-tabs";
+import { CountrySwitcher } from "@/components/country-switcher";
+import { countryName, getCountriesWithAds, resolveSearchCountry } from "@/lib/search-country";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getListingChips } from "@/lib/listing-chips";
 import { unstable_cache } from "next/cache";
@@ -162,9 +164,9 @@ const websiteJsonLd = {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; city?: string; sort?: string; page?: string; priceMin?: string; priceMax?: string; condition?: string; near?: string; radius?: string; from?: string; exact?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; city?: string; sort?: string; page?: string; priceMin?: string; priceMax?: string; condition?: string; near?: string; radius?: string; from?: string; exact?: string; country?: string }>;
 }) {
-  const { q, category, city, sort: sortParam, page: pageParam, priceMin, priceMax, condition, near: nearParam, radius, from, exact } = await searchParams;
+  const { q, category, city, sort: sortParam, page: pageParam, priceMin, priceMax, condition, near: nearParam, radius, from, exact, country: countryParam } = await searchParams;
 
   // Plain-language search (lib/search-parse.ts): a sentence typed with no filters set becomes
   // filters (category, price, city, condition) plus the item keyword. "from" keeps what the buyer
@@ -182,6 +184,7 @@ export default async function HomePage({
         if (parsed.priceMax) params.set("priceMax", String(parsed.priceMax));
         if (parsed.city) params.set("city", parsed.city);
         if (parsed.condition) params.set("condition", parsed.condition);
+        if (countryParam) params.set("country", countryParam);
         redirect(`/?${params.toString()}`);
       }
     }
@@ -213,12 +216,18 @@ export default async function HomePage({
   // Price/condition used to be missing here, so filtering by price alone silently served the cached
   // unfiltered view.
   const isDefaultHomeView =
-    !q && (!category || category === "all") && !city && !sortParam && page === 1 && !priceMin && !priceMax && !condition && !near;
+    !q && (!category || category === "all") && !city && !sortParam && page === 1 && !priceMin && !priceMax && !condition && !near && !countryParam;
+
+  // Country for searches (lib/search-country.ts): the visitor's own country by default, switchable
+  // to any country with ads or all countries. Not for the plain homepage (cached, everyone sees the
+  // same), and not with a postcode/town search, where the place decides.
+  const countriesWithAds = isDefaultHomeView ? [] : await getCountriesWithAds();
+  const searchCountry = isDefaultHomeView || near ? null : resolveSearchCountry(countryParam, (await headers()).get("x-vercel-ip-country"), countriesWithAds);
 
   // Filtering by an embedded resource's column (locations.city) requires an inner join in
   // PostgREST's embed syntax — a plain left-embed silently ignores that filter.
-  const listingSelect = city
-    ? "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, condition_code, locations!inner(city), profiles_public!listings_seller_id_fkey(account_type, verified), listing_media(storage_key, sort_order)"
+  const listingSelect = city || searchCountry
+    ? "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, condition_code, locations!inner(city, country_code), profiles_public!listings_seller_id_fkey(account_type, verified), listing_media(storage_key, sort_order)"
     : "id, title, price_minor, currency_code, price_type, is_reserved, pickup_available, delivery_available, published_at, description, condition_code, locations(city), profiles_public!listings_seller_id_fkey(account_type, verified), listing_media(storage_key, sort_order)";
 
   // Needed by the non-default query branch below AND the semantic-search block further down --
@@ -257,6 +266,7 @@ export default async function HomePage({
       query = query.in("category_id", categoryIds);
     }
     if (city) query = query.ilike("locations.city", city);
+    if (searchCountry) query = query.eq("locations.country_code", searchCountry);
     if (q) {
       // Commas would otherwise break PostgREST's .or() filter syntax.
       const term = q.replaceAll(",", " ").replaceAll("%", "");
@@ -334,7 +344,10 @@ export default async function HomePage({
       });
       const relatedIds = (matches ?? []).map((m) => m.id).filter((id) => !matchedIds.has(id));
       if (relatedIds.length > 0) {
-        const { data: relatedRows } = await supabase.from("listings").select(listingSelect).in("id", relatedIds);
+        let relatedQuery = supabase.from("listings").select(listingSelect).in("id", relatedIds);
+        // Same country as the main results (lib/search-country.ts).
+        if (searchCountry) relatedQuery = relatedQuery.eq("locations.country_code", searchCountry);
+        const { data: relatedRows } = await relatedQuery;
         const rankById = new Map((matches ?? []).map((m, i) => [m.id, i]));
         relatedListings = [...(relatedRows ?? [])].sort((a, b) => (rankById.get(a.id) ?? 0) - (rankById.get(b.id) ?? 0));
       }
@@ -343,7 +356,8 @@ export default async function HomePage({
 
   // Detail chips ("120 m²", brand, year...) on every card, fetched once for all three lists.
   const chipIds = [...new Set([...mostViewedListings, ...featuredListings, ...(listings ?? []), ...relatedListings].map((l) => l.id))];
-  const chips = await getListingChips(supabase, chipIds, await getLocale(), (n) => tDept("chipBedrooms", { count: n }));
+  const locale = await getLocale();
+  const chips = await getListingChips(supabase, chipIds, locale, (n) => tDept("chipBedrooms", { count: n }));
   const withChips = <T extends { id: string }>(list: T[]) => list.map((l) => ({ ...l, chips: chips.get(l.id) ?? [] }));
 
   return (
@@ -365,7 +379,9 @@ export default async function HomePage({
               classifieds marketplace, not a SaaS landing page. The real-photo collage behind it
               (components/hero-backdrop.tsx) is the actual differentiator from a
               plain header band. */}
-          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
+          {/* Hidden during a search, so the results start right under the search bar (owner,
+              2026-12-20); the page keeps its h1 for screen readers. */}
+          <div className={isDefaultHomeView ? "flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-4" : "sr-only"}>
             <div>
               <h1 className="hero-text-halo text-brand-gold text-balance text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-4xl">
                 {t("heroHeadline")}
@@ -416,6 +432,7 @@ export default async function HomePage({
             {/* Postcode (or town) + distance, like the sidebar's Distance filter (owner, 2026-12-20).
                 Works for Dutch postcodes (PDOK) and any town or postcode elsewhere (OpenStreetMap). */}
             {city && <input type="hidden" name="city" value={city} />}
+            {countryParam && <input type="hidden" name="country" value={countryParam} />}
             <Input type="text" name="near" placeholder={t("postcode")} defaultValue={near} aria-label={t("postcode")} className="hidden border-0 shadow-none sm:block sm:w-40" />
             <Select
               name="radius"
@@ -460,6 +477,7 @@ export default async function HomePage({
             {q && <input type="hidden" name="q" value={q} />}
             {category && <input type="hidden" name="category" value={category} />}
             {city && <input type="hidden" name="city" value={city} />}
+            {countryParam && <input type="hidden" name="country" value={countryParam} />}
             {sort !== "newest" && <input type="hidden" name="sort" value={sort} />}
             <div>
               <p className="mb-2 font-semibold">Distance</p>
@@ -514,6 +532,9 @@ export default async function HomePage({
         <div className="min-w-0 flex-1">
           {/* Most viewed and Featured as tabs at the top of the results column, 5 columns by two rows
               of tiles, so the categories sidebar starts right under the search bar (owner, 2026-12-20). */}
+          {/* The four shortcut tiles (Sell now, How to sell, How to buy, Safety tips) sit at the top
+              of the results column, above the Most viewed tabs (owner, 2026-12-20). */}
+          {!q && !selectedCategory && <QuickTiles />}
           <HomeTabs
             tabs={[
               ...(mostViewedListings.length
@@ -524,12 +545,20 @@ export default async function HomePage({
                 : []),
             ]}
           />
-          {/* The four shortcut tiles sit right above "Recent listings" on every screen size. */}
-          {!q && !selectedCategory && <QuickTiles />}
           <div id="recent" className="mb-5 flex scroll-mt-20 flex-wrap items-center justify-between gap-3 border-b pb-4">
             <div>
               {/* h2, not h1 -- the hero above already carries the page's one h1 (t("heroHeadline")). */}
               <h2 className="text-xl font-bold tracking-tight">{selectedCategory ? selectedCategory.label : q ? t("resultsFor", { q }) : t("recentListings")}</h2>
+              {!isDefaultHomeView && !near && countriesWithAds.length > 1 && (
+                <div className="mt-2">
+                  <CountrySwitcher
+                    current={searchCountry}
+                    label={t("countryLabel")}
+                    allLabel={t("allCountries")}
+                    options={countriesWithAds.map((code) => ({ code, name: countryName(code, locale) })).sort((a, b) => a.name.localeCompare(b.name, locale))}
+                  />
+                </div>
+              )}
               {from && (
                 <p className="mt-1 text-sm text-muted-foreground" data-testid="search-understood">
                   {t("aiUnderstood", {
@@ -571,6 +600,7 @@ export default async function HomePage({
                   {q && <input type="hidden" name="q" value={q} />}
                   {category && <input type="hidden" name="category" value={category} />}
                   {city && <input type="hidden" name="city" value={city} />}
+            {countryParam && <input type="hidden" name="country" value={countryParam} />}
                   {priceMin && <input type="hidden" name="priceMin" value={priceMin} />}
                   {priceMax && <input type="hidden" name="priceMax" value={priceMax} />}
                   {condition && <input type="hidden" name="condition" value={condition} />}
@@ -599,7 +629,16 @@ export default async function HomePage({
             </div>
           )}
 
-          {!listings?.length && !relatedListings.length && (
+          {!listings?.length && searchCountry && (q || selectedCategory) && (
+            <p className="mt-6 rounded-lg border border-dashed p-4 text-sm text-muted-foreground" data-testid="no-results-in-country">
+              {t("noResultsInCountry", { country: countryName(searchCountry, locale) })}{" "}
+              <Link href={`/?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), country: "all" }).toString()}`} className="font-medium text-primary-ink underline underline-offset-4">
+                {t("showAllCountries")}
+              </Link>
+            </p>
+          )}
+
+          {!listings?.length && !relatedListings.length && !searchCountry && (
             <div className="mt-8 flex flex-col items-center gap-2 rounded-xl border border-dashed py-12 text-center">
               <p className="text-muted-foreground">{t("noListingsYet")}</p>
               <Link href="/listings/new" className="font-medium text-primary-ink underline underline-offset-4 hover:no-underline">
