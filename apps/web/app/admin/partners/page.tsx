@@ -4,12 +4,12 @@ import { Handshake, Mail, MessageCircle, AlertTriangle } from "lucide-react";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { isAdminEmail } from "@/lib/admin";
 import { createServiceClient } from "@/lib/supabase/service";
-import { isResendConfigured } from "@/lib/resend";
+import { OUTREACH_DOMAIN, findResendDomain, isResendConfigured } from "@/lib/resend";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LEAD_STATUSES, OUTREACH_DAILY_LIMIT, dailyWindowStart, buildPitch, optOutUrl, previewUrl, whatsappUrl } from "@/lib/partner-outreach";
-import { addLead, importLeads, markWhatsappSent, publishLeadListing, saveLeadNotes, sendLeadEmail, setLeadStatus } from "./actions";
+import { addLead, importLeads, markWhatsappSent, publishLeadListing, saveLeadNotes, sendLeadEmail, setLeadStatus, setupSendingDomain, verifySendingDomain } from "./actions";
 
 // Outreach & partner CRM (lib/partner-outreach.ts): invite businesses to list on MarketitNow.
 // Admin only, English only (like the rest of /admin). Email = one click per lead through Resend;
@@ -41,6 +41,8 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
   const counts = Object.fromEntries(LEAD_STATUSES.map((s) => [s, all.filter((l) => l.status === s).length]));
   const emailReady = isResendConfigured() && !!process.env.OUTREACH_FROM_EMAIL;
   const publishReady = !!process.env.PARTNER_LISTINGS_PROFILE_ID;
+  // Sending-domain status in Resend, shown until outreach email is set up.
+  const resendDomain = !emailReady && isResendConfigured() ? await findResendDomain() : null;
   const left = Math.max(0, OUTREACH_DAILY_LIMIT - (sentToday ?? 0));
 
   const chip = (href: string, label: string, active: boolean) => (
@@ -88,6 +90,52 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
           {!publishReady && <li className="text-destructive">Publishing is off: set PARTNER_LISTINGS_PROFILE_ID (the MarketitNow account that posts partner pages) in Vercel.</li>}
         </ul>
       </div>
+
+      {!emailReady && (
+        <div className="mb-6 rounded-lg border p-4 text-sm" data-testid="email-setup">
+          <p className="font-medium">Email sending setup</p>
+          {!isResendConfigured() ? (
+            <p className="mt-1 text-destructive">RESEND_API_KEY isn&apos;t set in Vercel.</p>
+          ) : resendDomain?.error ? (
+            <p className="mt-1 text-destructive">Resend: {resendDomain.error}</p>
+          ) : (
+            <>
+              <p className="mt-1 text-muted-foreground">
+                {resendDomain?.domain
+                  ? `${OUTREACH_DOMAIN} in Resend: ${resendDomain.domain.status}.`
+                  : `${OUTREACH_DOMAIN} isn't in Resend yet.`}{" "}
+                After it&apos;s verified, OUTREACH_FROM_EMAIL (e.g. partners@{OUTREACH_DOMAIN}) is set in Vercel and email switches on.
+              </p>
+              {resendDomain?.domain?.records?.length ? (
+                <ul className="mt-2 font-mono text-xs">
+                  {resendDomain.domain.records.map((r) => (
+                    <li key={`${r.type}-${r.name}-${r.value}`} className="break-all">
+                      {r.type} {r.name} {r.priority != null ? `${r.priority} ` : ""}{r.value} <span className="text-muted-foreground">({r.status ?? "?"})</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div className="mt-3 flex gap-2">
+                {!resendDomain?.domain && (
+                  <form action={setupSendingDomain}>
+                    <Button type="submit" size="sm">Set up {OUTREACH_DOMAIN} in Resend</Button>
+                  </form>
+                )}
+                {resendDomain?.domain && resendDomain.domain.status !== "verified" && (
+                  <>
+                    <form action={setupSendingDomain}>
+                      <Button type="submit" variant="outline" size="sm">Save DNS records again</Button>
+                    </form>
+                    <form action={verifySendingDomain}>
+                      <Button type="submit" size="sm">Verify</Button>
+                    </form>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       <div className="mb-4 flex flex-wrap gap-2">
         {chip("/admin/partners", `All (${all.length})`, !filter)}

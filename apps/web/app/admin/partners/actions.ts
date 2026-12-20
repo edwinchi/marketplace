@@ -6,7 +6,7 @@ import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { isAdminEmail } from "@/lib/admin";
 import { recordAdminAction } from "@/lib/audit";
 import { createServiceClient } from "@/lib/supabase/service";
-import { isResendConfigured, sendEmail } from "@/lib/resend";
+import { OUTREACH_DOMAIN, createResendDomain, findResendDomain, isResendConfigured, sendEmail, verifyResendDomain } from "@/lib/resend";
 import { LEAD_STATUSES, OUTREACH_DAILY_LIMIT, dailyWindowStart, buildListingDraft, buildPitch, optOutUrl, parseLeadsCsv, previewUrl, toLeadInput, type LeadInput, type LeadStatus } from "@/lib/partner-outreach";
 import { getCurrencyForCountry } from "@/lib/countries";
 import { geocodeLocation } from "@/lib/geocode";
@@ -186,4 +186,26 @@ export async function publishLeadListing(leadId: string) {
   await supabase.from("partner_leads").update({ listing_id: listing.id, status: "onboarded", updated_at: now.toISOString() }).eq("id", lead.id);
   await recordAdminAction({ actorProfileId: adminId, action: "partner_lead.publish", entityType: "partner_lead", entityId: lead.id, next: { listing_id: listing.id } });
   done(`Published ${lead.name}'s page. Let them know it's live.`);
+}
+
+// Registers the outreach sending domain in Resend with the live key and keeps the DNS records it
+// returns in the audit log (entity "email_domain"), so they can be added to marketitnow.net's DNS.
+export async function setupSendingDomain() {
+  const adminId = await requireAdmin();
+  const { domain, error } = await createResendDomain();
+  if (error || !domain) done(`Resend: ${error ?? "no domain returned"}`);
+  const records = (domain.records ?? []).map((r) => ({ type: r.type, name: r.name, value: r.value, priority: r.priority ?? null, status: r.status ?? null }));
+  await recordAdminAction({ actorProfileId: adminId, action: "email_domain.setup", entityType: "email_domain", next: { domain: domain.name, id: domain.id, status: domain.status, records } });
+  done(`${OUTREACH_DOMAIN} is registered in Resend (status: ${domain.status}). Its DNS records are saved; once they're added to marketitnow.net's DNS, click Verify.`);
+}
+
+export async function verifySendingDomain() {
+  const adminId = await requireAdmin();
+  const { domain, error } = await findResendDomain();
+  if (error || !domain) done(`Resend: ${error ?? `${OUTREACH_DOMAIN} isn't registered yet`}`);
+  const v = await verifyResendDomain(domain.id);
+  if (v.error) done(`Resend: ${v.error}`);
+  const after = await findResendDomain();
+  await recordAdminAction({ actorProfileId: adminId, action: "email_domain.verify", entityType: "email_domain", next: { domain: OUTREACH_DOMAIN, status: after.domain?.status ?? null } });
+  done(`Verification requested. Status now: ${after.domain?.status ?? "unknown"} (it can take a few minutes; refresh to see).`);
 }
