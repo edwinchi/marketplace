@@ -7,6 +7,7 @@ import { getCurrencyForCountry } from "./countries";
 // pulling it into countries.ts broke the build for every client component that imports anything
 // from that file. This module is server-only and must never be imported from a "use client" file.
 //
+// Owner, 2026-12-20: always default to the visitor's own country currency.
 // The visitor's explicit choice (the display-currency switcher in the header, persisted as
 // DISPLAY_CURRENCY_COOKIE) always wins once it's been set. Before that, rather than showing every
 // listing in whatever currency its own seller happened to list it in, default to the currency of
@@ -17,6 +18,8 @@ import { getCurrencyForCountry } from "./countries";
 export async function getDisplayCurrency(): Promise<CurrencyCode | null> {
   const cookieStore = await cookies();
   const cookieValue = cookieStore.get(DISPLAY_CURRENCY_COOKIE)?.value;
+  // "native" = the visitor chose "Listed price": each ad in its own currency, no conversion.
+  if (cookieValue === "native") return null;
   if (cookieValue && (SUPPORTED_CURRENCIES as readonly string[]).includes(cookieValue)) return cookieValue as CurrencyCode;
 
   const headersList = await headers();

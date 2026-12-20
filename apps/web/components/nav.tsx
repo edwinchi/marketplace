@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { Home, PlusCircle, User, MessageCircle, Bell, PackagePlus, Search } from "lucide-react";
 import { getTranslations, getLocale } from "next-intl/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { getUnreadMessageCount } from "@/lib/messages";
 import { getUnreadNotificationCount } from "@/lib/notifications";
 import { getDisabledLocales } from "@/lib/language-settings";
-import { DISPLAY_CURRENCY_COOKIE } from "@/lib/money";
+import { getDisplayCurrency } from "@/lib/display-currency";
 import { buttonVariants } from "@/components/ui/button";
 import { AccountMenu } from "@/components/account-menu";
 import { NavIconLink } from "@/components/nav-icon-link";
@@ -22,8 +21,11 @@ export async function Nav() {
     profile ? getUnreadMessageCount(profile.id) : Promise.resolve(0),
     profile ? getUnreadNotificationCount(profile.id) : Promise.resolve(0),
   ]);
-  const [t, locale, cookieStore, disabledLocales] = await Promise.all([getTranslations("Nav"), getLocale(), cookies(), getDisabledLocales()]);
-  const displayCurrency = cookieStore.get(DISPLAY_CURRENCY_COOKIE)?.value ?? null;
+  const [t, locale, disabledLocales] = await Promise.all([getTranslations("Nav"), getLocale(), getDisabledLocales()]);
+  // The currency prices are actually shown in -- the visitor's choice, or by default their own
+  // country's currency (lib/display-currency.ts) -- so the header never says "Listed price"
+  // while the prices below are converted.
+  const displayCurrency = await getDisplayCurrency();
 
   return (
     <>
