@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import Link from "next/link";
-import { PackagePlus, Home } from "lucide-react";
+import { PackagePlus, Home, Eye } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getListingChips } from "@/lib/listing-chips";
 import { unstable_cache } from "next/cache";
@@ -75,7 +75,7 @@ const DEFAULT_VIEW_LISTING_SELECT =
 const getDefaultHomeViewListings = unstable_cache(
   async () => {
     const supabase = createServiceClient();
-    const [{ data: listings, count: totalCount }, { data: featuredListings }] = await Promise.all([
+    const [{ data: listings, count: totalCount }, { data: featuredListings }, { data: mostViewed }] = await Promise.all([
       supabase
         .from("listings")
         .select(DEFAULT_VIEW_LISTING_SELECT, { count: "exact" })
@@ -89,10 +89,28 @@ const getDefaultHomeViewListings = unstable_cache(
         .gt("homepage_featured_until", new Date().toISOString())
         .order("homepage_featured_until", { ascending: false })
         .limit(8),
+      // "Most viewed" row at the top of the homepage (owner, 2026-12-20). view_count is the real
+      // per-page-view counter (increment_listing_view_count). 24 fetched so 10 remain (two full rows of 5 on desktop) after
+      // dropping ads already in the Featured row and ads without a photo (the first row visitors
+      // see shouldn't have blank cards).
+      supabase
+        .from("listings")
+        .select(DEFAULT_VIEW_LISTING_SELECT)
+        .eq("status", "active")
+        .gt("view_count", 0)
+        .order("view_count", { ascending: false })
+        .order("published_at", { ascending: false })
+        .limit(24),
     ]);
-    return { listings: listings ?? [], totalCount: totalCount ?? 0, featuredListings: featuredListings ?? [] };
+    const featuredIds = new Set((featuredListings ?? []).map((l) => l.id));
+    return {
+      listings: listings ?? [],
+      totalCount: totalCount ?? 0,
+      featuredListings: featuredListings ?? [],
+      mostViewedListings: (mostViewed ?? []).filter((l) => !featuredIds.has(l.id) && (l.listing_media?.length ?? 0) > 0).slice(0, 10),
+    };
   },
-  ["home-default-view-v3"],
+  ["home-default-view-v4"],
   { revalidate: 60 },
 );
 
@@ -206,6 +224,7 @@ export default async function HomePage({
   let listings: NonNullable<Awaited<ReturnType<typeof getDefaultHomeViewListings>>["listings"]>;
   let totalCount: number;
   let featuredListings: typeof listings;
+  let mostViewedListings: typeof listings = [];
 
   let nearNotFound = false;
   if (isDefaultHomeView) {
@@ -213,6 +232,7 @@ export default async function HomePage({
     listings = cached.listings;
     totalCount = cached.totalCount;
     featuredListings = cached.featuredListings;
+    mostViewedListings = cached.mostViewedListings;
   } else {
     // "exact" count with head:false still returns the full row payload -- this is the one query
     // whose real total the results heading (and pagination) needs, so it's worth the (small,
@@ -317,7 +337,7 @@ export default async function HomePage({
   }
 
   // Detail chips ("120 m²", brand, year...) on every card, fetched once for all three lists.
-  const chipIds = [...new Set([...featuredListings, ...(listings ?? []), ...relatedListings].map((l) => l.id))];
+  const chipIds = [...new Set([...mostViewedListings, ...featuredListings, ...(listings ?? []), ...relatedListings].map((l) => l.id))];
   const chips = await getListingChips(supabase, chipIds, await getLocale(), (n) => tDept("chipBedrooms", { count: n }));
   const withChips = <T extends { id: string }>(list: T[]) => list.map((l) => ({ ...l, chips: chips.get(l.id) ?? [] }));
 
@@ -398,6 +418,16 @@ export default async function HomePage({
           <DepartmentQuickNav className="md:hidden" departments={sidebarDepartments} autoScroll />
         </div>
       </div>
+
+      {mostViewedListings.length > 0 && (
+        <div className="mx-auto w-full max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8" data-testid="most-viewed">
+          <h2 className="mb-4 flex items-center gap-2 border-b pb-4 text-sm font-semibold text-muted-foreground">
+            <Eye className="size-4" />
+            {t("mostViewed")}
+          </h2>
+          <ListingGrid layout="roomy" listings={withChips(mostViewedListings)} favoritedIds={favoritedIds} signedIn={!!profile} />
+        </div>
+      )}
 
       {featuredListings.length > 0 && (
         <div className="mx-auto w-full max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8">
