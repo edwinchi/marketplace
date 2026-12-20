@@ -2,17 +2,16 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { createClient } from "@/lib/supabase/server";
-import { cleanBuyUrl, isPartnerSeller } from "@/lib/partner-sellers";
+import { cleanBuyUrl } from "@/lib/partner-sellers";
 import { getLabels } from "@/lib/labels";
 import { SettingsPanel } from "@/components/settings/settings-panel";
 import { BuyLinksEditor } from "@/components/settings/buy-links-editor";
 import { saveBuyLinks } from "./actions";
 
-// Partner sellers only (e.g. MarketitNow Books): change the "Buy it at …" link on many ads at once.
+// Every seller: change the "Buy it at …" link on many ads at once.
 export default async function BuyLinksPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { profile } = await getCurrentUserAndProfileForRender();
   if (!profile) redirect("/login?next=/settings/buy-links");
-  if (!isPartnerSeller(profile.username)) redirect("/settings");
 
   const [{ status }, t, labels] = await Promise.all([searchParams, getTranslations("Settings.buyLinks"), getLabels("Settings", "buyLinks")]);
 

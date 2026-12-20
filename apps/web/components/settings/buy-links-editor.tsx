@@ -27,7 +27,7 @@ function host(raw: string): string {
   }
 }
 
-// Partner sellers: edit the "Buy it at …" link of many ads at once. Pick ads, then set one link
+// Any seller: edit the "Buy it at …" link of many ads at once. Pick ads, then set one link
 // for all of them, remove it, or replace part of their links (e.g. one shop's address for
 // another); or edit a single ad's link in its row. Nothing is stored until Save.
 export function BuyLinksEditor({
@@ -98,6 +98,15 @@ export function BuyLinksEditor({
 
   const changes = JSON.stringify(changed.map((a) => ({ id: a.id, url: (urls[a.id] ?? "").trim() })));
   const none = selected.size === 0;
+
+  if (!ads.length) {
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">{t("intro")}</p>
+        <p className="rounded-xl bg-muted/50 px-4 py-6 text-center text-sm">{t("none")}</p>
+      </div>
+    );
+  }
 
   return (
     <form action={action} className="flex flex-col gap-5">

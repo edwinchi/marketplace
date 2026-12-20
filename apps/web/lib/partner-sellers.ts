@@ -1,16 +1,10 @@
 // Accounts the owner runs to post ads on behalf of others (owner, 2026-12-18: the official
-// textbook list, posted for the authors). Only their ads may carry an outside "buy here" link
-// (listings.metadata.buy_url, set with the service key): any user can write their own listing's
-// metadata, so a link from anyone else is ignored rather than shown.
+// textbook list, posted for the authors).
 export const PARTNER_SELLER_USERNAMES = new Set(["marketitnow-books"]);
 
 // Their ads show the title exactly as posted in every language (owner, 2026-12-18): a book is
 // known by its printed title, so only the description is translated.
 export function keepsOriginalTitle(sellerUsername: string | null | undefined): boolean {
-  return !!sellerUsername && PARTNER_SELLER_USERNAMES.has(sellerUsername);
-}
-
-export function isPartnerSeller(sellerUsername: string | null | undefined): boolean {
   return !!sellerUsername && PARTNER_SELLER_USERNAMES.has(sellerUsername);
 }
 
@@ -25,9 +19,10 @@ export function cleanBuyUrl(raw: unknown): string | null {
   }
 }
 
-// The buy link of a partner seller's ad, or null. https only.
-export function partnerBuyUrl(sellerUsername: string | null | undefined, metadata: unknown): string | null {
-  if (!isPartnerSeller(sellerUsername)) return null;
+// The "Buy it at …" link of an ad (listings.metadata.buy_url), or null. Every seller can set one
+// on Settings > Buy links (owner, 2026-12-20); users can't write metadata themselves, so it is
+// only ever written there, after the checks in cleanBuyUrl. https only.
+export function listingBuyUrl(metadata: unknown): string | null {
   const raw = metadata && typeof metadata === "object" ? (metadata as Record<string, unknown>).buy_url : null;
   return cleanBuyUrl(raw);
 }

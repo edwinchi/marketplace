@@ -312,7 +312,8 @@
     "seeOriginal": "Bekijk origineel",
     "showingOriginal": "Originele tekst",
     "seeTranslation": "Bekijk vertaling",
-    "buyAt": "Koop het bij {site}"
+    "buyAt": "Koop het bij {site}",
+    "buyNote": "Dit opent een andere website. MarketitNow controleert externe winkels niet, dus zorg dat je de site vertrouwt voordat je betaalt."
   },
   "Home": {
     "metaTitle": "Auto's, elektronica, meubels en meer kopen en verkopen",
@@ -1094,7 +1095,7 @@
     },
     "buyLinks": {
       "title": "Kooplinks",
-      "intro": "De knop “Koop het bij …” in je advertenties stuurt lezers naar een webwinkel. Pas de link van één advertentie aan in de rij, of vink meerdere advertenties aan en pas ze in één keer aan. Er verandert pas iets als je opslaat.",
+      "intro": "Voeg een knop “Koop het bij …” toe aan je advertenties die kopers naar je eigen webwinkel of een andere site stuurt waar ze het artikel kunnen bestellen. Stel de link van één advertentie in de rij in, of vink meerdere advertenties aan en pas ze in één keer aan. Er verandert pas iets als je opslaat.",
       "search": "Zoek in je advertenties",
       "site": "Winkel",
       "all": "Alle",
@@ -1115,7 +1116,8 @@
       "changes": "{n} niet-opgeslagen wijzigingen",
       "noChanges": "Nog geen wijzigingen",
       "undo": "Alles ongedaan maken",
-      "save": "Wijzigingen opslaan"
+      "save": "Wijzigingen opslaan",
+      "none": "Je hebt nog geen advertenties. Plaats eerst een advertentie en voeg hier daarna een kooplink toe."
     }
   },
   "Stores": {

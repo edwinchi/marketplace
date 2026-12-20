@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { translateListingInto } from "@/lib/listing-auto-translate";
-import { keepsOriginalTitle, partnerBuyUrl } from "@/lib/partner-sellers";
+import { keepsOriginalTitle, listingBuyUrl } from "@/lib/partner-sellers";
 import Link from "next/link";
 import { getTranslations, getLocale } from "next-intl/server";
 import { MessageCircle, Globe, Calendar, Fuel, Cog, Gauge, Tag, Phone, Eye, Heart, MapPin, HandCoins, Languages, ExternalLink } from "lucide-react";
@@ -263,7 +263,7 @@ export default async function ListingPage({
   }
   const displayTitle = translated && !showOriginal && !keepTitle ? translation!.title : listing.title;
   const displayDescription = translated && !showOriginal ? translation!.description : listing.description;
-  const buyUrl = partnerBuyUrl(seller?.username, listing.metadata);
+  const buyUrl = listingBuyUrl(listing.metadata);
 
   const reviewCount = sellerReviews?.length ?? 0;
   const reviewAverage = reviewCount ? (sellerReviews!.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1) : null;
@@ -618,16 +618,20 @@ export default async function ListingPage({
               </section>
 
               {buyUrl && (
-                <a
-                  href={buyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  data-testid="buy-link"
-                  className={buttonVariants({ size: "lg", className: "w-full gap-2" })}
-                >
-                  <ExternalLink className="size-4" aria-hidden />
-                  {t("buyAt", { site: new URL(buyUrl).hostname.replace(/^www\./, "") })}
-                </a>
+                <div className="flex flex-col gap-1.5">
+                  <a
+                    href={buyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow ugc"
+                    data-testid="buy-link"
+                    className={buttonVariants({ size: "lg", className: "w-full gap-2" })}
+                  >
+                    <ExternalLink className="size-4" aria-hidden />
+                    {t("buyAt", { site: new URL(buyUrl).hostname.replace(/^www\./, "") })}
+                  </a>
+                  {/* Any seller can add a link, so buyers are told it leaves the site; MarketitNow's own partner accounts are exempt. */}
+                  {!keepTitle && <p className="text-center text-xs text-muted-foreground" data-testid="buy-note">{t("buyNote")}</p>}
+                </div>
               )}
 
               {!isOwner && (

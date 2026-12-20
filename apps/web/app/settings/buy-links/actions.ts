@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { createServiceClient } from "@/lib/supabase/service";
-import { cleanBuyUrl, isPartnerSeller } from "@/lib/partner-sellers";
+import { cleanBuyUrl } from "@/lib/partner-sellers";
+import { checkRateLimit } from "@/lib/rate-limit";
 import type { Json } from "@/lib/supabase/database.types";
 
 const PATH = "/settings/buy-links";
@@ -16,12 +17,12 @@ function done(status: string): never {
 }
 
 // Saves the buy links changed on the Buy links page. Users can't write listings.metadata
-// themselves (column grants), so this writes with the service key, but only after checking that
-// the signed-in account is a partner seller, and only to that account's own ads.
+// themselves (column grants), so this writes with the service key: only to the signed-in seller's
+// own ads, only full https links, and rate limited.
 export async function saveBuyLinks(formData: FormData) {
   const { user, profile } = await getCurrentUserAndProfile();
   if (!user || !profile) redirect(`/login?next=${PATH}`);
-  if (!isPartnerSeller(profile.username)) redirect("/settings");
+  if (!(await checkRateLimit(`buy-links:${profile.id}`, 30, 3600))) done("failed");
 
   let parsed: unknown;
   try {

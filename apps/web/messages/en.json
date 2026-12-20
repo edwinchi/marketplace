@@ -312,7 +312,8 @@
     "seeOriginal": "See original",
     "showingOriginal": "Original text",
     "seeTranslation": "See translation",
-    "buyAt": "Buy it at {site}"
+    "buyAt": "Buy it at {site}",
+    "buyNote": "This opens another website. MarketitNow doesn't check outside shops, so make sure you trust the site before you pay."
   },
   "Home": {
     "metaTitle": "Buy & Sell Cars, Electronics, Furniture & More",
@@ -1094,7 +1095,7 @@
     },
     "buyLinks": {
       "title": "Buy links",
-      "intro": "The “Buy it at …” button on your ads sends readers to an online shop. Change the link on one ad in its row, or tick several ads and change them all at once. Nothing changes until you save.",
+      "intro": "Add a “Buy it at …” button to your ads that sends buyers to your own online shop or another site where they can order the item. Set the link on one ad in its row, or tick several ads and change them all at once. Nothing changes until you save.",
       "search": "Search your ads",
       "site": "Shop",
       "all": "All",
@@ -1115,7 +1116,8 @@
       "changes": "{n} unsaved changes",
       "noChanges": "No changes yet",
       "undo": "Undo all",
-      "save": "Save changes"
+      "save": "Save changes",
+      "none": "You have no ads yet. Post an ad first, then add a buy link here."
     }
   },
   "Stores": {

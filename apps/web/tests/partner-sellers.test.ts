@@ -1,20 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { keepsOriginalTitle, partnerBuyUrl, cleanBuyUrl, isPartnerSeller } from "@/lib/partner-sellers";
+import { keepsOriginalTitle, listingBuyUrl, cleanBuyUrl } from "@/lib/partner-sellers";
 
-describe("partnerBuyUrl", () => {
-  it("returns the https buy link of a partner seller's ad", () => {
-    expect(partnerBuyUrl("marketitnow-books", { buy_url: "https://shop.example.com/book?id=1" })).toBe("https://shop.example.com/book?id=1");
-  });
-  it("ignores a link on anyone else's ad", () => {
-    expect(partnerBuyUrl("someone", { buy_url: "https://shop.example.com/" })).toBeNull();
-    expect(partnerBuyUrl(null, { buy_url: "https://shop.example.com/" })).toBeNull();
+describe("listingBuyUrl", () => {
+  it("returns the https buy link of any seller's ad", () => {
+    expect(listingBuyUrl({ buy_url: "https://shop.example.com/book?id=1" })).toBe("https://shop.example.com/book?id=1");
   });
   it("ignores non-https, broken or missing links", () => {
-    expect(partnerBuyUrl("marketitnow-books", { buy_url: "http://shop.example.com/" })).toBeNull();
-    expect(partnerBuyUrl("marketitnow-books", { buy_url: "javascript:alert(1)" })).toBeNull();
-    expect(partnerBuyUrl("marketitnow-books", { buy_url: "not a url" })).toBeNull();
-    expect(partnerBuyUrl("marketitnow-books", {})).toBeNull();
-    expect(partnerBuyUrl("marketitnow-books", null)).toBeNull();
+    expect(listingBuyUrl({ buy_url: "http://shop.example.com/" })).toBeNull();
+    expect(listingBuyUrl({ buy_url: "javascript:alert(1)" })).toBeNull();
+    expect(listingBuyUrl({ buy_url: "not a url" })).toBeNull();
+    expect(listingBuyUrl({})).toBeNull();
+    expect(listingBuyUrl(null)).toBeNull();
   });
 });
 
@@ -34,13 +30,5 @@ describe("cleanBuyUrl", () => {
     expect(cleanBuyUrl("https://localhost/")).toBeNull();
     expect(cleanBuyUrl("")).toBeNull();
     expect(cleanBuyUrl(42)).toBeNull();
-  });
-});
-
-describe("isPartnerSeller", () => {
-  it("is true only for partner accounts", () => {
-    expect(isPartnerSeller("marketitnow-books")).toBe(true);
-    expect(isPartnerSeller("someone")).toBe(false);
-    expect(isPartnerSeller(null)).toBe(false);
   });
 });

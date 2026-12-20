@@ -312,7 +312,8 @@
     "seeOriginal": "Voir l'original",
     "showingOriginal": "Texte original",
     "seeTranslation": "Voir la traduction",
-    "buyAt": "L'acheter sur {site}"
+    "buyAt": "L'acheter sur {site}",
+    "buyNote": "Ce bouton ouvre un autre site. MarketitNow ne vérifie pas les boutiques externes : assurez-vous de faire confiance au site avant de payer."
   },
   "Home": {
     "metaTitle": "Achetez et vendez voitures, électronique, meubles et plus",
@@ -1094,7 +1095,7 @@
     },
     "buyLinks": {
       "title": "Liens d'achat",
-      "intro": "Le bouton « Acheter sur … » de vos annonces envoie les lecteurs vers une boutique en ligne. Modifiez le lien d'une annonce dans sa ligne, ou cochez plusieurs annonces pour les modifier toutes à la fois. Rien ne change tant que vous n'enregistrez pas.",
+      "intro": "Ajoutez à vos annonces un bouton « Acheter sur … » qui envoie les acheteurs vers votre boutique en ligne ou un autre site où ils peuvent commander l'article. Définissez le lien d'une annonce dans sa ligne, ou cochez plusieurs annonces pour les modifier toutes à la fois. Rien ne change tant que vous n'enregistrez pas.",
       "search": "Rechercher dans vos annonces",
       "site": "Boutique",
       "all": "Toutes",
@@ -1115,7 +1116,8 @@
       "changes": "{n} modifications non enregistrées",
       "noChanges": "Aucune modification pour l'instant",
       "undo": "Tout annuler",
-      "save": "Enregistrer les modifications"
+      "save": "Enregistrer les modifications",
+      "none": "Vous n'avez pas encore d'annonce. Publiez d'abord une annonce, puis ajoutez un lien d'achat ici."
     }
   },
   "Stores": {
