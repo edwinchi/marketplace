@@ -20,6 +20,24 @@ export function isUserEmailConfigured(): boolean {
   return isResendConfigured() && !!process.env.RESEND_FROM_EMAIL;
 }
 
+// Like sendEmail, but says why Resend refused (partner outreach shows it to the admin).
+export async function sendEmailWithReason(params: Parameters<typeof sendEmail>[0]): Promise<{ ok: boolean; error?: string }> {
+  const r = await resendApi("/emails", {
+    method: "POST",
+    body: JSON.stringify({
+      from: params.from ?? process.env.RESEND_FROM_EMAIL,
+      to: params.to,
+      subject: params.subject,
+      html: params.html,
+      ...(params.replyTo ? { reply_to: params.replyTo } : {}),
+    }),
+  });
+  if (r.ok) return { ok: true };
+  const error = resendError(r);
+  console.error("Resend refused an email:", r.status, error);
+  return { ok: false, error };
+}
+
 export async function sendEmail(params: {
   to: string;
   subject: string;

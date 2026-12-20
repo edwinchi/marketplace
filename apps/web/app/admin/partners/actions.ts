@@ -6,7 +6,7 @@ import { getCurrentUserAndProfile } from "@/lib/supabase/profile";
 import { isAdminEmail } from "@/lib/admin";
 import { recordAdminAction } from "@/lib/audit";
 import { createServiceClient } from "@/lib/supabase/service";
-import { OUTREACH_DOMAIN, createResendDomain, findResendDomain, isResendConfigured, sendEmail, verifyResendDomain } from "@/lib/resend";
+import { OUTREACH_DOMAIN, createResendDomain, findResendDomain, isResendConfigured, sendEmailWithReason, verifyResendDomain } from "@/lib/resend";
 import { LEAD_STATUSES, OUTREACH_DAILY_LIMIT, dailyWindowStart, buildListingDraft, buildPitch, optOutUrl, parseLeadsCsv, previewUrl, toLeadInput, type LeadInput, type LeadStatus } from "@/lib/partner-outreach";
 import { getCurrencyForCountry } from "@/lib/countries";
 import { geocodeLocation } from "@/lib/geocode";
@@ -85,8 +85,8 @@ export async function sendLeadEmail(leadId: string) {
   if (lead.last_emailed_at && lead.last_emailed_at > since) done(`${lead.name} was already emailed in the last 24 hours.`);
 
   const pitch = buildPitch(lead.name, lead.language === "fr" ? "fr" : "en", optOutUrl(lead.id), process.env.OUTREACH_COMPANY_LINE, lead.listing_id ? null : previewUrl(lead.id));
-  const ok = await sendEmail({ from, to: lead.email, subject: pitch.subject, html: pitch.html, replyTo: process.env.OUTREACH_REPLY_TO || undefined });
-  if (!ok) done(`Resend refused the email to ${lead.name}. Nothing changed.`);
+  const sent = await sendEmailWithReason({ from, to: lead.email, subject: pitch.subject, html: pitch.html, replyTo: process.env.OUTREACH_REPLY_TO || undefined });
+  if (!sent.ok) done(`Resend refused the email to ${lead.name}: ${sent.error ?? "unknown reason"}. Nothing changed.`);
 
   const now = new Date().toISOString();
   await supabase
