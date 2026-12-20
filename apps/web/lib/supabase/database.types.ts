@@ -2477,6 +2477,66 @@ export type Database = {
         }
         Relationships: []
       }
+      partner_leads: {
+        Row: {
+          category: string
+          cities: string[]
+          country: string
+          created_at: string
+          email: string | null
+          emails_sent: number
+          id: string
+          language: string
+          last_contacted_at: string | null
+          last_emailed_at: string | null
+          name: string
+          notes: string | null
+          opted_out_at: string | null
+          source_url: string | null
+          status: string
+          updated_at: string
+          whatsapp_phone: string | null
+        }
+        Insert: {
+          category?: string
+          cities?: string[]
+          country?: string
+          created_at?: string
+          email?: string | null
+          emails_sent?: number
+          id?: string
+          language?: string
+          last_contacted_at?: string | null
+          last_emailed_at?: string | null
+          name: string
+          notes?: string | null
+          opted_out_at?: string | null
+          source_url?: string | null
+          status?: string
+          updated_at?: string
+          whatsapp_phone?: string | null
+        }
+        Update: {
+          category?: string
+          cities?: string[]
+          country?: string
+          created_at?: string
+          email?: string | null
+          emails_sent?: number
+          id?: string
+          language?: string
+          last_contacted_at?: string | null
+          last_emailed_at?: string | null
+          name?: string
+          notes?: string | null
+          opted_out_at?: string | null
+          source_url?: string | null
+          status?: string
+          updated_at?: string
+          whatsapp_phone?: string | null
+        }
+        Relationships: []
+      }
       stripe_webhook_events: {
         Row: {
           created_at: string

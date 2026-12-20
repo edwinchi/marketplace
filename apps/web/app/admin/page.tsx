@@ -209,6 +209,9 @@ export default async function AdminDashboardPage() {
               <Flag className="size-4" /> {openAiReportsCount} AI report{openAiReportsCount === 1 ? "" : "s"}
             </Link>
           )}
+          <Link href="/admin/partners" className="rounded-lg border px-3 py-1.5 text-sm font-medium transition-all duration-150 hover:-translate-y-0.5 hover:border-[#e89818]/50">
+            Partner outreach
+          </Link>
           <Link href="/" className="rounded-lg border px-3 py-1.5 text-sm font-medium transition-all duration-150 hover:-translate-y-0.5 hover:border-[#e89818]/50">
             Back to site
           </Link>

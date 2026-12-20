@@ -90,7 +90,7 @@ export async function proxy(request: NextRequest) {
   // /.well-known for Android app-link verification) must be reachable signed-out: a browser
   // fetching the manifest or sw.js gets the /login redirect instead, so the site silently wasn't
   // installable for anyone not already signed in.
-  const PUBLIC_PATHS = ["/about", "/login", "/signup", "/forgot-password", "/reset-password", "/auth", "/help", "/terms", "/privacy", "/data-deletion", "/cookies", "/billing", "/candidate-privacy", "/copyright", "/documents", "/safety", "/welcome", "/admin", "/api", "/robots.txt", "/sitemap.xml", "/app", "/manifest.webmanifest", "/sw.js", "/offline.html", "/.well-known"];
+  const PUBLIC_PATHS = ["/about", "/login", "/signup", "/forgot-password", "/reset-password", "/auth", "/help", "/terms", "/privacy", "/data-deletion", "/cookies", "/billing", "/candidate-privacy", "/copyright", "/documents", "/safety", "/welcome", "/admin", "/partners", "/api", "/robots.txt", "/sitemap.xml", "/app", "/manifest.webmanifest", "/sw.js", "/offline.html", "/.well-known"];
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
