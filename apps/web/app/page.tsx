@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import Link from "next/link";
-import { PackagePlus, Home, Eye } from "lucide-react";
+import { PackagePlus } from "lucide-react";
+import { HomeTabs } from "@/components/home-tabs";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getListingChips } from "@/lib/listing-chips";
 import { unstable_cache } from "next/cache";
@@ -90,7 +91,7 @@ const getDefaultHomeViewListings = unstable_cache(
         .order("homepage_featured_until", { ascending: false })
         .limit(8),
       // "Most viewed" row at the top of the homepage (owner, 2026-12-20). view_count is the real
-      // per-page-view counter (increment_listing_view_count). 24 fetched so 10 remain (two full rows of 5 on desktop) after
+      // per-page-view counter (increment_listing_view_count). 40 fetched so 10 remain (two rows of 5) after
       // dropping ads already in the Featured row and ads without a photo (the first row visitors
       // see shouldn't have blank cards).
       supabase
@@ -100,7 +101,7 @@ const getDefaultHomeViewListings = unstable_cache(
         .gt("view_count", 0)
         .order("view_count", { ascending: false })
         .order("published_at", { ascending: false })
-        .limit(24),
+        .limit(40),
     ]);
     const featuredIds = new Set((featuredListings ?? []).map((l) => l.id));
     return {
@@ -187,6 +188,10 @@ export default async function HomePage({
   }
   const near = nearParam?.trim() || undefined;
   const radiusKm = RADIUS_OPTIONS_KM.find((r) => r === Number(radius)) ?? DEFAULT_RADIUS_KM;
+  // "All distances" in the search bar (owner, 2026-12-20): a postcode or town with no distance
+  // limit, so nothing is filtered out by distance. The sidebar's Distance filter always sends a
+  // radius; no radius at all keeps the old default of 25 km.
+  const allDistances = radius === "all";
   const sort: SortOption = sortParam && sortParam in SORT_OPTIONS ? (sortParam as SortOption) : "newest";
   const page = Math.max(1, Number(pageParam) || 1);
   const supabase = await createClient();
@@ -265,7 +270,7 @@ export default async function HomePage({
     // Distance ("within 25 km of 1012AB"): geocode what the buyer typed, then keep only listings
     // whose location is in range (listing_ids_within, 20260101009400). If the place can't be
     // found, the filter is skipped and the results say so, rather than showing nothing.
-    if (near) {
+    if (near && !allDistances) {
       const point = await geocodeSearchInput(near);
       if (point) {
         const { data: inRange } = await supabase.rpc("listing_ids_within", { p_lat: point.lat, p_lng: point.lng, p_km: radiusKm });
@@ -408,36 +413,33 @@ export default async function HomePage({
                 ))}
               </SelectContent>
             </Select>
-            <Input type="text" name="city" placeholder={t("city")} defaultValue={city} className="hidden border-0 shadow-none sm:block sm:w-40" />
-            {/* A new keyword search keeps the buyer's distance filter, like Marktplaats does. */}
-            {near && <input type="hidden" name="near" value={near} />}
-            {near && <input type="hidden" name="radius" value={radiusKm} />}
+            {/* Postcode (or town) + distance, like the sidebar's Distance filter (owner, 2026-12-20).
+                Works for Dutch postcodes (PDOK) and any town or postcode elsewhere (OpenStreetMap). */}
+            {city && <input type="hidden" name="city" value={city} />}
+            <Input type="text" name="near" placeholder={t("postcode")} defaultValue={near} aria-label={t("postcode")} className="hidden border-0 shadow-none sm:block sm:w-40" />
+            <Select
+              name="radius"
+              defaultValue={near && !allDistances ? String(radiusKm) : "all"}
+              items={[{ value: "all", label: t("allDistances") }, ...RADIUS_OPTIONS_KM.map((km) => ({ value: String(km), label: t("withinKm", { km }) }))]}
+            >
+              <SelectTrigger aria-label={t("distanceLabel")} className="hidden border-0 shadow-none sm:flex sm:w-44" data-testid="hero-radius">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("allDistances")}</SelectItem>
+                {RADIUS_OPTIONS_KM.map((km) => (
+                  <SelectItem key={km} value={String(km)}>
+                    {t("withinKm", { km })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Button type="submit" className="sm:px-6 transition-transform duration-150 hover:-translate-y-0.5">{t("search")}</Button>
           </form>
 
           <DepartmentQuickNav className="md:hidden" departments={sidebarDepartments} autoScroll />
         </div>
       </div>
-
-      {mostViewedListings.length > 0 && (
-        <div className="mx-auto w-full max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8" data-testid="most-viewed">
-          <h2 className="mb-4 flex items-center gap-2 border-b pb-4 text-sm font-semibold text-muted-foreground">
-            <Eye className="size-4" />
-            {t("mostViewed")}
-          </h2>
-          <ListingGrid layout="roomy" listings={withChips(mostViewedListings)} favoritedIds={favoritedIds} signedIn={!!profile} />
-        </div>
-      )}
-
-      {featuredListings.length > 0 && (
-        <div className="mx-auto w-full max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8">
-          <h2 className="mb-4 flex items-center gap-2 border-b pb-4 text-sm font-semibold text-muted-foreground">
-            <Home className="size-4" />
-            {t("featuredListings")}
-          </h2>
-          <ListingGrid layout="roomy" listings={withChips(featuredListings)} favoritedIds={favoritedIds} signedIn={!!profile} />
-        </div>
-      )}
 
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
         {/* Sidebar */}
@@ -510,6 +512,18 @@ export default async function HomePage({
 
         {/* Results */}
         <div className="min-w-0 flex-1">
+          {/* Most viewed and Featured as tabs at the top of the results column, 5 columns by two rows
+              of tiles, so the categories sidebar starts right under the search bar (owner, 2026-12-20). */}
+          <HomeTabs
+            tabs={[
+              ...(mostViewedListings.length
+                ? [{ value: "most-viewed", label: t("mostViewed"), content: <ListingGrid layout="tiles" listings={withChips(mostViewedListings)} favoritedIds={favoritedIds} signedIn={!!profile} /> }]
+                : []),
+              ...(featuredListings.length
+                ? [{ value: "featured", label: t("featuredListings"), content: <ListingGrid layout="tiles" listings={withChips(featuredListings)} favoritedIds={favoritedIds} signedIn={!!profile} /> }]
+                : []),
+            ]}
+          />
           {/* The four shortcut tiles sit right above "Recent listings" on every screen size. */}
           {!q && !selectedCategory && <QuickTiles />}
           <div id="recent" className="mb-5 flex scroll-mt-20 flex-wrap items-center justify-between gap-3 border-b pb-4">
@@ -543,7 +557,7 @@ export default async function HomePage({
               {nearNotFound && (
                 <p className="mt-1 text-sm text-muted-foreground">Couldn&apos;t find &ldquo;{near}&rdquo; — showing results from everywhere.</p>
               )}
-              {near && !nearNotFound && <p className="mt-1 text-sm text-muted-foreground">Within {radiusKm} km of {near}</p>}
+              {near && !nearNotFound && !allDistances && <p className="mt-1 text-sm text-muted-foreground">{t("withinKmOf", { km: radiusKm, place: near })}</p>}
               {/* Hidden per explicit request while the site's real inventory is still small -- a
                   low count reads as "this marketplace is empty" rather than as a helpful stat.
                   totalCount itself is untouched (still a real exact-count query, not a guess) so
@@ -561,7 +575,7 @@ export default async function HomePage({
                   {priceMax && <input type="hidden" name="priceMax" value={priceMax} />}
                   {condition && <input type="hidden" name="condition" value={condition} />}
                   {near && <input type="hidden" name="near" value={near} />}
-                  {near && <input type="hidden" name="radius" value={radiusKm} />}
+                  {near && <input type="hidden" name="radius" value={allDistances ? "all" : radiusKm} />}
                   <input type="hidden" name="returnTo" value="/" />
                   <Button type="submit" variant="outline" size="sm" className="transition-transform duration-150 hover:-translate-y-0.5">{t("saveSearch")}</Button>
                 </form>

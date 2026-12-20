@@ -36,7 +36,12 @@ export function displayCity(city: string | null | undefined): string | null {
 }
 
 // "wide" (default): up to 7 columns on large screens. "roomy": at most 5, bigger cards (homepage).
+// "tiles": the homepage's Most viewed / Featured tabs (owner, 2026-12-20) -- photo, title and price
+// only, 5 columns on wide screens and always two rows: tiles past two rows are hidden (2 columns:
+// 4 shown, 3: 6, 4: 8, 5: 10).
 const GRID_CLASSES = {
+  tiles:
+    "grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 [&>*:nth-child(n+5)]:hidden sm:[&>*:nth-child(n+5)]:flex sm:[&>*:nth-child(n+7)]:hidden lg:[&>*:nth-child(n+7)]:flex lg:[&>*:nth-child(n+9)]:hidden xl:[&>*:nth-child(n+9)]:flex xl:[&>*:nth-child(n+11)]:hidden",
   wide: "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7",
   roomy: "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
 } as const;
@@ -80,6 +85,7 @@ export function ListingGrid({
             business={seller?.account_type === "business"}
             condition={l.condition_code ?? null}
             chips={l.chips}
+            variant={layout === "tiles" ? "tile" : "card"}
           />
         );
       })}
