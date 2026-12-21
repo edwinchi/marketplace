@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { ChevronDown, ChevronRight, Home } from "lucide-react";
 import { getDepartments, isDepartmentKey, departmentCountLabel, iconSrc, type DepartmentLink, type CategoryLink } from "@/lib/departments";
 import { getCategoryDescendantIds, getCategoryDirectory } from "@/lib/categories";
-import { browseHref, type BrowseParams } from "@/lib/browse";
+import { browseHref, singleParams, type BrowseParams } from "@/lib/browse";
 import { DepartmentQuickNav } from "@/components/departments/department-quicknav";
 import { BrowseView } from "@/components/search/browse-view";
 
@@ -23,10 +23,10 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
 
 // A department as a search page: its subcategories (and the selected one's own subcategories) on
 // the left above the filters, the matching ads on the right (components/search/browse-view.tsx).
-export default async function DepartmentPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<BrowseParams> }) {
+export default async function DepartmentPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { key } = await params;
   if (!isDepartmentKey(key)) notFound();
-  const sp = await searchParams;
+  const sp = singleParams<BrowseParams>(await searchParams);
 
   const [departments, t, tCat] = await Promise.all([getDepartments(), getTranslations("Departments"), getTranslations("Categories")]);
   const department = departments.find((d) => d.key === key)!;

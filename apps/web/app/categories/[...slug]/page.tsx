@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getActiveCategoryCounts, departmentCountLabel } from "@/lib/departments";
-import type { BrowseParams } from "@/lib/browse";
+import { singleParams, type BrowseParams } from "@/lib/browse";
 import { BrowseView } from "@/components/search/browse-view";
 import { getTranslations } from "next-intl/server";
 import { getCategoryPath, getCategoryDirectory, getCategoryDescendantIds, getCategoriesAndAttributes } from "@/lib/categories";
@@ -126,7 +126,9 @@ export default async function CategoryPage({
   const heroBanner = getCategoryCollageImage(path[0]?.stableKey) ?? HERO_BANNER;
 
   if (directory.self.stableKey === "cars") {
-    const sp = await searchParams;
+    // One value per filter, except the ones that are lists on purpose (several fuel types...).
+    const raw = await searchParams;
+    const sp: typeof raw = { ...singleParams<typeof raw>(raw), fuelType: raw.fuelType, transmission: raw.transmission, condition: raw.condition };
     const filters: CarsFilters = {
       type: sp.type || undefined,
       brand: sp.brand || undefined,
@@ -217,7 +219,7 @@ export default async function CategoryPage({
 
   // Every other category: the same search layout as the department pages (components/search/
   // browse-view.tsx), with this category's place in the tree on the left.
-  const sp = (await searchParams) as unknown as BrowseParams;
+  const sp = singleParams<BrowseParams>(await searchParams);
   const [counts, tDept, descendantIds] = await Promise.all([getActiveCategoryCounts(), getTranslations("Departments"), getCategoryDescendantIds(id)]);
   const countLabel = (n: number) => departmentCountLabel(n, (c) => tDept("adsCount", { count: c }));
   const childTotals = await Promise.all(

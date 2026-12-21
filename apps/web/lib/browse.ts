@@ -17,6 +17,17 @@ export type BrowseParams = {
   page?: string;
 };
 
+// URL parameters as one string each: "?page=1&page=2" arrives as an array, and string methods on it
+// crashed the page with a server error. First value wins; each is capped in length.
+export function singleParams<T>(raw: object, max = 200): T {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (typeof first === "string") out[key] = first.slice(0, max);
+  }
+  return out as T;
+}
+
 export const BROWSE_CONDITIONS = ["new", "as_new", "good", "fair", "for_parts"] as const;
 
 // A link on `basePath` that keeps the current filters and changes the given ones (null removes).
