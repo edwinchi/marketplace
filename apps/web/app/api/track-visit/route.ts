@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies, headers } from "next/headers";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit, clientIpFromHeaders } from "@/lib/rate-limit";
 
 // Counts a real, distinct-per-day visitor for the admin dashboard's "visitors today" stat (see
 // lib/admin-stats.ts) -- deliberately NOT done in proxy.ts (middleware), which runs on every
@@ -58,6 +59,9 @@ export async function POST(request: Request) {
     const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD, UTC
     const seenToday = cookieStore.get(SEEN_TODAY_COOKIE)?.value;
     if (seenToday === today) return new NextResponse(null, { status: 204 });
+    // A script that drops the cookie could otherwise inflate the counts at will: one IP counts at
+    // most 300 new visits an hour (high, because mobile networks put many users behind one IP).
+    if (!(await checkRateLimit(`track-visit:${clientIpFromHeaders(await headers())}`, 300, 3600))) return new NextResponse(null, { status: 204 });
 
     const supabase = createServiceClient();
     const [{ error }, { error: sourceError }] = await Promise.all([

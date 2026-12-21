@@ -164,9 +164,19 @@ const websiteJsonLd = {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; city?: string; sort?: string; page?: string; priceMin?: string; priceMax?: string; condition?: string; near?: string; radius?: string; from?: string; exact?: string; country?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { q, category, city, sort: sortParam, page: pageParam, priceMin, priceMax, condition, near: nearParam, radius, from, exact, country: countryParam } = await searchParams;
+  // One value per parameter, capped in length: "?q=a&q=b" arrives as an array (string methods on
+  // it crashed the page), and an unbounded q was sent as-is to the paid embedding API.
+  const sp = await searchParams;
+  const one = (key: string, max = 200) => {
+    const v = sp[key];
+    const s = Array.isArray(v) ? v[0] : v;
+    return s === undefined ? undefined : s.slice(0, max);
+  };
+  const [q, category, city, sortParam, pageParam, priceMin, priceMax, condition, nearParam, radius, from, exact, countryParam] = (
+    ["q", "category", "city", "sort", "page", "priceMin", "priceMax", "condition", "near", "radius", "from", "exact", "country"] as const
+  ).map((k) => one(k));
 
   // Plain-language search (lib/search-parse.ts): a sentence typed with no filters set becomes
   // filters (category, price, city, condition) plus the item keyword. "from" keeps what the buyer
@@ -268,8 +278,9 @@ export default async function HomePage({
     if (city) query = query.ilike("locations.city", city);
     if (searchCountry) query = query.eq("locations.country_code", searchCountry);
     if (q) {
-      // Commas would otherwise break PostgREST's .or() filter syntax.
-      const term = q.replaceAll(",", " ").replaceAll("%", "");
+      // Characters that mean something in PostgREST's .or() filter syntax (commas, brackets, quotes,
+      // backslash) or are wildcards (% and *) are removed, so a query can only ever be a search term.
+      const term = q.replace(/[,()"\\%*]/g, " ").trim();
       query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);
     }
     const priceMinMinor = priceMin ? Math.round(Number(priceMin) * 100) : null;
@@ -334,7 +345,11 @@ export default async function HomePage({
   if (q) {
     const matchedIds = new Set((listings ?? []).map((l) => l.id));
     // The buyer's own sentence, when it was turned into filters: closer to what they meant.
-    const embedding = await getTextEmbedding(from || q);
+    // Paid API: per visitor IP, so a bot paging through searches can't run up the bill. Over the
+    // limit the keyword results still show, just without the "related" tier.
+    const embedding = (await checkRateLimit(`search-embed:${clientIpFromHeaders(await headers())}`, 120, 3600))
+      ? await getTextEmbedding(from || q)
+      : null;
     if (embedding) {
       const { data: matches } = await supabase.rpc("match_listings_by_embedding", {
         query_embedding: embedding as unknown as string,
