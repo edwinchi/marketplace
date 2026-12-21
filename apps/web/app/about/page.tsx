@@ -5,11 +5,15 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Camera, MessagesSquare, HeartHandshake, PackagePlus, Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ShareVideo } from "@/components/share-video";
-import { cn } from "@/lib/utils";
 import { introFilmFor } from "@/lib/intro-film";
 
+// The banner's words are part of the picture, so each language has its own copy (same artwork,
+// translated text); English is the original.
+const bannerFor = (locale: string) => (["fr", "nl", "ar", "zh"].includes(locale) ? `/about/banner-${locale}.jpg` : "/about/banner.jpg");
+
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("About");
+  const [t, locale] = await Promise.all([getTranslations("About"), getLocale()]);
+  const banner = bannerFor(locale);
   return {
     title: t("metaTitle"),
     description: t("metaDescription"),
@@ -20,10 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t("metaDescription"),
       url: "/about",
       type: "website",
-      images: [{ url: "/about/banner.jpg", width: 1536, height: 1024, alt: t("imageAlt") }],
-      videos: [{ url: `https://marketitnow.net${introFilmFor(await getLocale()).src}`, width: 720, height: 1280, type: "video/mp4" }],
+      images: [{ url: banner, width: 1536, height: 1024, alt: t("imageAlt") }],
+      videos: [{ url: `https://marketitnow.net${introFilmFor(locale).src}`, width: 720, height: 1280, type: "video/mp4" }],
     },
-    twitter: { card: "summary_large_image", title: t("metaTitle"), description: t("metaDescription"), images: ["/about/banner.jpg"] },
+    twitter: { card: "summary_large_image", title: t("metaTitle"), description: t("metaDescription"), images: [banner] },
   };
 }
 
@@ -32,7 +36,6 @@ export async function generateMetadata(): Promise<Metadata> {
 // The headline lines are real text, not baked into the picture, so they're translated and readable.
 export default async function AboutPage() {
   const [t, tHome, tFooter, locale] = await Promise.all([getTranslations("About"), getTranslations("Home"), getTranslations("Footer"), getLocale()]);
-  const isEn = locale === "en";
   const film = introFilmFor(locale);
   const steps = [
     { icon: Camera, title: t("step1Title"), body: t("step1Body") },
@@ -43,13 +46,13 @@ export default async function AboutPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      {/* Full-width banner (the owner's artwork). Its words are part of the picture and in English,
-          so the real headline is always on the page too: visible under the banner on phones (where
-          the picture's text gets too small) and in every other language, screen-reader-only for
-          English on larger screens. The picture's green button is a real link via the overlay. */}
+      {/* Full-width banner (the owner's artwork), in the visitor's language (bannerFor). Its words are
+          part of the picture, so the real headline is on the page too: visible under the banner on
+          phones (where the picture's text gets too small), screen-reader-only on larger screens.
+          The picture's green button is a real link via the overlay. */}
       <section className="w-full">
         <div className="relative w-full">
-          <Image src="/about/banner.jpg" alt={t("imageAlt")} width={1536} height={1024} priority sizes="100vw" className="h-auto w-full" />
+          <Image src={bannerFor(locale)} alt={t("imageAlt")} width={1536} height={1024} priority sizes="100vw" className="h-auto w-full" />
           <Link
             href="/listings/new"
             aria-label={tHome("storyTitle")}
@@ -58,10 +61,10 @@ export default async function AboutPage() {
           />
         </div>
         <div className="mx-auto max-w-3xl px-4 pt-6 text-center">
-          <p className={cn("text-xs font-semibold tracking-wider text-brand-green uppercase", isEn && "sm:hidden")}>{t("kicker")}</p>
-          <h1 className={cn("mt-2 text-3xl font-extrabold tracking-tight text-balance text-brand-navy sm:text-5xl", isEn && "sm:sr-only")}>{tHome("heroHeadline")}</h1>
-          <p className={cn("mx-auto mt-3 max-w-2xl text-lg text-pretty", isEn && "sm:hidden")}>{tHome("heroSubtext")}</p>
-          <Link href="/listings/new" className={cn(buttonVariants({ size: "lg", className: "mt-5 gap-1.5" }), isEn && "sm:hidden")}>
+          <p className="text-xs font-semibold tracking-wider text-brand-green uppercase sm:hidden">{t("kicker")}</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-balance text-brand-navy sm:sr-only sm:text-5xl">{tHome("heroHeadline")}</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-lg text-pretty sm:hidden">{tHome("heroSubtext")}</p>
+          <Link href="/listings/new" className={buttonVariants({ size: "lg", className: "mt-5 gap-1.5 sm:hidden" })}>
             <PackagePlus className="size-4" />
             {tHome("storyTitle")}
           </Link>
