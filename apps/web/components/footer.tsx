@@ -8,6 +8,7 @@ import { FOOTER_COUNTRIES } from "@/lib/footer-countries";
 import { SOCIAL_LINKS } from "@/lib/social-links";
 import { ArrowRight, BookOpen, Download, LifeBuoy, Scale, ShieldCheck, Smartphone, Tag } from "lucide-react";
 import { FooterSkyline } from "@/components/footer-skyline";
+import { SocialIcon } from "@/components/social-icon";
 
 // Layout follows the familiar marketplace footer (link columns, a full policy list, a strip of the
 // markets served), drawn in MarketitNow's own style: an original skyline flowing into a green
@@ -65,7 +66,7 @@ export async function Footer() {
         {/* Soft light from the bottom corner (the top edge stays the skyline colour) and a faint dot texture that fades out downwards. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-radial-[at_85%_100%] from-[#0d8a4a]/60 via-transparent to-transparent"
+          className="pointer-events-none absolute inset-0 -z-10 bg-radial-[at_50%_100%] from-[#0d8a4a]/60 via-transparent to-transparent"
         />
         <div
           aria-hidden="true"
@@ -74,7 +75,7 @@ export async function Footer() {
 
         <div className="@container mx-auto w-full max-w-[1600px] px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 @4xl:grid-cols-[1.3fr_1fr_1fr_1.2fr_1.3fr] @4xl:gap-x-10">
-            <div className="col-span-2 @4xl:col-span-1">
+            <div className="col-span-2 flex flex-col items-center text-center @4xl:col-span-1 @4xl:items-start @4xl:text-start">
               <p className="flex items-center gap-2 text-xl font-bold tracking-tight text-shadow-sm">
                 <span aria-hidden="true" className="flex h-3 w-7 overflow-hidden rounded-full ring-1 ring-white/30">
                   <span className="flex-1 bg-[#082040]" />
@@ -134,25 +135,6 @@ export async function Footer() {
                   {t("installCta")}
                 </Link>
               </div>
-              {SOCIAL_LINKS.length > 0 && (
-                <div className="mt-6">
-                  <ColumnHeading>{t("followUs")}</ColumnHeading>
-                  <ul className="flex flex-wrap gap-2">
-                    {SOCIAL_LINKS.map((l) => (
-                      <li key={l.label}>
-                        <a
-                          href={l.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex h-8 items-center rounded-full bg-white/10 px-3 text-xs font-medium ring-1 ring-white/15 transition-colors hover:bg-white/20"
-                        >
-                          {l.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -195,7 +177,27 @@ export async function Footer() {
         </div>
 
         <div className="border-t border-white/10 bg-black/15">
-          <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 py-6 text-xs/5 text-pretty text-white/70 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
+          <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center gap-4 px-4 py-8 text-center text-xs/5 text-pretty text-white/70 sm:px-6 lg:px-8">
+            {SOCIAL_LINKS.length > 0 && (
+              <nav aria-label={t("followUs")}>
+                <ul className="flex flex-wrap justify-center gap-3">
+                  {SOCIAL_LINKS.map((l) => (
+                    <li key={l.network}>
+                      <a
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={l.label}
+                        title={l.label}
+                        className="grid size-11 place-items-center rounded-full bg-white/90 text-[#00602f] shadow-md shadow-black/20 transition-all hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5c46b] motion-safe:hover:-translate-y-0.5"
+                      >
+                        <SocialIcon network={l.network} className="size-5" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
             <div className="max-w-2xl">
               <p>{t("disclaimer")}</p>
               <p className="mt-1">
@@ -207,7 +209,7 @@ export async function Footer() {
                 {t("beforeMeeting")}
               </p>
             </div>
-            <div className="lg:text-end">
+            <div>
               <p className="font-medium text-white/85">&copy; {new Date().getFullYear()} MarketitNow. {t("rightsReserved")}</p>
               <p className="mt-1">{t("companyLine", { kvk: "89423496" })}</p>
               <p className="mt-1">
