@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { TradeSignupPromo } from "@/components/trade-signup-promo";
+import { FeaturedTradeSpot } from "@/components/featured-trade-spot";
 import { TRADE_PROMO_ROOT_KEYS } from "@/lib/trade-links";
 import { CategoryHero } from "@/components/category-hero";
 import { CategoryQuickNav } from "@/components/category-quicknav";
@@ -278,6 +279,7 @@ export default async function CategoryPage({
           </>
         }
         tree={tree}
+        aboveLayout={showTradePromo ? <FeaturedTradeSpot categoryName={categoryName} scopeIds={descendantIds.filter((x) => counts[x])} /> : undefined}
         scopeIds={descendantIds.filter((x) => counts[x])}
         countryScopeIds={descendantIds.filter((x) => counts[x])}
         hiddenFields={{}}

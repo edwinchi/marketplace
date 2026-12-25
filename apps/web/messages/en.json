@@ -1598,6 +1598,11 @@
     "whereFoundIntro": "Your listing appears in the category for your trade:",
     "promoTitle": "Are you a tradesperson or service provider?",
     "promoText": "Plumbers, electricians, carpenters and other local trades get a free listing. Customers call or message you directly.",
-    "promoCta": "List your service for free"
+    "promoCta": "List your service for free",
+    "featuredTitle": "Featured in {category}",
+    "featuredPaid": "Paid placement",
+    "featuredEmptyTitle": "The featured spot in {category} is still free",
+    "featuredEmptyText": "Appear at the top: choose Plus ({plus}) or Premium ({premium}) when you place your ad, for its 4 weeks online.",
+    "featuredCta": "Place your ad"
   }
 }

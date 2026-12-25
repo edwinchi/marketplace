@@ -1598,6 +1598,11 @@
     "whereFoundIntro": "您的刊登会出现在您所属行业的分类中：",
     "promoTitle": "您是手艺人或服务提供者吗？",
     "promoText": "水管工、电工、木工及其他本地手艺人可免费刊登。客户会直接致电或给您发消息。",
-    "promoCta": "免费发布您的服务"
+    "promoCta": "免费发布您的服务",
+    "featuredTitle": "{category}精选",
+    "featuredPaid": "付费推广",
+    "featuredEmptyTitle": "{category}的精选位置仍然空缺",
+    "featuredEmptyText": "排在最前面：发布广告时选择 Plus（{plus}）或 Premium（{premium}），在广告上线的 4 周内有效。",
+    "featuredCta": "发布您的广告"
   }
 }

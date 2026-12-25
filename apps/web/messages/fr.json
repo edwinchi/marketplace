@@ -1598,6 +1598,11 @@
     "whereFoundIntro": "Votre annonce apparaît dans la catégorie de votre métier :",
     "promoTitle": "Vous êtes artisan ou prestataire de services ?",
     "promoText": "Plombiers, électriciens, menuisiers et autres artisans locaux obtiennent une annonce gratuite. Les clients vous appellent ou vous écrivent directement.",
-    "promoCta": "Publiez votre service gratuitement"
+    "promoCta": "Publiez votre service gratuitement",
+    "featuredTitle": "À la une dans {category}",
+    "featuredPaid": "Placement payant",
+    "featuredEmptyTitle": "L’emplacement à la une dans {category} est encore libre",
+    "featuredEmptyText": "Apparaissez en haut de la page : choisissez Plus ({plus}) ou Premium ({premium}) en publiant votre annonce, pour ses 4 semaines en ligne.",
+    "featuredCta": "Publiez votre annonce"
   }
 }
