@@ -1592,6 +1592,12 @@
     "error_email": "Enter an email address we can reply to.",
     "error_consent": "Tick the box so we may contact you about your listing.",
     "error_busy": "Too many sign-ups from this connection. Please try again in an hour.",
-    "error_failed": "Your details could not be saved just now. Please try again in a moment."
+    "error_failed": "Your details could not be saved just now. Please try again in a moment.",
+    "breadcrumb": "List your service",
+    "whereFoundTitle": "Where customers will find you",
+    "whereFoundIntro": "Your listing appears in the category for your trade:",
+    "promoTitle": "Are you a tradesperson or service provider?",
+    "promoText": "Plumbers, electricians, carpenters and other local trades get a free listing. Customers call or message you directly.",
+    "promoCta": "List your service for free"
   }
 }

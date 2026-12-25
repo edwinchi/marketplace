@@ -1592,6 +1592,12 @@
     "error_email": "Indiquez une adresse e-mail à laquelle répondre.",
     "error_consent": "Cochez la case pour que nous puissions vous contacter au sujet de votre annonce.",
     "error_busy": "Trop d’inscriptions depuis cette connexion. Réessayez dans une heure.",
-    "error_failed": "Vos coordonnées n’ont pas pu être enregistrées. Réessayez dans un instant."
+    "error_failed": "Vos coordonnées n’ont pas pu être enregistrées. Réessayez dans un instant.",
+    "breadcrumb": "Publiez votre service",
+    "whereFoundTitle": "Là où les clients vous trouveront",
+    "whereFoundIntro": "Votre annonce apparaît dans la catégorie de votre métier :",
+    "promoTitle": "Vous êtes artisan ou prestataire de services ?",
+    "promoText": "Plombiers, électriciens, menuisiers et autres artisans locaux obtiennent une annonce gratuite. Les clients vous appellent ou vous écrivent directement.",
+    "promoCta": "Publiez votre service gratuitement"
   }
 }

@@ -13,6 +13,8 @@ import { getCarsLandingData, type CarsFilters } from "@/lib/cars-landing";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfileForRender } from "@/lib/supabase/profile";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { TradeSignupPromo } from "@/components/trade-signup-promo";
+import { TRADE_PROMO_ROOT_KEYS } from "@/lib/trade-links";
 import { CategoryHero } from "@/components/category-hero";
 import { CategoryQuickNav } from "@/components/category-quicknav";
 import { CarsLanding } from "@/components/cars-landing";
@@ -226,6 +228,8 @@ export default async function CategoryPage({
     directory.children.map(async (child) => (await getCategoryDescendantIds(child.id)).reduce((sum, x) => sum + (counts[x] ?? 0), 0)),
   );
   const base = `/categories/${slug.join("/")}`;
+  // Services and miscellaneous pages invite tradespeople to list their service for free (lib/trade-links.ts).
+  const showTradePromo = TRADE_PROMO_ROOT_KEYS.has(path[0]?.stableKey ?? "");
   const parent = path.length > 1 ? path[path.length - 2] : null;
   const tree = (
     <nav aria-label={categoryName} className="rounded-xl border bg-card p-3 text-sm">
@@ -267,7 +271,12 @@ export default async function CategoryPage({
         basePath={base}
         sp={sp}
         heading={categoryName}
-        breadcrumb={<Breadcrumbs path={breadcrumbPath} />}
+        breadcrumb={
+          <>
+            <Breadcrumbs path={breadcrumbPath} />
+            {showTradePromo && <TradeSignupPromo currentId={id} />}
+          </>
+        }
         tree={tree}
         scopeIds={descendantIds.filter((x) => counts[x])}
         countryScopeIds={descendantIds.filter((x) => counts[x])}

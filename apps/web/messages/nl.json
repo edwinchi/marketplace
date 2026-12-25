@@ -1592,6 +1592,12 @@
     "error_email": "Vul een e-mailadres in waarop we kunnen antwoorden.",
     "error_consent": "Vink het vakje aan zodat we contact met je mogen opnemen over je vermelding.",
     "error_busy": "Te veel aanmeldingen vanaf deze verbinding. Probeer het over een uur opnieuw.",
-    "error_failed": "Je gegevens konden nu niet worden opgeslagen. Probeer het zo opnieuw."
+    "error_failed": "Je gegevens konden nu niet worden opgeslagen. Probeer het zo opnieuw.",
+    "breadcrumb": "Zet je dienst online",
+    "whereFoundTitle": "Hier vinden klanten je",
+    "whereFoundIntro": "Je vermelding komt in de categorie van je vak:",
+    "promoTitle": "Ben je vakman of bied je een dienst aan?",
+    "promoText": "Loodgieters, elektriciens, timmerlieden en andere lokale vakmensen krijgen een gratis vermelding. Klanten bellen of appen je direct.",
+    "promoCta": "Zet je dienst gratis online"
   }
 }
