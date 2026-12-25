@@ -27,6 +27,8 @@ const supabaseHost = (() => {
 if (isVercel && !supabaseHost) throw new Error("NEXT_PUBLIC_SUPABASE_URL is missing: listing photos would not load");
 
 const nextConfig: NextConfig = {
+  // Security audit 2026-12-25: do not announce the framework in an X-Powered-By header.
+  poweredByHeader: false,
   ...(isVercel
     ? {}
     : {
