@@ -188,6 +188,9 @@ export async function Nav() {
               <NavIconLink href="/welcome" className="hidden shrink-0 rounded-md px-1.5 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-brand-green/10 hover:text-foreground xl:inline-block">
                 {t("howItWorks")}
               </NavIconLink>
+              <NavIconLink href="/list-your-service" className="hidden shrink-0 rounded-md px-1.5 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-brand-green/10 hover:text-foreground xl:inline-block">
+                {t("listYourService")}
+              </NavIconLink>
               <NavIconLink
                 href="/notifications"
                 className="flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-sm text-muted-foreground transition-all duration-150 hover:-translate-y-0.5 hover:bg-brand-green/10 hover:text-foreground sm:px-2"

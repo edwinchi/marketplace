@@ -2692,6 +2692,66 @@ export type Database = {
           },
         ]
       }
+      trade_signups: {
+        Row: {
+          id: string
+          situation: string
+          outcome: string
+          obstacle: string
+          budget: string
+          notes: string | null
+          business_name: string
+          city: string
+          country: string | null
+          trade: string | null
+          phone: string
+          email: string
+          partner_interest: boolean
+          language: string
+          status: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          situation: string
+          outcome: string
+          obstacle: string
+          budget: string
+          notes?: string | null
+          business_name: string
+          city: string
+          country?: string | null
+          trade?: string | null
+          phone: string
+          email: string
+          partner_interest?: boolean
+          language?: string
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          situation?: string
+          outcome?: string
+          obstacle?: string
+          budget?: string
+          notes?: string | null
+          business_name?: string
+          city?: string
+          country?: string | null
+          trade?: string | null
+          phone?: string
+          email?: string
+          partner_interest?: boolean
+          language?: string
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       profiles_public: {

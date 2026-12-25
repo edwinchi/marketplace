@@ -20,12 +20,12 @@ import { getAiFreePeriodEnd } from "@/lib/ai-free-period";
 const SELLER_PRO_FEATURES = [
   {
     icon: PenLine,
-    title: "AI description polish",
+    title: "Description polish",
     body: "Turn a rough draft into a clean, well-structured listing description.",
   },
   {
     icon: TrendingUp,
-    title: "AI price suggestion",
+    title: "Price suggestion",
     body: "A competitive price range based on similar active listings nearby — real comparable listings, never a guessed figure.",
   },
   {
@@ -42,14 +42,14 @@ const SELLER_PRO_FEATURES = [
 ];
 
 const SELLER_PRO_INCLUDES = [
-  "More AI photo drafts a day (60 instead of 25)",
-  "AI description polish — clean up any draft into a well-structured listing",
-  "AI price suggestion — a real price range from comparable active listings",
+  "More photo drafts a day (60 instead of 25)",
+  "Description polish — clean up any draft into a well-structured listing",
+  "Price suggestion — a real price range from comparable active listings",
   "Listing translation — auto-translate to French in one click",
   "Seller performance insights — real tips from your own listing data",
   "Every new listing you post notifies every registered user",
   "Daily boost — with 5 or more active ads, one of them goes back to the top every day, taking turns",
-  "Every new AI feature lands here automatically, at no extra cost",
+  "Every new seller tool lands here automatically, at no extra cost",
 ];
 
 // Upgrade buttons only render once a real Stripe account exists and its price IDs are set in env
@@ -98,12 +98,12 @@ export default async function AiFeaturesPage({
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.06)_1px,transparent_0)] bg-size-[28px_28px]" />
         <div className="relative flex flex-col gap-3">
           <span className="flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-white/80 uppercase backdrop-blur-sm">
-            <Sparkles className="size-3.5" /> AI features
+            <Sparkles className="size-3.5" /> Seller tools
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">List faster. Sell smarter.</h1>
           <p className="max-w-lg text-sm text-white/70">
-            MarketitNow uses AI to turn one photo into a ready-to-review listing — and every registered
-            seller gets a real free tier, not just a teaser.
+            MarketitNow turns one photo into a ready-to-review listing (drafted with AI help, checked by you), and every
+            registered seller gets a real free tier, not just a teaser.
           </p>
         </div>
       </div>
@@ -140,7 +140,7 @@ export default async function AiFeaturesPage({
                   title="Free"
                   tagline="What every registered account gets, no payment needed."
                   features={[
-                    `Up to ${PHOTO_DAILY_LIMIT} AI photo drafts a day, free — upload photos, get a title, description, and category to review`,
+                    `Up to ${PHOTO_DAILY_LIMIT} photo drafts a day, free — upload photos, get a title, description, and category to review`,
                     `Verified sellers get up to ${PHOTO_DAILY_LIMIT_TRUSTED} a day`,
                     "Full access to buy, sell, and message on MarketitNow",
                     "No credit card required",
@@ -159,7 +159,7 @@ export default async function AiFeaturesPage({
               )}
             </div>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Upload a photo when posting an ad and AI fills in a title, description, and category for
+              Upload a photo when posting an ad and we fill in a title, description, and category for
               you — review and edit before you publish, nothing posts automatically.
             </p>
             {!usage.unlimited && (
@@ -172,7 +172,7 @@ export default async function AiFeaturesPage({
             )}
             <div className="mt-4">
               {limitReached ? (
-                <p className="text-sm text-muted-foreground">You&apos;ve used today&apos;s AI photo drafts. They&apos;re back tomorrow, free.</p>
+                <p className="text-sm text-muted-foreground">You&apos;ve used today&apos;s photo drafts. They&apos;re back tomorrow, free.</p>
               ) : (
                 <Link href="/listings/new" className={buttonVariants({ size: "sm", className: "gap-1.5 transition-transform duration-150 hover:-translate-y-0.5" })}>
                   Post an ad <ArrowRight className="size-3.5" />
@@ -200,7 +200,7 @@ export default async function AiFeaturesPage({
                 </span>
                 <div>
                   <p className="font-semibold text-[#082040]">Seller Pro</p>
-                  <p className="text-sm text-muted-foreground">Unlimited AI features, active on your account.</p>
+                  <p className="text-sm text-muted-foreground">Unlimited seller tools, active on your account.</p>
                 </div>
               </div>
               <form action={openBillingPortal}>

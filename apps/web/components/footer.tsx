@@ -107,6 +107,7 @@ export async function Footer() {
             <FooterColumn title={t("resourcesCol")} icon={<BookOpen />}>
               <FooterLink href="/about">{t("aboutUs")}</FooterLink>
               <FooterLink href="/welcome">{tNav("howItWorks")}</FooterLink>
+              <FooterLink href="/list-your-service">{tNav("listYourService")}</FooterLink>
               <FooterLink href="/travel">{tTravel("footerLink")}</FooterLink>
               <FooterLink href="/documents/car-sale-agreement">{t("saleAgreement")}</FooterLink>
               <FooterLink href="/documents/car-sale-receipt">{t("paymentReceipt")}</FooterLink>

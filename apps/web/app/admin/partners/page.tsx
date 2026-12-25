@@ -38,6 +38,8 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
     // Booking/parcel requests sent through /travel, per company (no traveller details are stored).
     supabase.from("travel_requests").select("lead_id, kind").limit(20000),
   ]);
+  // Sign-ups from /list-your-service (tradespeople asking for a free listing), newest first.
+  const { data: signups } = await supabase.from("trade_signups").select("*").order("created_at", { ascending: false }).limit(100);
   const travelCount = new Map<string, { booking: number; parcel: number }>();
   for (const r of travelRows ?? []) {
     if (!r.lead_id) continue;
@@ -80,6 +82,36 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
           Back to dashboard
         </Link>
       </div>
+
+      <section className="mb-8 rounded-lg border p-4">
+        <h2 className="text-lg font-semibold">Trade sign-ups ({(signups ?? []).length})</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Tradespeople who asked for a free listing on /list-your-service. They agreed to be contacted about it; call, WhatsApp or email them to set it up.
+        </p>
+        {!(signups ?? []).length ? (
+          <p className="mt-3 text-sm text-muted-foreground">No sign-ups yet.</p>
+        ) : (
+          <ul className="mt-3 divide-y">
+            {(signups ?? []).map((s) => (
+              <li key={s.id} className="flex flex-col gap-1 py-3 text-sm">
+                <p className="font-medium">
+                  {s.business_name} · {s.trade ?? "trade not given"} · {s.city}{s.country ? ` (${s.country})` : ""}
+                  <span className="ml-2 text-xs text-muted-foreground">{s.created_at.slice(0, 10)} · {s.language}</span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {s.situation} · wants {s.outcome} · held back by {s.obstacle} · lead budget {s.budget}{s.partner_interest ? " · interested in partnering" : ""}
+                </p>
+                {s.notes && <p className="text-xs">{s.notes}</p>}
+                <p className="flex flex-wrap gap-3 text-xs">
+                  <a className="underline" href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}>{s.phone}</a>
+                  <a className="underline" href={`https://wa.me/${s.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                  <a className="underline" href={`mailto:${s.email}`}>{s.email}</a>
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {error && (
         <p className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">

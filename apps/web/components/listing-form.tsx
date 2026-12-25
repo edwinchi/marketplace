@@ -205,7 +205,7 @@ export function ListingForm({
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="size-4 text-primary-ink" />
-              <h2 className="text-sm font-semibold">Refresh with AI</h2>
+              <h2 className="text-sm font-semibold">Refresh from your photo</h2>
             </div>
             {!aiUsage.unlimited && usesLeft === 0 && (
               <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
@@ -228,7 +228,7 @@ export function ListingForm({
                 className="gap-1.5"
               >
                 <Sparkles className="size-4 text-primary-ink" />
-                {analyzing ? "Analyzing…" : "Fill in title & description with AI"}
+                {analyzing ? "Analyzing…" : "Fill in title & description from my photo"}
               </Button>
               <p className="mt-1.5 text-xs text-muted-foreground">
                 {analyzing && "Looking at your cover photo…"}
@@ -242,12 +242,12 @@ export function ListingForm({
               )}
               {!aiUsage.unlimited && usesLeft !== null && usesLeft > 0 && usesLeft <= 2 && (
                 <p className="mt-1 text-xs text-amber-600">
-                  {usesLeft} AI {usesLeft === 1 ? "draft" : "drafts"} left today.
+                  {usesLeft} {usesLeft === 1 ? "draft" : "drafts"} left today.
                 </p>
               )}
               {!aiUsage.unlimited && usesLeft === 0 && (
                 <p className="mt-1 text-xs text-amber-600">
-                  That was today&apos;s last AI draft. More tomorrow, free.
+                  That was today&apos;s last draft. More tomorrow, free.
                 </p>
               )}
             </div>
@@ -266,7 +266,7 @@ export function ListingForm({
           {aiDescription && (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <Sparkles className="size-3 text-primary-ink" />
-              AI-generated — please review
+              Drafted with AI help, please review
             </span>
           )}
         </div>
@@ -285,7 +285,7 @@ export function ListingForm({
           onChange={(e) => setDescriptionPreview(e.target.value)}
         />
         {(analyzing || polishing) && (
-          <p className="text-xs text-muted-foreground">Description is locked while AI writes a draft — it&apos;ll unlock in a few seconds.</p>
+          <p className="text-xs text-muted-foreground">Description is locked while we write a draft — it&apos;ll unlock in a few seconds.</p>
         )}
         {/^(##\s|[-*]\s)|\*\*.+?\*\*|\*.+?\*|\+\+.+?\+\+/m.test(descriptionPreview) && (
           <div className="rounded-md border bg-muted/30 p-3">
@@ -297,7 +297,7 @@ export function ListingForm({
           <div>
             <Button type="button" variant="outline" size="sm" disabled={polishing} onClick={polish} className="gap-1.5">
               {isSellerPro ? <Sparkles className="size-3.5 text-primary-ink" /> : <Lock className="size-3.5" />}
-              {polishing ? "Polishing…" : "Polish with AI"}
+              {polishing ? "Polishing…" : "Polish the description"}
             </Button>
             {polishError && (
               <p className="mt-1.5 text-xs text-destructive">
