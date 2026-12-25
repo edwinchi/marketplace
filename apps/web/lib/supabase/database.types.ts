@@ -2701,6 +2701,7 @@ export type Database = {
           budget: string
           notes: string | null
           business_name: string
+          campaign: string | null
           city: string
           country: string | null
           trade: string | null
@@ -2720,6 +2721,7 @@ export type Database = {
           budget: string
           notes?: string | null
           business_name: string
+          campaign?: string | null
           city: string
           country?: string | null
           trade?: string | null
@@ -2739,6 +2741,7 @@ export type Database = {
           budget?: string
           notes?: string | null
           business_name?: string
+          campaign?: string | null
           city?: string
           country?: string | null
           trade?: string | null

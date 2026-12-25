@@ -99,7 +99,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                   <span className="ml-2 text-xs text-muted-foreground">{s.created_at.slice(0, 10)} · {s.language}</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {s.situation} · wants {s.outcome} · held back by {s.obstacle} · lead budget {s.budget}{s.partner_interest ? " · interested in partnering" : ""}
+                  {s.situation} · wants {s.outcome} · held back by {s.obstacle} · lead budget {s.budget}{s.partner_interest ? " · interested in partnering" : ""}{s.campaign ? ` · from ad campaign ${s.campaign}` : ""}
                 </p>
                 {s.notes && <p className="text-xs">{s.notes}</p>}
                 <p className="flex flex-wrap gap-3 text-xs">

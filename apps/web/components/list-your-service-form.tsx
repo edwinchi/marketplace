@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2 } from "lucide-react";
 import { submitTradeSignup, type SignupState } from "@/app/list-your-service/actions";
-import { BUDGETS, OBSTACLES, OUTCOMES, SIGNUP_COUNTRIES, SITUATIONS } from "@/lib/trade-signups";
+import { BUDGETS, OBSTACLES, OUTCOMES, SIGNUP_COUNTRIES, SITUATIONS, campaignOf } from "@/lib/trade-signups";
+
+const CAMPAIGN_KEY = "marketitnow:campaign";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -39,6 +41,20 @@ export function ListYourServiceForm() {
   const t = useTranslations("ListYourService");
   const [state, formAction, pending] = useActionState(submitTradeSignup, initial);
   const [country, setCountry] = useState<string>("");
+  // The ad campaign this visit came from (utm_campaign), kept for the visit so the sign-up says which ad brought it.
+  // Written straight into the hidden field: nothing on screen depends on it.
+  const campaignRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const fromUrl = campaignOf(new URLSearchParams(window.location.search).get("utm_campaign"));
+    let value = fromUrl ?? "";
+    try {
+      if (fromUrl) sessionStorage.setItem(CAMPAIGN_KEY, fromUrl);
+      else value = campaignOf(sessionStorage.getItem(CAMPAIGN_KEY)) ?? "";
+    } catch {
+      /* storage blocked: keep the URL value */
+    }
+    if (campaignRef.current) campaignRef.current.value = value;
+  }, []);
 
   if (state.sent) {
     return (
@@ -100,6 +116,7 @@ export function ListYourServiceForm() {
             </label>
           </div>
 
+          <input ref={campaignRef} type="hidden" name="campaign" defaultValue="" />
           {/* Bots fill in fields people never see. */}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
           {state.error && <p role="alert" className="text-sm text-destructive">{t(`error_${state.error}`)}</p>}

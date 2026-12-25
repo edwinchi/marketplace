@@ -21,6 +21,8 @@ export type TradeSignup = {
   phone: string;
   email: string;
   partner_interest: boolean;
+  /** The ad campaign (utm_campaign) the visitor arrived from, if any. */
+  campaign: string | null;
 };
 
 /** Which field is wrong, so the form can say what to fix in the visitor's language. */
@@ -31,6 +33,8 @@ const pick = <T extends readonly string[]>(list: T, v: unknown): T[number] | nul
 const text = (v: unknown, max: number) =>
   String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max);
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/** A campaign name as it may be stored: letters, digits, - and _ only, up to 60 characters. */
+export const campaignOf = (v: unknown) => (typeof v === "string" && /^[A-Za-z0-9_-]{1,60}$/.test(v) ? v : null);
 
 /** Checks a submitted form. Returns the row to store, or the first field to fix. */
 export function parseTradeSignup(get: (name: string) => unknown): { ok: true; row: TradeSignup } | { ok: false; error: SignupError } {
@@ -56,6 +60,6 @@ export function parseTradeSignup(get: (name: string) => unknown): { ok: true; ro
   const notes = text(get("notes"), 1000) || null;
   return {
     ok: true,
-    row: { situation, outcome, obstacle, budget, notes, business_name, trade, city, country: pick(SIGNUP_COUNTRIES, get("country")), phone, email, partner_interest: get("partner") === "on" },
+    row: { situation, outcome, obstacle, budget, notes, business_name, trade, city, country: pick(SIGNUP_COUNTRIES, get("country")), phone, email, partner_interest: get("partner") === "on", campaign: campaignOf(get("campaign")) },
   };
 }

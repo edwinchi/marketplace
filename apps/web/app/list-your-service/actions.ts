@@ -23,7 +23,14 @@ export async function submitTradeSignup(_prev: SignupState, formData: FormData):
 
   const locale = await getLocale().catch(() => "en");
   const language = (LANGS as readonly string[]).includes(locale) ? locale : "en";
-  const { error } = await createServiceClient().from("trade_signups").insert({ ...parsed.row, language });
+  const supabase = createServiceClient();
+  let { error } = await supabase.from("trade_signups").insert({ ...parsed.row, language });
+  // Until the campaign column migration (20260101012600) has run, save without it rather than lose the sign-up.
+  if (error && /campaign/.test(error.message)) {
+    const withoutCampaign: Omit<typeof parsed.row, "campaign"> & { campaign?: string | null } = { ...parsed.row };
+    delete withoutCampaign.campaign;
+    ({ error } = await supabase.from("trade_signups").insert({ ...withoutCampaign, language }));
+  }
   if (error) {
     console.error("submitTradeSignup: insert failed", error.message);
     return { sent: false, error: "failed" };

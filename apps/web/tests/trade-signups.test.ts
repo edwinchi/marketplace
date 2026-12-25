@@ -32,3 +32,12 @@ describe("parseTradeSignup", () => {
     expect(r.ok && r.row).toMatchObject({ notes: null, country: null, partner_interest: true });
   });
 });
+
+describe("campaign", () => {
+  it("keeps a clean ad campaign name and drops anything else", () => {
+    const ok = parseTradeSignup(form({ campaign: "vakmensen-nl" }));
+    expect(ok.ok && ok.row.campaign).toBe("vakmensen-nl");
+    const bad = parseTradeSignup(form({ campaign: "<script>" }));
+    expect(bad.ok && bad.row.campaign).toBe(null);
+  });
+});
